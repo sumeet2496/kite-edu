@@ -73,8 +73,9 @@ def simulate_rounds(student, items):
     max_round = 0
     per_item = []
     for it in items:
-        cy, cuts = rules.last_year_cutoffs(it["course_id"], cat)
-        per_item.append((it, {c["round"]: c["closing_rank"] for c in cuts}))
+        cy, cuts = rules.last_year_cutoffs(it["course_id"], cat, home_state=(p.get("domicile_state") == it.get("state")))
+        # position-based so a single published final round still simulates (round 1 = earliest published)
+        per_item.append((it, {i + 1: c["closing_rank"] for i, c in enumerate(cuts)}))
         max_round = max(max_round, len(cuts))
     current = None
     for r in range(1, max_round + 1):

@@ -156,12 +156,14 @@ document.addEventListener("click", async (e) => {
 async function loadColleges() {
   const g = $("#goalFilter").value;
   const rows = await api("/api/colleges" + (g ? `?goal=${g}` : ""));
-  $("#collegeBody").innerHTML = rows.length ? `<table><thead><tr><th>College / course</th><th>Route</th><th>Chance</th><th>Last year</th><th>Fee/yr</th></tr></thead><tbody>
+  const n = (v) => (v == null ? "–" : Math.round(v).toLocaleString("en-IN"));
+  $("#collegeBody").innerHTML = rows.length ? `<table><thead><tr><th>College / course</th><th>Route</th><th>Chance</th><th>Closing rank (latest)</th><th>Fee/yr</th></tr></thead><tbody>
     ${rows.map((c) => `<tr><td><b>${esc(c.college)}</b><div class="muted">${esc(c.course)} · ${esc(c.city)}</div></td><td>${esc(c.route)}</td>
-    <td class="band-${c.chance}">${c.chance}</td>
-    <td class="muted">${c.metric === "holistic" ? "holistic" : `R1 ${c.closing_round1 ?? "–"} · final ${c.closing_last_round ?? "–"}${c.your_value != null ? `<br>you: ${c.your_value}` : ""}`}</td>
-    <td>${c.fee_lakh_per_year != null ? "₹" + c.fee_lakh_per_year + "L" : "–"}${c.over_budget ? ' <span class="pill warn">over budget</span>' : ""}</td></tr>`).join("")}</tbody></table>
-    <p class="muted">Chance bands compare your score with last year's cut-offs (${rows.some((r) => r.data_is_sample) ? "sample data until official result files are loaded" : "official result files"}). Never a guarantee.</p>` : "No matches yet — add your marks and scores in Profile or tell Ask Kite.";
+    <td class="band-${c.chance}">${c.chance !== "unknown" ? c.chance : c.closing_last_round != null && c.your_value == null ? '<a href="#" data-go="me">add your rank</a>' : "no data yet"}</td>
+    <td class="muted">${c.metric === "holistic" ? "holistic" : c.closing_last_round == null ? "not published yet" :
+      `${n(c.closing_last_round)} <span title="year">(${c.last_year})</span>${c.your_value != null ? `<br>you: ${n(c.your_value)}` : ""}<br><a href="${esc(c.cutoff_source)}" target="_blank">source</a>`}</td>
+    <td>${c.fee_lakh_per_year != null ? `<span title="${esc(c.fee_note || "")}">₹${c.fee_lakh_per_year < 0.1 ? Math.round(c.fee_lakh_per_year * 100000).toLocaleString("en-IN") : c.fee_lakh_per_year + "L"}</span>${c.fee_source ? ` <a href="${esc(c.fee_source)}" target="_blank">ⓘ</a>` : ""}` : "–"}${c.over_budget ? ' <span class="pill warn">over budget</span>' : ""}</td></tr>`).join("")}</tbody></table>
+    <p class="muted">Closing ranks are the latest final-round figures (JoSAA, MCC, CLAT) as republished by education portals — each links to its source; confirm on the official site. Hover a fee for what it includes. A chance band is an estimate, never a guarantee.</p>` : "No matches yet — add your marks and scores in Profile or tell Ask Kite.";
 }
 $("#loadColleges").addEventListener("click", () => loadColleges().catch((e) => toast(e.message)));
 async function loadSchol() {

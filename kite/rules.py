@@ -206,9 +206,15 @@ def chance_band(metric, value, closing_last_round, closing_first_round):
     return "unlikely"
 
 
-def last_year_cutoffs(course_id, category, year=None):
+def last_year_cutoffs(course_id, category, year=None, home_state=None):
+    """Latest year's closing ranks for a category. For home/other-state quotas (NITs), pick the
+    quota that applies to the student: home_state=True/False; None prefers other-state."""
     year = year or (db.q1("SELECT MAX(year) AS y FROM cutoffs WHERE course_id=?", (course_id,)) or {}).get("y")
     rows = db.q("SELECT * FROM cutoffs WHERE course_id=? AND category=? AND year=? ORDER BY round", (course_id, category, year))
+    quotas = {r["quota"] for r in rows}
+    if quotas & {"HS", "OS"}:
+        want = "HS" if (home_state and "HS" in quotas) else "OS"
+        rows = [r for r in rows if r["quota"] in (want, "AI")]
     return year, rows
 
 
@@ -231,7 +237,7 @@ def college_matches(student, goal=None, max_fee=None, limit=60):
         rstatus, rmsgs = route_eligibility(p, r["route"], year)
         if rstatus == "not_eligible":
             continue
-        cy, cuts = last_year_cutoffs(r["id"], cat)
+        cy, cuts = last_year_cutoffs(r["id"], cat, home_state=(p.get("domicile_state") == r["state"]))
         val = student_metric(p, r["exam_id"], r["metric"])
         band = "holistic" if r["metric"] == "holistic" else (
             chance_band(r["metric"], val, cuts[-1]["closing_rank"], cuts[0]["closing_rank"]) if cuts else "unknown")
@@ -239,13 +245,13 @@ def college_matches(student, goal=None, max_fee=None, limit=60):
         out.append({
             "course_id": r["id"], "college": r["college"], "course": r["name"], "city": r["city"], "state": r["state"],
             "type": r["type"], "nirf_rank": r["nirf_rank"], "route": r["route"], "exam_id": r["exam_id"], "metric": r["metric"],
-            "fee_lakh_per_year": r["fee_lakh_per_year"], "over_budget": over_budget,
+            "fee_lakh_per_year": r["fee_lakh_per_year"], "fee_note": r.get("fee_note"), "fee_source": r.get("fee_source"), "over_budget": over_budget,
             "your_value": val, "last_year": cy,
             "closing_round1": cuts[0]["closing_rank"] if cuts else None,
             "closing_last_round": cuts[-1]["closing_rank"] if cuts else None,
             "chance": band, "route_notes": rmsgs, "website": r["website"],
             "cutoff_source": cuts[0]["source_url"] if cuts else r["website"],
-            "data_is_sample": bool(r["college_sample"] or (cuts and cuts[0]["is_sample"])),
+            "data_is_sample": bool(cuts and cuts[0]["is_sample"]),
         })
     order = {"safe": 0, "target": 1, "reach": 2, "holistic": 3, "unknown": 4, "unlikely": 5}
     out.sort(key=lambda x: (order.get(x["chance"], 9), x["over_budget"], x["nirf_rank"] or 999))

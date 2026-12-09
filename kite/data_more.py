@@ -153,7 +153,6 @@ INSTITUTIONS = [
     ("cmi", "Chennai Mathematical Institute", "Chennai", "Tamil Nadu", "Institute", None, "https://www.cmi.ac.in",
      [], [("B.Sc (Hons) Mathematics and Computer Science / Physics", "science", "Institute", "cmi", "holistic")]),
     # ---------- Medicine ----------
-    ("aiimsd", "AIIMS New Delhi", "New Delhi", "Delhi", "AIIMS", None, "https://www.aiims.edu", ["aiims"]),
     ("aiimsjodhpur", "AIIMS Jodhpur", "Jodhpur", "Rajasthan", "AIIMS", None, "https://www.aiimsjodhpur.edu.in", ["aiims"]),
     ("aiimsbhubaneswar", "AIIMS Bhubaneswar", "Bhubaneswar", "Odisha", "AIIMS", None, "https://aiimsbhubaneswar.nic.in", ["aiims"]),
     ("aiimsbhopal", "AIIMS Bhopal", "Bhopal", "Madhya Pradesh", "AIIMS", None, "https://www.aiimsbhopal.edu.in", ["aiims"]),
@@ -197,7 +196,6 @@ INSTITUTIONS = [
     ("nluo", "NLU Odisha", "Cuttack", "Odisha", "NLU", None, "https://www.nluo.ac.in", ["nlu_bba"]),
     ("dsnlu", "DSNLU Visakhapatnam", "Visakhapatnam", "Andhra Pradesh", "NLU", None, "https://dsnlu.ac.in", ["nlu"]),
     ("tnnlu", "TNNLU Tiruchirappalli", "Tiruchirappalli", "Tamil Nadu", "NLU", None, "https://www.tnnlu.ac.in", ["nlu"]),
-    ("mnlum", "MNLU Mumbai", "Mumbai", "Maharashtra", "NLU", None, "https://mnlumumbai.edu.in", ["nlu"]),
     ("mnlun", "MNLU Nagpur", "Nagpur", "Maharashtra", "NLU", None, "https://www.nlunagpur.ac.in", ["nlu"]),
     ("mnlua", "MNLU Chhatrapati Sambhajinagar", "Chhatrapati Sambhajinagar", "Maharashtra", "NLU", None, "https://mnlua.ac.in", ["nlu"]),
     ("ils", "ILS Law College", "Pune", "Maharashtra", "State", None, "https://www.ilslaw.edu",

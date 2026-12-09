@@ -498,10 +498,60 @@ def seed_more():
     return added
 
 
+def apply_real_data():
+    """Load researched dates, cut-offs and fees (kite/real_data.py) and remove synthetic sample cut-offs. Idempotent."""
+    from . import real_data as R
+    with db.tx() as c:
+        for dup in ("aiimsd", "mnlum"):  # duplicates of seeded colleges
+            c.execute("DELETE FROM courses WHERE college_id=?", (dup,))
+            c.execute("DELETE FROM colleges WHERE id=?", (dup,))
+        c.execute("DELETE FROM cutoffs WHERE is_sample=1")
+        # exam dates
+        for eid, kinds in R.REPLACE_KINDS.items():
+            for k in kinds:
+                # only the original placeholder windows: unconfirmed and pointing at the exam's home page
+                c.execute("""DELETE FROM exam_events WHERE exam_id=? AND kind=? AND confirmed=0
+                             AND source_url=(SELECT official_url FROM exams WHERE id=?)""", (eid, k, eid))
+        for eid, title in R.SUPERSEDED:
+            c.execute("DELETE FROM exam_events WHERE exam_id=? AND title=? AND confirmed=0", (eid, title))
+        for (eid, kind, title, d, end, conf, src) in R.EVENTS:
+            if not c.execute("SELECT 1 FROM exam_events WHERE exam_id=? AND title=?", (eid, title)).fetchone():
+                c.execute("INSERT INTO exam_events(exam_id,kind,title,date,end_date,confirmed,source_url) VALUES (?,?,?,?,?,?,?)",
+                          (eid, kind, title, d, end, conf, src))
+        c.execute("UPDATE reminders SET status='cancelled' WHERE status='scheduled' AND event_id IS NOT NULL "
+                  "AND event_id NOT IN (SELECT id FROM exam_events)")
+        # cut-offs
+        for (cid, match, exam, year, rnd, quota, cats, src) in R.cutoff_rows():
+            if not c.execute("SELECT 1 FROM colleges WHERE id=?", (cid,)).fetchone():
+                continue
+            row = c.execute("SELECT id FROM courses WHERE college_id=? AND name LIKE ? ORDER BY id LIMIT 1", (cid, f"%{match}%")).fetchone()
+            if not row:
+                continue
+            course_id = row[0]
+            c.execute("UPDATE courses SET exam_id=?, metric='rank' WHERE id=?", (exam, course_id))
+            for cat, close in cats.items():
+                if not c.execute("SELECT 1 FROM cutoffs WHERE course_id=? AND year=? AND round=? AND category=? AND quota=?",
+                                 (course_id, year, rnd, cat, quota)).fetchone():
+                    c.execute("""INSERT INTO cutoffs(course_id,year,round,category,quota,opening_rank,closing_rank,source_url,is_sample)
+                                 VALUES (?,?,?,?,?,NULL,?,?,0)""", (course_id, year, rnd, cat, quota, close, src))
+            c.execute("UPDATE colleges SET is_sample=0 WHERE id=?", (cid,))
+        # fees
+        for (who, match, fee, note, src) in R.FEES:
+            where = "college_id IN (SELECT id FROM colleges WHERE type=?)" if who.startswith("type:") else "college_id=?"
+            args = [who[5:] if who.startswith("type:") else who]
+            if match:
+                where += " AND name LIKE ?"
+                args.append(f"%{match}%")
+            c.execute(f"UPDATE courses SET fee_lakh_per_year=?, fee_note=?, fee_source=? WHERE {where}", (fee, note, src, *args))
+        # remove fees that were placeholders in the original seed (no source)
+        c.execute("UPDATE courses SET fee_lakh_per_year=NULL WHERE fee_source IS NULL")
+
+
 def seed(force=False):
     db.init()
     if db.q1("SELECT 1 AS x FROM exams LIMIT 1") and not force:
         seed_more()
+        apply_real_data()
         return False
     rnd = random.Random(2027)
     with db.tx() as c:
@@ -567,6 +617,7 @@ def seed(force=False):
                       (pid, name, host, json.dumps(fields)))
     db.audit("system", "seed", {"exams": len(EXAMS), "colleges": len(COLLEGES)})
     seed_more()
+    apply_real_data()
     return True
 
 

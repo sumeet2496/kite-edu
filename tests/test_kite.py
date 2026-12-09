@@ -74,6 +74,25 @@ class Prep(unittest.TestCase):
         self.assertEqual(out["trend"], "improving")
 
 
+class RealData(unittest.TestCase):
+    def test_no_synthetic_cutoffs_and_sources_present(self):
+        self.assertEqual(db.q1("SELECT COUNT(*) n FROM cutoffs WHERE is_sample=1")["n"], 0)
+        self.assertEqual(db.q1("SELECT COUNT(*) n FROM cutoffs WHERE source_url IS NULL OR source_url=''")["n"], 0)
+        r = db.q1("""SELECT k.closing_rank FROM cutoffs k JOIN courses c ON c.id=k.course_id
+                     WHERE c.college_id='iitb' AND c.name LIKE '%Computer Science%' AND k.category='GEN'""")
+        self.assertEqual(r["closing_rank"], 67)
+
+    def test_home_state_quota(self):
+        cid = db.q1("SELECT id FROM courses WHERE college_id='vnit' AND name LIKE '%Computer Science%'")["id"]
+        _, home = rules.last_year_cutoffs(cid, "GEN", home_state=True)
+        _, other = rules.last_year_cutoffs(cid, "GEN", home_state=False)
+        self.assertEqual((home[0]["quota"], other[0]["quota"]), ("HS", "OS"))
+
+    def test_real_dates_confirmed_with_source(self):
+        ev = db.q1("SELECT * FROM exam_events WHERE exam_id='jee-advanced' AND kind='exam' AND date='2027-05-23'")
+        self.assertTrue(ev and ev["confirmed"] == 1 and ev["source_url"].startswith("https://"))
+
+
 class Journey(unittest.TestCase):
     def test_new_student_starts_at_discover(self):
         s = make_student(goals=[])

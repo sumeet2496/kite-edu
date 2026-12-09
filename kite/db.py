@@ -272,7 +272,7 @@ def tx():
             raise
 
 
-MIGRATIONS = ["ALTER TABLE students ADD COLUMN interests TEXT"]
+MIGRATIONS = ["ALTER TABLE students ADD COLUMN interests TEXT", "ALTER TABLE courses ADD COLUMN fee_note TEXT", "ALTER TABLE courses ADD COLUMN fee_source TEXT"]
 
 
 def init():
