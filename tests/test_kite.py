@@ -7,7 +7,7 @@ import unittest
 
 _tmp = tempfile.mkdtemp()
 os.environ.update({"KITE_DB": os.path.join(_tmp, "test.db"), "KITE_LLM": "off", "KITE_SCHEDULER": "off",
-                   "KITE_UNLOCK_ALL": "1", "KITE_ADMIN_TOKEN": "test-admin"})
+                   "KITE_UNLOCK_ALL": "1", "KITE_ADMIN_TOKEN": "test-admin", "KITE_PARENT_FEATURES": "on"})
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -91,6 +91,17 @@ class RealData(unittest.TestCase):
     def test_real_dates_confirmed_with_source(self):
         ev = db.q1("SELECT * FROM exam_events WHERE exam_id='jee-advanced' AND kind='exam' AND date='2027-05-23'")
         self.assertTrue(ev and ev["confirmed"] == 1 and ev["source_url"].startswith("https://"))
+
+
+class ParentFeaturesOff(unittest.TestCase):
+    def test_signup_needs_no_parent_when_off(self):
+        os.environ["KITE_PARENT_FEATURES"] = "off"
+        try:
+            s = students.create({"name": "Solo Kid", "dob": "2010-01-01", "stream": "PCM", "class_level": 11})
+            self.assertEqual(students.request_consent(s["id"])["status"], "granted")
+            self.assertEqual(TestClient(app).get("/api/parent/" + s["parent_token"]).status_code, 404)
+        finally:
+            os.environ["KITE_PARENT_FEATURES"] = "on"
 
 
 class Journey(unittest.TestCase):

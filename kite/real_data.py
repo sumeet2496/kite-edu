@@ -130,3 +130,59 @@ FEES = [
      "https://nalsar.ac.in/images/2026/BA-LLB-Hons/3-Fee-Structure-B.A- LLB-Hons.pdf"),
     ("vitvellore", None, 1.95, "Group B tuition per year (2026-27); depends on fee category.", "https://vit.ac.in/admission/ug/fee-structure"),
 ]
+
+
+# ---------- Maharashtra engineering: MHT-CET CAP 2026-27, GOPENS (state-level, Maharashtra candidates) ----------
+S_CAP_PUNE = "https://collegepune.com/blog/mht-cet-cutoff-2026-for-pune-colleges-coep-pict-vit-pccoe-branch-wise-round-1-to-3"
+S_CAP_EQX = "https://www.equationx.co.in/mht-cet-cutoff/"
+# (college_id, programme as printed, [closing percentile by round], source). Single values from EquationX are
+# "lowest percentile admitted across CAP Rounds I–IV" and are stored as round 4.
+MHT_CET_CAP = [
+    ("coep", "Computer Science and Engineering", [99.98, 99.97], S_CAP_PUNE),
+    ("coep", "Artificial Intelligence and Machine Learning", [99.92, 99.92], S_CAP_PUNE),
+    ("coep", "Electronics and Telecommunication Engineering", [99.84, 99.84, 99.89], S_CAP_PUNE),
+    ("coep", "Electrical Engineering", [99.65, 99.63, 99.66], S_CAP_PUNE),
+    ("coep", "Instrumentation and Control Engineering", [99.59, 99.59, 99.74], S_CAP_PUNE),
+    ("coep", "Mechanical Engineering", [99.59, 99.55, 99.65], S_CAP_PUNE),
+    ("coep", "Civil Engineering", [99.04, 99.46, 99.48], S_CAP_PUNE),
+    ("pict", "Computer Engineering", [99.79, 99.77, 99.76], S_CAP_PUNE),
+    ("pict", "Artificial Intelligence and Data Science", [99.76, 99.73, 99.71], S_CAP_PUNE),
+    ("pict", "Information Technology", [99.68, 99.64, 99.62], S_CAP_PUNE),
+    ("pict", "Electronics and Telecommunication Engineering", [99.45, 99.42, 99.40], S_CAP_PUNE),
+    ("vit_pune", "Computer Engineering", [99.09, 99.07, 99.07], S_CAP_PUNE),
+    ("vit_pune", "Information Technology", [98.70, 98.69, 98.69], S_CAP_PUNE),
+    ("vit_pune", "Electronics and Telecommunication Engineering", [98.16, 98.56, 98.44], S_CAP_PUNE),
+    ("vit_pune", "Mechanical Engineering", [97.68, 97.57, 98.00], S_CAP_PUNE),
+    ("vit_pune", "Civil Engineering", [96.77, 96.44, 97.44], S_CAP_PUNE),
+    ("vjti", "Computer Engineering", [99.99], S_CAP_EQX + "vjti-mumbai/"),
+    ("vjti", "Information Technology", [99.96], S_CAP_EQX + "vjti-mumbai/"),
+    ("vjti", "Electronics and Telecommunication Engineering", [99.89], S_CAP_EQX + "vjti-mumbai/"),
+    ("vjti", "Electrical Engineering", [99.58], S_CAP_EQX + "vjti-mumbai/"),
+    ("vjti", "Mechanical Engineering", [99.55], S_CAP_EQX + "vjti-mumbai/"),
+    ("vjti", "Civil Engineering", [98.93], S_CAP_EQX + "vjti-mumbai/"),
+    ("spit", "Computer Engineering", [99.80], S_CAP_EQX + "spit-mumbai/"),
+    ("spit", "Computer Science and Engineering", [99.80], S_CAP_EQX + "spit-mumbai/"),
+    ("spit", "Electronics and Telecommunication Engineering", [99.59], S_CAP_EQX + "spit-mumbai/"),
+    ("wce", "Computer Science and Engineering", [99.54], S_CAP_EQX + "walchand-sangli/"),
+    ("wce", "Information Technology", [99.38], S_CAP_EQX + "walchand-sangli/"),
+    ("wce", "Electrical Engineering", [98.95], S_CAP_EQX + "walchand-sangli/"),
+    ("wce", "Mechanical Engineering", [98.87], S_CAP_EQX + "walchand-sangli/"),
+    ("wce", "Civil Engineering", [98.24], S_CAP_EQX + "walchand-sangli/"),
+    ("gcoea", "Computer Science and Engineering", [97.38], S_CAP_EQX + "gcoe-amravati/"),
+    ("gcoea", "Information Technology", [96.10], S_CAP_EQX + "gcoe-amravati/"),
+    ("gcoea", "Electronics and Telecommunication Engineering", [95.21], S_CAP_EQX + "gcoe-amravati/"),
+    ("gcoea", "Electrical Engineering", [93.62], S_CAP_EQX + "gcoe-amravati/"),
+    ("gcoea", "Mechanical Engineering", [92.94], S_CAP_EQX + "gcoe-amravati/"),
+    ("gcoea", "Civil Engineering", [91.79], S_CAP_EQX + "gcoe-amravati/"),
+    ("djsce", "Computer Engineering", [99.78], S_CAP_EQX + "dj-sanghvi-mumbai/"),
+    ("djsce", "Artificial Intelligence and Data Science", [99.57], S_CAP_EQX + "dj-sanghvi-mumbai/"),
+    ("djsce", "Information Technology", [99.44], S_CAP_EQX + "dj-sanghvi-mumbai/"),
+    ("djsce", "Electronics and Telecommunication Engineering", [99.08], S_CAP_EQX + "dj-sanghvi-mumbai/"),
+    ("djsce", "Mechanical Engineering", [98.52], S_CAP_EQX + "dj-sanghvi-mumbai/"),
+    ("gecasb", "Computer Science and Engineering", [97.32], S_CAP_EQX),
+    ("ictmumbai", "Food Engineering and Technology", [99.81], S_CAP_EQX),
+]
+
+# ---------- Maharashtra MBBS, state quota (85%), 2026, OPEN, NEET AIR, rounds 1-2 ----------
+S_MH_MED = "https://shivalearning.com/maharashtra-neet-counselling-mbbs-seat/"
+MH_MBBS_2026 = {"gsmc": [1997, 2859], "bjmc": [5364, 6825], "gmcmumbai": [6376, 8317], "gmcnagpur": [10502, 12429]}

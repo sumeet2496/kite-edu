@@ -618,7 +618,7 @@ def respond(student_id, text, channel="web"):
         r.say("Happy to help! 🪁")
         r.compose = False
     elif u["intent"] == "payments":
-        r.say("Kite plans: Free (plan, calendar, reminders, Ask Kite) · Pro ₹1,499 (documents, form autofill, essay coach, parent updates) · "
+        r.say("Kite plans: Free (plan, calendar, reminders, Ask Kite) · Pro ₹1,499 (documents, form autofill, essay coach) · "
               "Counselling Pro ₹4,999 (choice lists + human counsellor review). Upgrade in the Plans tab.")
         r.compose = False
     elif u["intent"] == "profile":

@@ -33,6 +33,7 @@ WEB = ROOT / "web"
 def startup():
     db.init()
     seed.seed()
+    students.grant_all_pending()
     if os.environ.get("KITE_SCHEDULER", "on") != "off":
         reminders.start_scheduler(int(os.environ.get("KITE_SCHEDULER_INTERVAL", "60")))
 
@@ -81,7 +82,8 @@ async def signup(req: Request):
 @app.get("/api/me")
 def get_me(s=Depends(me)):
     p = tools.public_profile(s)
-    p["parent_link"] = f"/parent.html#{s['parent_token']}"
+    p["parent_link"] = f"/parent.html#{s['parent_token']}" if students.parent_features() else None
+    p["parent_features"] = students.parent_features()
     p["consent_link"] = f"/consent/{s['consent_token']}" if s["consent_status"] != "granted" else None
     p["is_minor"] = students.is_minor(s)
     p["my_exams"] = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (s["id"],))]
@@ -485,6 +487,8 @@ async def pay_verify(req: Request, s=Depends(me)):
 
 @app.get("/api/parent/{ptoken}")
 def parent_view(ptoken: str):
+    if not students.parent_features():
+        raise HTTPException(404, "Parent view is switched off.")
     out = students.parent_summary(ptoken)
     if not out:
         raise HTTPException(404)
@@ -505,7 +509,7 @@ def handle_inbound(phone, text):
     phone = whatsapp.normalise_phone(phone)
     s = db.q1("SELECT * FROM students WHERE phone=?", (phone,))
     if s is None:
-        parent_of = db.q1("SELECT * FROM students WHERE parent_phone=?", (phone,))
+        parent_of = db.q1("SELECT * FROM students WHERE parent_phone=?", (phone,)) if students.parent_features() else None
         if parent_of:
             if text.strip().upper() in ("YES", "AGREE", "हाँ", "हो") and parent_of["consent_status"] != "granted":
                 students.grant_consent(parent_of["consent_token"], via="parent WhatsApp reply")

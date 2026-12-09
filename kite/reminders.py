@@ -83,6 +83,9 @@ def weekly_parent_summary(student):
 
 
 def queue_weekly_parent_summaries():
+    from .students import parent_features
+    if not parent_features():
+        return 0
     now = dt.datetime.now().isoformat(timespec="seconds")
     n = 0
     for s in db.q("SELECT * FROM students WHERE parent_phone IS NOT NULL AND consent_status='granted'"):
@@ -100,6 +103,11 @@ def deliver_due(now=None):
     for r in due:
         if r["consent_status"] != "granted":
             continue  # nothing goes out until a parent has consented
+        if r["to_parent"]:
+            from .students import parent_features
+            if not parent_features():
+                db.ex("UPDATE reminders SET status='cancelled' WHERE id=?", (r["id"],))
+                continue
         phone = r["parent_phone"] if r["to_parent"] else r["phone"]
         if not phone:
             db.ex("UPDATE reminders SET status='failed' WHERE id=?", (r["id"],))

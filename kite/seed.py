@@ -1,3 +1,4 @@
+import re
 """Starter data: the 15 exams the plan says to start with, Maharashtra + national
 counselling routes, sample colleges, cut-offs, scholarships, notices and portal field maps.
 
@@ -498,11 +499,42 @@ def seed_more():
     return added
 
 
+def _norm_prog(name):
+    n = re.sub(r"·.*$", "", name.lower())
+    n = re.sub(r"\b(b\.?\s?tech|b\.?\s?e\.?|bachelor of technology|engineering|and|&)\b|[^a-z ]", " ", n)
+    return " ".join(n.split())
+
+
+def _course_for(c, college_id, programme, goal, route, exam, metric):
+    """Find the college's course for a printed programme name, or add it. Returns course id (None if college unknown)."""
+    if not c.execute("SELECT 1 FROM colleges WHERE id=?", (college_id,)).fetchone():
+        return None
+    want = _norm_prog(programme)
+    for cid_, name in c.execute("SELECT id, name FROM courses WHERE college_id=?", (college_id,)).fetchall():
+        if _norm_prog(name) == want:
+            c.execute("UPDATE courses SET exam_id=?, metric=? WHERE id=?", (exam, metric, cid_))
+            return cid_
+    label = programme
+    if "·" in programme:  # "X · 5 yr · Bachelor and Master of Technology (Dual Degree)"
+        label = programme.split("·")[0].strip() + " (5-year dual degree)"
+    prefix = "" if goal != "engineering" or label.upper().startswith(("B.", "MBBS")) else "B.Tech "
+    return c.execute("INSERT INTO courses(college_id,name,goal,route,exam_id,metric) VALUES (?,?,?,?,?,?)",
+                     (college_id, prefix + label, goal, route, exam, metric)).lastrowid
+
+
+def _cut(c, course_id, year, rnd, quota, cat, close, src):
+    if not c.execute("SELECT 1 FROM cutoffs WHERE course_id=? AND year=? AND round=? AND category=? AND quota=?",
+                     (course_id, year, rnd, cat, quota)).fetchone():
+        c.execute("""INSERT INTO cutoffs(course_id,year,round,category,quota,opening_rank,closing_rank,source_url,is_sample)
+                     VALUES (?,?,?,?,?,NULL,?,?,0)""", (course_id, year, rnd, cat, quota, close, src))
+        c.execute("UPDATE colleges SET is_sample=0 WHERE id=(SELECT college_id FROM courses WHERE id=?)", (course_id,))
+
+
 def apply_real_data():
     """Load researched dates, cut-offs and fees (kite/real_data.py) and remove synthetic sample cut-offs. Idempotent."""
     from . import real_data as R
     with db.tx() as c:
-        for dup in ("aiimsd", "mnlum"):  # duplicates of seeded colleges
+        for dup in ("aiimsd", "mnlum", "sethgs", "walchand"):  # duplicates of seeded colleges
             c.execute("DELETE FROM courses WHERE college_id=?", (dup,))
             c.execute("DELETE FROM colleges WHERE id=?", (dup,))
         c.execute("DELETE FROM cutoffs WHERE is_sample=1")
@@ -535,6 +567,25 @@ def apply_real_data():
                     c.execute("""INSERT INTO cutoffs(course_id,year,round,category,quota,opening_rank,closing_rank,source_url,is_sample)
                                  VALUES (?,?,?,?,?,NULL,?,?,0)""", (course_id, year, rnd, cat, quota, close, src))
             c.execute("UPDATE colleges SET is_sample=0 WHERE id=?", (cid,))
+        # JoSAA 2026 other branches (data file), MHT-CET CAP and Maharashtra MBBS
+        import os as _os
+        jpath = _os.path.join(_os.path.dirname(__file__), "data", "josaa_2026_branches.json")
+        jdata = json.load(open(jpath)) if _os.path.exists(jpath) else {"rows": []}
+        for row in jdata["rows"]:
+            course_id = _course_for(c, row["college_id"], row["programme"], "engineering", row["route"], row["exam"], "rank")
+            if course_id:
+                _cut(c, course_id, jdata.get("year", 2026), jdata.get("round", 5), row["quota"], "GEN", row["closing"], row["source"])
+        for (cid, prog, vals, src) in R.MHT_CET_CAP:
+            course_id = _course_for(c, cid, prog, "engineering", "MHT-CET CAP", "mht-cet", "percentile")
+            if course_id:
+                rounds = list(range(1, len(vals) + 1)) if len(vals) > 1 else [4]
+                for rnd, v in zip(rounds, vals):
+                    _cut(c, course_id, 2026, rnd, "HS", "GEN", v, src)
+        for cid, vals in R.MH_MBBS_2026.items():
+            course_id = _course_for(c, cid, "MBBS", "medicine", "State medical counselling", "neet-ug", "rank")
+            if course_id:
+                for rnd, v in enumerate(vals, 1):
+                    _cut(c, course_id, 2026, rnd, "HS", "GEN", v, R.S_MH_MED)
         # fees
         for (who, match, fee, note, src) in R.FEES:
             where = "college_id IN (SELECT id FROM colleges WHERE type=?)" if who.startswith("type:") else "college_id=?"

@@ -10,6 +10,22 @@ from . import db, tools, whatsapp
 PUBLIC_URL = lambda: os.environ.get("KITE_PUBLIC_URL", "http://localhost:8000")
 
 
+def parent_features():
+    """Parent consent links, parent view and weekly parent summaries. Off for now (KITE_PARENT_FEATURES=on restores them).
+    Note: with this off, students under 18 are not asked for verifiable parent consent."""
+    return os.environ.get("KITE_PARENT_FEATURES", "off").lower() == "on"
+
+
+def grant_all_pending():
+    """When parent features are off, nobody waits on a parent: mark pending accounts as consented (self)."""
+    if parent_features():
+        return 0
+    rows = db.q("SELECT id, consent_token FROM students WHERE consent_status IS NULL OR consent_status!='granted'")
+    for r in rows:
+        grant_consent(r["consent_token"], via="self (parent features off)")
+    return len(rows)
+
+
 def create(fields, phone=None, channel="web"):
     token, ptoken, ctoken = secrets.token_urlsafe(24), secrets.token_urlsafe(24), secrets.token_urlsafe(16)
     phone = whatsapp.normalise_phone(phone) if phone else None
@@ -47,6 +63,9 @@ def is_minor(s):
 def request_consent(sid):
     s = db.q1("SELECT * FROM students WHERE id=?", (sid,))
     link = f"{PUBLIC_URL()}/consent/{s['consent_token']}"
+    if not parent_features():
+        grant_consent(s["consent_token"], via="self (parent features off)")
+        return {"status": "granted", "reason": "parent features are switched off"}
     if not is_minor(s):
         grant_consent(s["consent_token"], via="self (18+)")
         return {"status": "granted", "reason": "student is 18 or older"}
@@ -70,7 +89,7 @@ def grant_consent(ctoken, via="parent link", parent_name=None):
     s = db.q1("SELECT * FROM students WHERE id=?", (s["id"],))
     if s.get("phone"):
         whatsapp.send(s["phone"], "✅ Your parent approved Kite. Let's plan your path! Reply 'my plan' to see your route map.")
-    if s.get("parent_phone"):
+    if s.get("parent_phone") and parent_features():
         whatsapp.send(s["parent_phone"], f"Thank you. You'll get a weekly summary here. Read-only parent view: {PUBLIC_URL()}/parent.html#{s['parent_token']}", force=True)
     return s
 
@@ -90,7 +109,9 @@ def whatsapp_onboarding(s, text):
     if not step:
         return None
     t = text.strip()
-    k = whatsapp.STEP_KEYS
+    k = [x for x in whatsapp.STEP_KEYS if parent_features() or x != "parent_phone"]
+    if step not in k:
+        step = k[-1]
     nxt = lambda: k[k.index(step) + 1] if k.index(step) + 1 < len(k) else None
     val, err = None, None
     if step == "consent_optin":

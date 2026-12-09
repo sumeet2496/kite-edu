@@ -71,7 +71,7 @@ $("#onboardForm").addEventListener("submit", async (e) => {
     TOKEN = r.token; localStorage.setItem("kiteToken", TOKEN);
     $("#onboard").classList.add("hidden");
     localStorage.setItem("kiteTab", "home");
-    toast(r.consent.status === "granted" ? "Welcome to Kite!" : "We've asked your parent for consent on WhatsApp.");
+    toast("Welcome to Kite! 🪁");
     await boot();
   } catch (err) { toast(err.message); }
 });
@@ -291,11 +291,10 @@ loaders.profile = async () => {
   const p = ME;
   const fields = [["name", "Name"], ["dob", "Date of birth", "date"], ["class_level", "Class", "number"], ["board", "Board"], ["stream", "Stream"],
     ["marks_10", "Class 10 %", "number"], ["marks_12", "Class 12 %", "number"], ["marks_pcm", "PCM %", "number"], ["marks_pcb", "PCB %", "number"],
-    ["category", "Category"], ["domicile_state", "Domicile state"], ["budget_lakh", "Budget (₹ lakh/yr)", "number"], ["language", "Language (en/hi/mr)"],
-    ["parent_name", "Parent's name"]];
+    ["category", "Category"], ["domicile_state", "Domicile state"], ["budget_lakh", "Budget (₹ lakh/yr)", "number"], ["language", "Language (en/hi/mr)"]].concat(ME.parent_features ? [["parent_name", "Parent's name"]] : []);
   $("#profileBody").innerHTML = `<form id="profForm"><div class="grid">${fields.map(([k, l, t]) => `<div><label>${l}</label><input name="${k}" type="${t || "text"}" step="any" value="${esc(p[k] ?? "")}"></div>`).join("")}</div>
     <label>Goals</label><div class="checks">${GOALS.map((g) => `<label><input type="checkbox" name="goals" value="${g}" ${(p.goals || []).includes(g) ? "checked" : ""}> ${g}</label>`).join("")}</div>
-    <p class="muted">Scores: ${esc(JSON.stringify(p.scores || {}))} · Aadhaar: ${esc(p.aadhaar || "not added")} · <a href="${p.parent_link}" target="_blank">Parent view link</a></p>
+    <p class="muted">Scores: ${esc(JSON.stringify(p.scores || {}))} · Aadhaar: ${esc(p.aadhaar || "not added")}${p.parent_link ? ` · <a href="${p.parent_link}" target="_blank">Parent view link</a>` : ""}</p>
     <button class="btn">Save</button></form>`;
   $("#profForm").addEventListener("submit", async (e) => {
     e.preventDefault(); const f = new FormData(e.target), b = {};

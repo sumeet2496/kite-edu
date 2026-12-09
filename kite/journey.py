@@ -50,7 +50,8 @@ def compute(s):
     current = next((st for st in stages if st["progress"] < 0.75), stages[-1])
 
     actions = []
-    if s["consent_status"] != "granted":
+    from .students import parent_features
+    if s["consent_status"] != "granted" and parent_features():
         actions.append({"title": "Get your parent's consent", "why": "Needed by law before Kite can use your details", "tab": "me", "urgent": True})
     if not s.get("stream"):
         actions.append({"title": "Tell Kite your stream", "why": "Everything starts from your stream", "tab": "explore"})
