@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parent consent — Kite</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css"></head>
+<body><header class="top"><div class="logo">🪁 K<span>i</span>te</div></header>
+<main style="max-width:640px">
+<div class="card">
+  <h2>Consent for {{NAME}} to use Kite</h2>
+  <p>Kite is an admissions assistant that helps Indian students plan exams and colleges from Class 11 until they join college. Because {{NAME}} is under 18, India's Digital Personal Data Protection Act requires a parent's consent before we use their personal details.</p>
+  <h3>What Kite will use</h3>
+  <ul><li>Profile: class, board, stream, marks, category, domicile, goals, budget</li>
+      <li>Documents they upload (stored encrypted) — to check sizes, names and expiry dates</li>
+      <li>Exam scores and ranks — to suggest colleges and counselling choices</li>
+      <li>WhatsApp numbers — for reminders, and a weekly summary to you</li></ul>
+  <h3>What Kite will never do</h3>
+  <ul><li>No ads and no tracking of your child for advertising</li><li>Never store portal passwords or full Aadhaar numbers</li>
+      <li>Never submit forms, solve captchas or pay fees on their behalf</li><li>Never promise a seat or write essays</li></ul>
+  <p class="muted">Current status: <b id="st">{{STATUS}}</b>. You can withdraw consent anytime from this page; we then stop processing and you can ask us to delete the data.</p>
+  <label>Your name</label><input id="pname">
+  <div class="checks" style="margin:10px 0"><label><input type="checkbox" id="agree"> I am the parent/guardian and I consent to Kite processing my child's data as described.</label></div>
+  <div class="row"><button class="btn" id="yes">Give consent</button><button class="btn ghost" id="no">Withdraw consent</button></div>
+  <p id="msg" class="muted"></p>
+</div></main>
+<script>
+const T = "{{TOKEN}}";
+document.getElementById("yes").onclick = async () => {
+  const r = await fetch(`/consent/${T}/grant`, {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({agree: document.getElementById("agree").checked, parent_name: document.getElementById("pname").value})});
+  const j = await r.json(); document.getElementById("msg").textContent = r.ok ? "Thank you — consent recorded. You'll get a weekly summary on WhatsApp." : (j.detail || "Error");
+  if (r.ok) document.getElementById("st").textContent = "granted";
+};
+document.getElementById("no").onclick = async () => {
+  if (!confirm("Withdraw consent? Kite will stop using your child's data and cancel reminders.")) return;
+  const r = await fetch(`/consent/${T}/revoke`, {method: "POST"});
+  document.getElementById("msg").textContent = r.ok ? "Consent withdrawn." : "Error"; if (r.ok) document.getElementById("st").textContent = "revoked";
+};
+</script></body></html>

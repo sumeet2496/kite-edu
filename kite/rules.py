@@ -1,0 +1,307 @@
+"""Rules engine: plain code, not AI. Decides which exams and colleges fit a student
+and why, gives chance bands from past cut-offs, and builds the two-year route plan."""
+import datetime as dt
+import json
+
+from . import db
+
+TODAY = lambda: dt.date.today()
+
+GOAL_EXAMS = {
+    "engineering": ["jee-main", "jee-advanced", "mht-cet", "bitsat", "plaksha"],
+    "medicine": ["neet-ug"],
+    "law": ["clat", "cuet-ug"],
+    "design": ["uceed", "nid-dat", "nift"],
+    "management": ["ipmat-indore", "cuet-ug"],
+    "liberal-arts": ["ashoka", "flame", "krea", "cuet-ug"],
+    "science": ["cuet-ug", "jee-main", "neet-ug"],
+    "commerce": ["cuet-ug", "ipmat-indore"],
+}
+
+from .data_more import GOAL_EXAMS_MORE  # noqa: E402
+for _g, _ex in GOAL_EXAMS_MORE.items():
+    GOAL_EXAMS.setdefault(_g, []).extend(e for e in _ex if e not in GOAL_EXAMS[_g])
+
+STREAM_SUBJECTS = {
+    "PCM": ["Physics", "Chemistry", "Mathematics", "English"],
+    "PCB": ["Physics", "Chemistry", "Biology", "English"],
+    "PCMB": ["Physics", "Chemistry", "Mathematics", "Biology", "English"],
+    "Commerce": ["Accountancy", "Business Studies", "Economics", "English"],
+    "Humanities": ["History", "Political Science", "English"],
+}
+
+
+def admission_year(student):
+    """Year the student joins college (exam year)."""
+    today = TODAY()
+    base = today.year + (1 if today.month >= 6 else 0)   # academic year starts ~June
+    cl = student.get("class_level") or 12
+    return base + max(0, 12 - cl) if cl <= 12 else today.year + (1 if today.month >= 6 else 0)
+
+
+def _profile(student):
+    p = dict(student)
+    p["subjects"] = db.jload(student.get("subjects"), None) or STREAM_SUBJECTS.get(student.get("stream") or "", [])
+    p["goals"] = db.jload(student.get("goals"), []) or []
+    p["scores"] = db.jload(student.get("scores"), {}) or {}
+    return p
+
+
+def _cat_keys(p):
+    keys = [p.get("category") or "GEN"]
+    if p.get("pwd"):
+        keys.insert(0, "PWD")
+    return keys
+
+
+def _sub_year(s, year):
+    return (s.replace("{year}", str(year)).replace("{year-25}", str(year - 25))
+            .replace("{year-24}", str(year - 24)).replace("{year-20}", str(year - 20)))
+
+
+def eval_cond(cond, p, year):
+    """Returns (status, message). status in pass / fail / unknown / warn."""
+    f = cond["field"]
+    val = p.get(f)
+    soft = cond.get("soft")
+    if "has_all" in cond:
+        missing = [x for x in cond["has_all"] if x not in (val or [])]
+        if not val:
+            return "unknown", "subjects not given yet"
+        return ("pass", "has " + ", ".join(cond["has_all"])) if not missing else ("fail", "missing subject(s): " + ", ".join(missing))
+    if "has_any" in cond:
+        ok = any(x in (val or []) for x in cond["has_any"])
+        return ("pass", "") if ok else ("fail", f"{f} does not include {', '.join(cond['has_any'])}")
+    if "in" in cond:
+        if val is None:
+            return "unknown", f"{f} not given"
+        return ("pass", "") if val in cond["in"] else ("fail", f"{f} must be one of {', '.join(cond['in'])}")
+    if "eq" in cond:
+        if val in (None, ""):
+            return "unknown", f"{f} not given"
+        if val == cond["eq"]:
+            return "pass", f"{f} is {val}"
+        return ("warn" if soft else "fail"), f"{f} is {val}, rule expects {cond['eq']}"
+    if "gte" in cond and f != "age_on":
+        need = cond["gte"]
+        for k in _cat_keys(p):
+            if k in cond.get("by_category", {}):
+                need = cond["by_category"][k]
+                break
+        if val in (None, ""):
+            return "unknown", f"needs {need}% in {f.replace('_', ' ')} (not entered yet)"
+        if float(val) >= need:
+            return "pass", f"{f.replace('_', ' ')} {val}% meets {need}%"
+        gap = round(need - float(val), 1)
+        return ("warn" if soft else "fail"), f"{f.replace('_', ' ')} {val}% is {gap} below the {need}% needed"
+    if "lte" in cond:
+        if val in (None, ""):
+            return "unknown", f"{f} not given"
+        return ("pass", "") if float(val) <= cond["lte"] else (("warn" if soft else "fail"), f"{f} above {cond['lte']}")
+    if f == "age_on":
+        if not p.get("dob"):
+            return "unknown", "date of birth not given"
+        on = dt.date.fromisoformat(_sub_year(cond["date"], year))
+        dob = dt.date.fromisoformat(p["dob"])
+        age = on.year - dob.year - ((on.month, on.day) < (dob.month, dob.day))
+        return ("pass", f"age {age} on {on}") if age >= cond["gte"] else ("fail", f"age {age} on {on}, needs {cond['gte']}")
+    if f == "dob" and "on_or_after" in cond:
+        if not p.get("dob"):
+            return "unknown", "date of birth not given"
+        limit = dt.date.fromisoformat(_sub_year(cond["on_or_after"], year))
+        for k in _cat_keys(p):
+            if k in cond.get("relax_years", {}):
+                limit = limit.replace(year=limit.year - cond["relax_years"][k])
+                break
+        dob = dt.date.fromisoformat(p["dob"])
+        return ("pass", f"born on/after {limit}") if dob >= limit else ("fail", f"must be born on or after {limit}")
+    return "unknown", f"rule on {f} not evaluated"
+
+
+def eval_rule(rule, p, year):
+    results = [eval_cond(c, p, year) for c in rule.get("all", [])]
+    statuses = [r[0] for r in results]
+    if "fail" in statuses:
+        overall = "not_eligible"
+    elif "unknown" in statuses:
+        overall = "likely" if p.get("class_level", 12) <= 12 else "unknown"
+    elif "warn" in statuses:
+        overall = "eligible_with_conditions"
+    else:
+        overall = "eligible"
+    return overall, [m for s, m in results if m]
+
+
+def check_eligibility(student, exam_ids=None):
+    """Which exams fit, with reasons and the official source for each rule."""
+    p = _profile(student)
+    year = admission_year(student)
+    exams = db.q("SELECT * FROM exams WHERE status='approved' ORDER BY name")
+    out = []
+    for e in exams:
+        if exam_ids and e["id"] not in exam_ids:
+            continue
+        rules = db.q("SELECT * FROM eligibility_rules WHERE target_type='exam' AND target_id=?", (e["id"],))
+        status, reasons, sources = "eligible", [], [e["official_url"]]
+        for r in rules:
+            st, msgs = eval_rule(json.loads(r["rule"]), p, year)
+            reasons += msgs
+            sources.append(r["source_url"])
+            order = ["not_eligible", "unknown", "likely", "eligible_with_conditions", "eligible"]
+            if order.index(st) < order.index(status):
+                status = st
+        relevant = (not p["goals"]) or any(e["id"] in GOAL_EXAMS.get(g, []) for g in p["goals"])
+        out.append({"exam_id": e["id"], "name": e["name"], "status": status, "matches_goals": relevant,
+                    "reasons": reasons, "rule_summary": e["eligibility_summary"],
+                    "sources": sorted(set(sources)), "data_is_sample": bool(e["is_sample"])})
+    out.sort(key=lambda x: (not x["matches_goals"], x["status"] == "not_eligible", x["name"]))
+    return {"admission_year": year, "results": out}
+
+
+def route_eligibility(p, route, year):
+    rules = db.q("SELECT * FROM eligibility_rules WHERE target_type='college_route' AND target_id=?", (route,))
+    msgs, status = [], "eligible"
+    for r in rules:
+        st, m = eval_rule(json.loads(r["rule"]), p, year)
+        msgs += m
+        if st == "not_eligible":
+            status = "not_eligible"
+        elif st in ("eligible_with_conditions", "likely", "unknown") and status == "eligible":
+            status = st
+    return status, msgs
+
+
+def student_metric(p, exam_id, metric):
+    s = (p.get("scores") or {}).get(exam_id) or {}
+    if metric == "rank":
+        return s.get("category_rank") if (p.get("category") not in (None, "GEN") and s.get("category_rank")) else s.get("rank")
+    if metric == "percentile":
+        return s.get("percentile")
+    if metric == "score":
+        return s.get("score")
+    return None
+
+
+def chance_band(metric, value, closing_last_round, closing_first_round):
+    """safe / target / reach / unlikely, from last year's cut-offs. Never a promise."""
+    if value is None or closing_last_round is None:
+        return "unknown"
+    if metric == "rank":
+        if value <= closing_first_round * 0.85:
+            return "safe"
+        if value <= closing_last_round:
+            return "target"
+        if value <= closing_last_round * 1.2:
+            return "reach"
+        return "unlikely"
+    # higher is better
+    margin = value - closing_last_round
+    span = 1.0 if metric == "percentile" else 15
+    if value >= closing_first_round + span * 0.3:
+        return "safe"
+    if margin >= 0:
+        return "target"
+    if margin >= -span:
+        return "reach"
+    return "unlikely"
+
+
+def last_year_cutoffs(course_id, category, year=None):
+    year = year or (db.q1("SELECT MAX(year) AS y FROM cutoffs WHERE course_id=?", (course_id,)) or {}).get("y")
+    rows = db.q("SELECT * FROM cutoffs WHERE course_id=? AND category=? AND year=? ORDER BY round", (course_id, category, year))
+    return year, rows
+
+
+def college_matches(student, goal=None, max_fee=None, limit=60):
+    p = _profile(student)
+    year = admission_year(student)
+    goals = [goal] if goal else (p["goals"] or list(GOAL_EXAMS))
+    cat = p.get("category") or "GEN"
+    rows = db.q("""SELECT c.*, co.name AS college, co.city, co.state, co.type, co.nirf_rank, co.website, co.is_sample AS college_sample
+                   FROM courses c JOIN colleges co ON co.id=c.college_id""")
+    elig = {r["exam_id"]: r for r in check_eligibility(student)["results"]}
+    out = []
+    budget = max_fee if max_fee is not None else p.get("budget_lakh")
+    for r in rows:
+        if r["goal"] not in goals:
+            continue
+        exam_status = elig.get(r["exam_id"], {}).get("status", "unknown")
+        if exam_status == "not_eligible":
+            continue
+        rstatus, rmsgs = route_eligibility(p, r["route"], year)
+        if rstatus == "not_eligible":
+            continue
+        cy, cuts = last_year_cutoffs(r["id"], cat)
+        val = student_metric(p, r["exam_id"], r["metric"])
+        band = "holistic" if r["metric"] == "holistic" else (
+            chance_band(r["metric"], val, cuts[-1]["closing_rank"], cuts[0]["closing_rank"]) if cuts else "unknown")
+        over_budget = bool(budget and r["fee_lakh_per_year"] and r["fee_lakh_per_year"] > budget)
+        out.append({
+            "course_id": r["id"], "college": r["college"], "course": r["name"], "city": r["city"], "state": r["state"],
+            "type": r["type"], "nirf_rank": r["nirf_rank"], "route": r["route"], "exam_id": r["exam_id"], "metric": r["metric"],
+            "fee_lakh_per_year": r["fee_lakh_per_year"], "over_budget": over_budget,
+            "your_value": val, "last_year": cy,
+            "closing_round1": cuts[0]["closing_rank"] if cuts else None,
+            "closing_last_round": cuts[-1]["closing_rank"] if cuts else None,
+            "chance": band, "route_notes": rmsgs, "website": r["website"],
+            "cutoff_source": cuts[0]["source_url"] if cuts else r["website"],
+            "data_is_sample": bool(r["college_sample"] or (cuts and cuts[0]["is_sample"])),
+        })
+    order = {"safe": 0, "target": 1, "reach": 2, "holistic": 3, "unknown": 4, "unlikely": 5}
+    out.sort(key=lambda x: (order.get(x["chance"], 9), x["over_budget"], x["nirf_rank"] or 999))
+    return out[:limit]
+
+
+def route_plan(student):
+    """Two-year plan: milestones from today to college joining, from verified dates and fixed journey steps."""
+    p = _profile(student)
+    year = admission_year(student)
+    elig = check_eligibility(student)
+    chosen = [r["exam_id"] for r in elig["results"] if r["matches_goals"] and r["status"] != "not_eligible"]
+    my = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (student["id"],))] if student.get("id") else []
+    exam_ids = sorted(set(chosen) | set(my))
+    events = get_calendar(exam_ids)
+    milestones = []
+    cl = p.get("class_level") or 12
+    if cl == 11:
+        milestones += [
+            {"when": f"{year-2}-06", "title": "Finalise goals and shortlist exams", "why": "Route map built from your profile"},
+            {"when": f"{year-2}-09", "title": "Olympiad registrations (NSEP/NSEC/NSEB/IOQM) and summer programme research", "why": "Strengthens applications"},
+            {"when": f"{year-1}-01", "title": "Start certificates: caste, domicile, income/EWS, non-creamy layer", "why": "Takes weeks; validity dates matter"},
+            {"when": f"{year-1}-03", "title": "Document check: name and DOB match across Class 10 marksheet, Aadhaar, APAAR ID", "why": "Mismatches block forms"},
+        ]
+    milestones += [
+        {"when": f"{year-1}-07", "title": "Private university applications (essays, portfolios) open", "why": "Ashoka, FLAME, Krea, Plaksha rounds"},
+        {"when": f"{year}-02", "title": "Class 12 board exams", "why": "Board marks decide 75% JoSAA criterion and many cut-offs"},
+        {"when": f"{year}-06", "title": "Counselling season: JoSAA, MCC, CSAS, state CAP", "why": "Kite builds and explains choice lists"},
+        {"when": f"{year}-08", "title": "Seat acceptance, document verification, fees, hostel", "why": "Joining"},
+    ]
+    if any(p.get("marks_12") is not None and float(p["marks_12"]) < 75 for _ in [0]) and "jee-main" in exam_ids:
+        milestones.append({"when": "now", "title": f"Class 12 marks ({p['marks_12']}%) are below the 75% JoSAA criterion",
+                           "why": "Raise board marks or be in top 20 percentile of your board"})
+    return {"admission_year": year, "exams": exam_ids, "eligibility": elig["results"], "events": events,
+            "milestones": milestones}
+
+
+def get_calendar(exam_ids, from_date=None):
+    if not exam_ids:
+        return []
+    marks = ",".join("?" * len(exam_ids))
+    rows = db.q(f"""SELECT ev.*, e.name AS exam_name FROM exam_events ev JOIN exams e ON e.id=ev.exam_id
+                    WHERE ev.exam_id IN ({marks}) AND e.status='approved' ORDER BY ev.date""", tuple(exam_ids))
+    if from_date:
+        rows = [r for r in rows if (r["end_date"] or r["date"]) >= from_date]
+    for r in rows:
+        r["confirmed"] = bool(r["confirmed"])
+        r["label"] = "Confirmed in official notice" if r["confirmed"] else "Expected from past years — not yet confirmed"
+    return rows
+
+
+def scholarship_matches(student):
+    p = _profile(student)
+    out = []
+    for s in db.q("SELECT * FROM scholarships ORDER BY deadline"):
+        st, msgs = eval_rule(json.loads(s["eligibility"]), p, admission_year(student))
+        if st != "not_eligible":
+            out.append({**s, "status": st, "reasons": msgs, "confirmed": bool(s["confirmed"])})
+    return out

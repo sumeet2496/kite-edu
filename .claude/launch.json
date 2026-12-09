@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kite",
+      "runtimeExecutable": ".venv/bin/uvicorn",
+      "runtimeArgs": ["kite.app:app", "--port", "8123"],
+      "port": 8123,
+      "env": {"KITE_DB": "data/preview.db", "KITE_SCHEDULER": "off"}
+    }
+  ]
+}

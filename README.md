@@ -1,0 +1,91 @@
+# 🪁 Kite — your companion from Class 11 to your college seat
+
+Kite is one admissions companion for Indian students and their parents. A student picks their stream, and Kite stays with them through the whole journey:
+
+**Discover → Choose → Prepare → Documents → Apply → Exams → Counselling → Join college**
+
+- **Explore**: about 50 paths after 12th across every stream (engineering, medicine, law, design, commerce, CA/CS, defence, hotel management, liberal arts and more). A 1-minute interest quiz ranks them.
+- **Plan**: eligibility from official rules, colleges with chance bands, and a route map with every date linked to its official source.
+- **Prep**: week-by-week study plans fitted to the days left, mock-test tracking, weak-area advice and free official resources.
+- **Apply**: step-by-step form guides, a Chrome autofill extension that never submits, photo and signature resizing, and an encrypted document vault with checks.
+- **Counselling**: JoSAA, MCC, CSAS, MHT-CET CAP and CLAT choice lists, plus freeze/float/slide simulation, with a human counsellor for big decisions.
+- **Ask Kite**: chat on the web and WhatsApp in English, Hindi and Marathi.
+
+## Multi-agent design
+
+Every message goes through an orchestrator (`kite/agent/engine.py`) to a specialist agent:
+
+| Agent | Handles |
+|---|---|
+| Explorer | options after 12th, shortlists |
+| Planner | eligibility, route map, colleges, calendar, reminders |
+| Prep | syllabus, study plan, mock tests |
+| Forms | form walkthroughs, autofill, documents |
+| Counselling | choice lists, round simulation |
+| Coach | essay feedback and mock interviews (never writes essays) |
+| QA | answers from verified notices, always with the source |
+| Expert | hands off to a human counsellor |
+
+NLU, routing and the tools are Kite's own deterministic code (`kite/agent/nlu.py`, `kite/tools.py`). Gemini is optional and is used only to phrase replies. A grounding check rejects any model output that adds dates, numbers or links not present in the verified facts.
+
+## Trust rules built into the code
+
+- Facts (dates, eligibility, cut-offs) come only from the database. Changes go through **admin review** (`/admin.html`) against the official source before students see them. Unconfirmed dates are labelled *expected*.
+- No seat guarantees, no seat brokering, no essay writing.
+- Money decisions above ₹50,000 go to a human.
+- The student enters OTPs, solves captchas, pays and accepts declarations. Kite never stores portal passwords or full Aadhaar (only the last 4 digits).
+- Parent consent (DPDP) is required before personal data is used. No ads and no tracking of children.
+
+## Data
+
+`kite/seed.py` and `kite/data_more.py` hold 44 entrance exams with official links, 220+ institutions (IITs, NITs, IIITs, AIIMS, NLUs, IISERs, NIDs, NIFTs, IHMs, DU colleges, state and private universities) with their counselling routes, 470+ programmes, 23 scholarships and the career catalog (`kite/catalog.py`).
+
+Cut-offs and fees for most programmes are deliberately left empty. Import them from official sources with:
+
+```bash
+python -m kite.importer
+```
+
+Then approve the changes in the admin console. The sample cut-offs for the original ~30 colleges are marked `is_sample`.
+
+## Run it
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+```bash
+.venv/bin/uvicorn kite.app:app --port 8000
+```
+
+Open http://localhost:8000. The admin console is at `/admin.html` (token: `KITE_ADMIN_TOKEN`).
+
+Optional `.env` settings (never commit this file):
+
+```
+GEMINI_API_KEY=...            # optional language layer
+GEMINI_MODEL=gemini-2.5-flash
+KITE_ADMIN_TOKEN=change-me-admin
+KITE_UNLOCK_ALL=1             # unlock paid features while testing
+WHATSAPP_TOKEN=... WHATSAPP_PHONE_ID=...   # otherwise messages go to a simulated outbox
+RAZORPAY_KEY_ID=... RAZORPAY_KEY_SECRET=...  # otherwise test mode
+```
+
+## Autofill extension
+
+Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick the `extension/` folder. Paste your Kite code from **Apply → Autofill**. The extension highlights every field it fills, skips password/OTP/captcha/payment fields, and never submits.
+
+## Tests
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+## Layout
+
+```
+kite/        FastAPI app, database, rules, agents, prep, journey, reminders, payments
+web/         PWA: landing, onboarding, companion app, admin console, parent and consent pages
+extension/   Chrome MV3 autofill extension
+tests/       offline end-to-end tests
+```

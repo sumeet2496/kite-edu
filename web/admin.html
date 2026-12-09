@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kite Ops — data review, expert desk, metrics</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css">
+  <style>
+    pre { white-space: pre-wrap; font-size: 12px; background: var(--bg); padding: 8px; border-radius: 8px; max-height: 260px; overflow: auto; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+    .kpi b { display: block; font-size: 24px; }
+    .bubble { padding: 8px 10px; border-radius: 12px; margin: 4px 0; max-width: 80%; white-space: pre-wrap; }
+    .bubble.u { background: var(--brand); color: #fff; margin-left: auto; } .bubble.k { background: var(--sky); }
+  </style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><img src="/icon.svg" width="28" height="28" alt="">Kite Ops</a><div class="spacer"></div>
+  <input id="tok" type="password" placeholder="Admin token" style="max-width:200px"><button class="btn" id="save">Connect</button></header>
+<nav class="tabs" id="tabs">
+  <button data-tab="metrics" class="active">📊 Metrics</button><button data-tab="changes">✅ Data review</button>
+  <button data-tab="tickets">👩‍🏫 Expert desk</button><button data-tab="sim">💬 WhatsApp sim</button>
+  <button data-tab="students">👥 Students</button><button data-tab="audit">🧾 Audit</button>
+</nav>
+<main>
+  <section id="tab-metrics" class="tab"><div class="card"><h2>Metrics</h2><div class="kpis" id="kpis"></div>
+    <div class="row" style="margin-top:12px"><button class="btn secondary" data-job="reminders">Send due reminders</button>
+      <button class="btn secondary" data-job="weekly">Queue weekly parent summaries</button><button class="btn secondary" data-job="import">Import research files</button></div>
+    <pre id="jobOut" class="hidden"></pre></div></section>
+
+  <section id="tab-changes" class="tab hidden"><div class="card"><h2>Pending data changes</h2>
+    <p class="muted">Nothing reaches students until a person checks it against the official source and approves it. Approving a date change alerts every student tracking that exam and reschedules their reminders.</p>
+    <div id="changes"></div></div>
+    <div class="card"><h2>Propose a change</h2>
+      <div class="grid"><div><label>Table</label><select id="pTable"><option>exam_events</option><option>exams</option><option>colleges</option><option>courses</option><option>cutoffs</option><option>scholarships</option><option>notices</option><option>eligibility_rules</option></select></div>
+        <div><label>Operation</label><select id="pOp"><option>insert</option><option>update</option></select></div>
+        <div><label>Record id (update only)</label><input id="pId"></div><div><label>Official source URL</label><input id="pSrc" placeholder="https://…"></div></div>
+      <label>Payload (JSON)</label><textarea id="pPayload" rows="4">{"exam_id": "jee-main", "kind": "exam", "title": "JEE Main Session 1", "date": "2027-01-22", "end_date": "2027-01-31", "confirmed": 1}</textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="propose">Submit for review</button></div></div></section>
+
+  <section id="tab-tickets" class="tab hidden"><div class="card"><h2>Open tickets</h2><p class="muted">Paid counselling plans are shown first. Replies go to the student in Kite and on WhatsApp.</p><div id="tickets"></div></div></section>
+
+  <section id="tab-sim" class="tab hidden"><div class="card"><h2>WhatsApp simulator</h2>
+    <p class="muted">Talk to Kite as a phone number would, without a WhatsApp Business account. New numbers go through WhatsApp onboarding.</p>
+    <div class="row"><input id="simPhone" value="9000000099" style="max-width:180px"><button class="btn ghost" id="simOutbox">Show outbox for this number</button></div>
+    <div id="simLog" style="margin:10px 0;min-height:120px"></div>
+    <form class="composer" id="simForm"><textarea id="simText" placeholder="hi"></textarea><button class="btn">Send</button></form></div></section>
+
+  <section id="tab-students" class="tab hidden"><div class="card"><h2>Students</h2><div style="overflow:auto"><table id="students"></table></div></div></section>
+  <section id="tab-audit" class="tab hidden"><div class="card"><h2>Audit log</h2><div style="overflow:auto"><table id="audit"></table></div></div></section>
+</main>
+<div id="toast" class="toast hidden"></div>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let TOK = sessionStorage.getItem("kiteAdmin") || "";
+$("#tok").value = TOK;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.remove("hidden"); setTimeout(() => t.classList.add("hidden"), 2500); }
+async function api(path, opts = {}) {
+  const r = await fetch(path, { method: opts.method || "GET", headers: { "x-admin-token": TOK, ...(opts.json ? { "content-type": "application/json" } : {}) },
+    body: opts.json ? JSON.stringify(opts.json) : undefined });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+  return r.json();
+}
+function table(el, rows) {
+  if (!rows.length) { el.innerHTML = "<tr><td class='muted'>Nothing here.</td></tr>"; return; }
+  const cols = Object.keys(rows[0]);
+  el.innerHTML = `<thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${cols.map((c) => `<td>${esc(typeof r[c] === "object" ? JSON.stringify(r[c]) : r[c])}</td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+const L = {
+  metrics: async () => {
+    const m = await api("/api/admin/metrics");
+    const pct = (v) => (v == null ? "–" : Math.round(v * 100) + "%");
+    const k = [["Students", m.students], ["Onboarding done", pct(m.onboarding_completion)], ["Consent granted", m.consent_granted], ["Reminders sent", m.reminders_sent],
+      ["Acted on reminders", pct(m.reminders_acted_on_rate)], ["Autofill uses", m.autofill_uses], ["Applications submitted", m.applications_submitted], ["Free → paid", pct(m.free_to_paid)],
+      ["Data changes to review", m.pending_data_changes], ["Open expert tickets", m.open_expert_tickets], ["Unconfirmed records", m.sample_records_remaining],
+      ["Language layer", m.llm.enabled ? "Gemini on" : "rules only"], ["WhatsApp", m.whatsapp_live ? "live" : "simulated"], ["Payments", m.payments_test_mode ? "test mode" : "live"]];
+    $("#kpis").innerHTML = k.map(([a, b]) => `<div class="kpi"><span class="muted">${a}</span><b>${esc(b)}</b></div>`).join("");
+  },
+  changes: async () => {
+    const rows = await api("/api/admin/changes");
+    $("#changes").innerHTML = rows.length ? rows.map((r) => `<div class="card" style="box-shadow:none"><b>#${r.id} ${esc(r.operation)} → ${esc(r.table_name)}${r.record_id ? " (" + esc(r.record_id) + ")" : ""}</b>
+      <div class="muted">by ${esc(r.proposed_by)} · source: ${r.source_url ? `<a href="${esc(r.source_url)}" target="_blank">${esc(r.source_url)}</a>` : "<b style='color:var(--bad)'>none — reject unless verified</b>"}</div>
+      <div class="grid">${r.current ? `<div><b>Current</b><pre>${esc(JSON.stringify(r.current, null, 1))}</pre></div>` : ""}<div><b>Proposed</b><pre>${esc(JSON.stringify(r.payload, null, 1))}</pre></div></div>
+      <div class="row"><input placeholder="Note" id="note${r.id}" style="max-width:300px"><button class="btn" data-dec="approve" data-id="${r.id}">Approve</button><button class="btn ghost" data-dec="reject" data-id="${r.id}">Reject</button></div></div>`).join("")
+      : "<p class='muted'>No pending changes.</p>";
+  },
+  tickets: async () => {
+    const rows = await api("/api/admin/tickets");
+    $("#tickets").innerHTML = rows.length ? rows.map((t) => `<div class="card" style="box-shadow:none"><b>#${t.id} ${esc(t.name)}</b> <span class="pill">${esc(t.plan)}</span> <span class="muted">${esc(t.category)} · ${esc(t.domicile_state)}</span>
+      <p><b>${esc(t.reason)}</b> — ${esc(t.summary)}</p>
+      ${t.choice_list ? `<details><summary>Choice list (${t.choice_list.items.length} options)</summary><pre>${esc(t.choice_list.items.map((i, n) => `${n + 1}. ${i.college || i.college_name || ""} — ${i.course || i.branch || ""} [${i.band || ""}]`).join("\n"))}</pre></details>` : ""}
+      <details><summary>Recent messages</summary>${t.recent_messages.map((m) => `<div class="bubble ${m.role === "user" ? "u" : "k"}">${esc(m.content)}</div>`).join("")}</details>
+      <textarea id="rep${t.id}" rows="3" placeholder="Your reply to the student"></textarea><div class="row" style="margin-top:6px"><button class="btn" data-reply="${t.id}">Send reply</button></div></div>`).join("")
+      : "<p class='muted'>No open tickets.</p>";
+  },
+  sim: async () => {},
+  students: async () => table($("#students"), await api("/api/admin/students")),
+  audit: async () => table($("#audit"), await api("/api/admin/audit")),
+};
+function open_(n) {
+  $$(".tab").forEach((t) => t.classList.add("hidden")); $(`#tab-${n}`).classList.remove("hidden");
+  $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === n));
+  L[n]().catch((e) => toast(e.message));
+}
+$$("#tabs button").forEach((b) => b.addEventListener("click", () => open_(b.dataset.tab)));
+$("#save").addEventListener("click", () => { TOK = $("#tok").value; sessionStorage.setItem("kiteAdmin", TOK); open_("metrics"); });
+document.addEventListener("click", async (e) => {
+  const d = e.target.closest("[data-dec]"), rp = e.target.closest("[data-reply]"), j = e.target.closest("[data-job]");
+  try {
+    if (d) { const r = await api(`/api/admin/changes/${d.dataset.id}/${d.dataset.dec}`, { method: "POST", json: { reviewer: "admin", note: $(`#note${d.dataset.id}`).value } }); toast(d.dataset.dec === "approve" ? `Approved${r.alerts ? ` · ${r.alerts} students alerted` : ""}` : "Rejected"); L.changes(); }
+    if (rp) { const v = $(`#rep${rp.dataset.reply}`).value.trim(); if (!v) return toast("Write a reply"); await api(`/api/admin/tickets/${rp.dataset.reply}/reply`, { method: "POST", json: { reply: v } }); toast("Reply sent"); L.tickets(); }
+    if (j) { const r = await api(`/api/admin/run/${j.dataset.job}`, { method: "POST" }); $("#jobOut").classList.remove("hidden"); $("#jobOut").textContent = JSON.stringify(r, null, 2); L.metrics(); }
+  } catch (err) { toast(err.message); }
+});
+$("#propose").addEventListener("click", async () => {
+  try {
+    const r = await api("/api/admin/changes", { method: "POST", json: { table: $("#pTable").value, operation: $("#pOp").value, record_id: $("#pId").value || null, source_url: $("#pSrc").value || null, payload: JSON.parse($("#pPayload").value) } });
+    toast(`Change #${r.id} submitted for review`); L.changes();
+  } catch (e) { toast(e.message); }
+});
+const bubble = (role, text) => { $("#simLog").insertAdjacentHTML("beforeend", `<div class="bubble ${role}">${esc(text)}</div>`); };
+$("#simForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); const t = $("#simText").value.trim(); if (!t) return; $("#simText").value = ""; bubble("u", t);
+  try { const r = await api("/api/admin/sim/whatsapp", { method: "POST", json: { phone: $("#simPhone").value, text: t } }); bubble("k", typeof r.reply === "string" ? r.reply : JSON.stringify(r.reply)); } catch (err) { toast(err.message); }
+});
+$("#simOutbox").addEventListener("click", async () => { try { const rows = await api(`/api/admin/outbox?phone=${encodeURIComponent($("#simPhone").value)}`); $("#simLog").innerHTML = rows.reverse().map((r) => `<div class="bubble k">${esc(r.body || r.text || JSON.stringify(r))}</div>`).join("") || "<p class='muted'>Empty.</p>"; } catch (e) { toast(e.message); } });
+if (TOK) open_("metrics");
+</script>
+</body>
+</html>

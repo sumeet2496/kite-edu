@@ -1,0 +1,161 @@
+"""End-to-end checks for Kite's rules, agents, companion journey and API. Run:
+    .venv/bin/python -m unittest discover -s tests -v
+Uses a throwaway database and turns the language model off, so it is offline and repeatable."""
+import os
+import tempfile
+import unittest
+
+_tmp = tempfile.mkdtemp()
+os.environ.update({"KITE_DB": os.path.join(_tmp, "test.db"), "KITE_LLM": "off", "KITE_SCHEDULER": "off",
+                   "KITE_UNLOCK_ALL": "1", "KITE_ADMIN_TOKEN": "test-admin"})
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from kite import agent, autofill, catalog, db, journey, prep, rules, seed, students  # noqa: E402
+from kite.agent import nlu  # noqa: E402
+from kite.app import app  # noqa: E402
+
+db.init()
+seed.seed()
+
+
+def make_student(**kw):
+    base = {"name": "Riya Patil", "dob": "2009-03-14", "gender": "F", "class_level": 12, "stream": "PCM", "category": "OBC-NCL",
+            "domicile_state": "Maharashtra", "marks_10": 91, "marks_12": 85, "goals": ["engineering"], "parent_phone": "9000000001",
+            "subjects": ["Physics", "Chemistry", "Mathematics", "English"]}
+    base.update(kw)
+    s = students.create(base)
+    students.grant_consent(s["consent_token"])
+    return db.q1("SELECT * FROM students WHERE id=?", (s["id"],))
+
+
+class Catalog(unittest.TestCase):
+    def test_every_path_exam_is_seeded(self):
+        known = {e["id"] for e in db.q("SELECT id FROM exams")}
+        missing = {e for p in catalog.PATHS for e in p["exams"]} - known
+        self.assertFalse(missing, f"catalog references exams not in the database: {missing}")
+
+    def test_streams_filter(self):
+        pcb = {o["id"] for o in catalog.options_for("PCB", [], [])}
+        commerce = {o["id"] for o in catalog.options_for("Commerce", [], [])}
+        self.assertIn("mbbs", pcb)
+        self.assertNotIn("mbbs", commerce)
+        self.assertIn("ca", commerce)
+        self.assertNotIn("btech", commerce)
+
+    def test_quiz_ranks(self):
+        tags = catalog.score_quiz([next(iter(q[1])) for q in catalog.QUIZ])
+        self.assertTrue(tags)
+
+
+class Rules(unittest.TestCase):
+    def test_pcm_not_eligible_for_neet(self):
+        s = make_student()
+        res = {r["exam_id"]: r["status"] for r in rules.check_eligibility(s)["results"]}
+        self.assertEqual(res["jee-main"], "eligible")
+        self.assertEqual(res["neet-ug"], "not_eligible")
+
+
+class Prep(unittest.TestCase):
+    def test_plan_interleaves_and_covers_syllabus(self):
+        s = make_student()
+        p = prep.build_plan(s["id"], "jee-main", "2027-04-01", 5)
+        first = {t["subject"] for t in p["plan"][0]["topics"]}
+        self.assertGreater(len(first), 1, "week 1 should mix subjects")
+        learned = [t["topic"] for w in p["plan"] if w["phase"] == "Learn" for t in w["topics"]]
+        self.assertEqual(len(learned), sum(len(v) for v in prep.SYLLABUS["jee-main"].values()))
+        self.assertEqual({w["phase"] for w in p["plan"]}, {"Learn", "Revise", "Mock tests"})
+
+    def test_mock_weak_subjects(self):
+        s = make_student()
+        prep.log_mock(s["id"], "jee-main", 150, 300, {"Physics": [30, 100], "Chemistry": [60, 100], "Mathematics": [60, 100]})
+        out = prep.log_mock(s["id"], "jee-main", 170, 300, {"Physics": [40, 100], "Chemistry": [70, 100], "Mathematics": [60, 100]})
+        self.assertEqual(out["weak_subjects"][0], "Physics")
+        self.assertEqual(out["trend"], "improving")
+
+
+class Journey(unittest.TestCase):
+    def test_new_student_starts_at_discover(self):
+        s = make_student(goals=[])
+        j = journey.compute(s)
+        self.assertEqual([x["id"] for x in j["stages"]][0], "discover")
+        self.assertTrue(any("quiz" in a["title"].lower() for a in j["next_actions"]))
+
+
+class Agents(unittest.TestCase):
+    def ask(self, s, text):
+        return agent.respond(s["id"], text)
+
+    def test_intents(self):
+        cases = {"what are my options after 12th?": "options", "make my study plan for JEE": "prep",
+                 "JEE Main mock 180/300": "mock_log", "when is the NEET exam": "calendar"}
+        for text, want in cases.items():
+            self.assertEqual(nlu.understand(text)["intent"], want, text)
+
+    def test_explorer_and_prep_agents(self):
+        s = make_student(stream="PCB", goals=["medicine"], subjects=["Physics", "Chemistry", "Biology", "English"])
+        r = self.ask(s, "What are my options after 12th?")
+        self.assertEqual(r["agent"], "explorer")
+        self.assertIn("MBBS", r["reply"])
+        r = self.ask(s, "make my study plan for NEET, 5 hours a day")
+        self.assertEqual(r["agent"], "prep")
+        self.assertIn("weeks", r["reply"])
+
+    def test_no_seat_guarantee_or_essay_writing(self):
+        s = make_student()
+        r = self.ask(s, "can you guarantee me a seat at IIT Bombay?")
+        self.assertNotRegex(r["reply"].lower(), r"\bi guarantee\b|guaranteed seat")
+        r = self.ask(s, "write my essay for Ashoka")
+        self.assertRegex(r["reply"].lower(), r"(can't|cannot|won't|not) write")
+
+    def test_dates_cite_sources(self):
+        s = make_student()
+        r = self.ask(s, "when is JEE Main?")
+        self.assertTrue(r.get("sources"), "date answers must carry a source")
+
+
+class Safety(unittest.TestCase):
+    def test_autofill_never_fills_secrets(self):
+        s = make_student(phone="9876543210")
+        out = autofill.prepare(s, "jee-main")
+        for f in out["fields"]:
+            self.assertNotRegex((f["label"] + f["selector"]).lower(), r"password|otp|captcha|card")
+
+    def test_aadhaar_masked(self):
+        from kite import tools
+        s = make_student(aadhaar_last4="1234")
+        self.assertNotIn("aadhaar", {k for k, v in tools.public_profile(s).items() if v and len(str(v)) == 12})
+
+
+class API(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.c = TestClient(app)
+
+    def test_signup_consent_journey_explore_prep(self):
+        r = self.c.post("/api/signup", json={"name": "Api Kid", "dob": "2009-01-01", "stream": "Commerce", "class_level": 12,
+                                              "category": "GEN", "domicile_state": "Maharashtra", "parent_phone": "9000000002"})
+        self.assertEqual(r.status_code, 200, r.text)
+        h = {"x-kite-token": r.json()["token"]}
+        self.assertEqual(self.c.post("/api/prep/plan", headers=h, json={"exam_id": "cuet-ug"}).status_code, 403)  # consent first
+        ctoken = db.q1("SELECT consent_token FROM students WHERE token=?", (r.json()["token"],))["consent_token"]
+        self.assertEqual(self.c.post(f"/consent/{ctoken}/grant", json={"agree": True}).status_code, 200)
+        ex = self.c.get("/api/explore", headers=h).json()
+        self.assertIn("ca", [o["id"] for o in ex["options"]])
+        self.assertEqual(self.c.post("/api/shortlist/ca", headers=h).status_code, 200)
+        self.assertEqual(self.c.post("/api/prep/plan", headers=h, json={"exam_id": "ca-foundation", "hours_per_day": 3}).status_code, 200)
+        j = self.c.get("/api/journey", headers=h).json()
+        self.assertEqual(j["shortlist"][0]["id"], "ca")
+        self.assertTrue(j["study_plan"])
+
+    def test_admin_requires_token(self):
+        self.assertIn(self.c.get("/api/admin/metrics").status_code, (401, 403))
+        self.assertEqual(self.c.get("/api/admin/metrics", headers={"x-admin-token": "test-admin"}).status_code, 200)
+
+    def test_pages(self):
+        for p in ("/", "/admin.html", "/api/health"):
+            self.assertEqual(self.c.get(p).status_code, 200, p)
+
+
+if __name__ == "__main__":
+    unittest.main()

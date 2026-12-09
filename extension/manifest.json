@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Kite Autofill",
+  "version": "1.0.0",
+  "description": "Fills admission forms from your Kite profile while you watch. Never fills passwords, OTPs, captchas or payment details, and never submits.",
+  "icons": {"128": "icon.png"},
+  "action": {"default_popup": "popup.html", "default_title": "Kite Autofill"},
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["http://localhost/*", "http://127.0.0.1/*"],
+  "background": {"service_worker": "background.js"}
+}

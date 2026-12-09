@@ -1,0 +1,681 @@
+"""Kite backend (FastAPI). Run:  .venv/bin/uvicorn kite.app:app --reload"""
+import datetime as dt
+import json
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_env():
+    p = ROOT / ".env"
+    if p.exists():
+        for line in p.read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip())
+
+
+_load_env()
+
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile  # noqa: E402
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+
+from . import agent, autofill, catalog, cms, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
+
+app = FastAPI(title="Kite", version="0.1")
+WEB = ROOT / "web"
+
+
+@app.on_event("startup")
+def startup():
+    db.init()
+    seed.seed()
+    if os.environ.get("KITE_SCHEDULER", "on") != "off":
+        reminders.start_scheduler(int(os.environ.get("KITE_SCHEDULER_INTERVAL", "60")))
+
+
+# ---------------- auth helpers ----------------
+
+def me(x_kite_token: str = Header(None), token: str = None):
+    s = students.student_by_token(x_kite_token or token)
+    if not s:
+        raise HTTPException(401, "invalid or missing student token")
+    return s
+
+
+def consented(s=Depends(me)):
+    if s["consent_status"] != "granted":
+        raise HTTPException(403, "Parent consent is pending. Kite can use personal details only after a parent approves.")
+    return s
+
+
+def admin(x_admin_token: str = Header(None)):
+    if x_admin_token != cms.admin_token():
+        raise HTTPException(401, "admin token required")
+    return "admin"
+
+
+def need_plan(s, feature):
+    if not payments.plan_allows(s, feature):
+        raise HTTPException(402, f"This needs the {'Counselling Pro' if feature in ('counselling', 'expert_review') else 'Pro'} plan.")
+
+
+# ---------------- onboarding & profile ----------------
+
+@app.post("/api/signup")
+async def signup(req: Request):
+    body = await req.json()
+    phone = body.pop("phone", None)
+    if phone and db.q1("SELECT id FROM students WHERE phone=?", (whatsapp.normalise_phone(phone),)):
+        raise HTTPException(409, "This WhatsApp number is already registered. Use your Kite link or message Kite on WhatsApp.")
+    s = students.create({}, phone=phone)
+    students.save_onboarding(s["id"], body)
+    consent = students.request_consent(s["id"])
+    s = db.q1("SELECT * FROM students WHERE id=?", (s["id"],))
+    return {"token": s["token"], "consent": consent, "profile": tools.public_profile(s)}
+
+
+@app.get("/api/me")
+def get_me(s=Depends(me)):
+    p = tools.public_profile(s)
+    p["parent_link"] = f"/parent.html#{s['parent_token']}"
+    p["consent_link"] = f"/consent/{s['consent_token']}" if s["consent_status"] != "granted" else None
+    p["is_minor"] = students.is_minor(s)
+    p["my_exams"] = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (s["id"],))]
+    return p
+
+
+@app.patch("/api/me")
+async def patch_me(req: Request, s=Depends(me)):
+    body = await req.json()
+    if s["consent_status"] != "granted" and set(body) - {"name", "phone", "parent_phone", "parent_name", "language", "dob"}:
+        raise HTTPException(403, "Parent consent is pending.")
+    students.save_onboarding(s["id"], body)
+    if "dob" in body or "parent_phone" in body:
+        if s["consent_status"] != "granted":
+            students.request_consent(s["id"])
+    return get_me(students.student_by_token(s["token"]))
+
+
+# ---------------- consent ----------------
+
+@app.get("/consent/{ctoken}", response_class=HTMLResponse)
+def consent_page(ctoken: str):
+    s = db.q1("SELECT name, consent_status FROM students WHERE consent_token=?", (ctoken,))
+    if not s:
+        return HTMLResponse("<h2>Link not valid.</h2>", 404)
+    html = (WEB / "consent.html").read_text().replace("{{NAME}}", (s["name"] or "your child").replace("<", "")) \
+        .replace("{{STATUS}}", s["consent_status"]).replace("{{TOKEN}}", ctoken)
+    return HTMLResponse(html)
+
+
+@app.post("/consent/{ctoken}/grant")
+async def consent_grant(ctoken: str, req: Request):
+    body = await req.json() if req.headers.get("content-type", "").startswith("application/json") else {}
+    if not body.get("agree"):
+        raise HTTPException(400, "Please tick the consent box.")
+    s = students.grant_consent(ctoken, via="parent link", parent_name=body.get("parent_name"))
+    if not s:
+        raise HTTPException(404)
+    return {"status": "granted"}
+
+
+@app.post("/consent/{ctoken}/revoke")
+def consent_revoke(ctoken: str):
+    s = students.revoke_consent(ctoken)
+    if not s:
+        raise HTTPException(404)
+    return {"status": "revoked"}
+
+
+@app.post("/api/me/delete")
+def delete_me(s=Depends(me)):
+    """Right to erasure: removes the student's data and encrypted files."""
+    for d in db.q("SELECT storage_path FROM documents WHERE student_id=?", (s["id"],)):
+        try:
+            os.remove(os.path.join(documents.VAULT_DIR, d["storage_path"]))
+        except OSError:
+            pass
+    for t in ["documents", "applications", "reminders", "messages", "student_exams", "choice_lists", "expert_tickets", "agent_state", "payments"]:
+        db.ex(f"DELETE FROM {t} WHERE student_id=?", (s["id"],))
+    db.ex("DELETE FROM students WHERE id=?", (s["id"],))
+    db.audit(f"student:{s['id']}", "deleted", {})
+    return {"deleted": True}
+
+
+# ---------------- agent chat ----------------
+
+@app.post("/api/chat")
+async def chat(req: Request, s=Depends(me)):
+    body = await req.json()
+    msg = (body.get("message") or "").strip()
+    if not msg:
+        raise HTTPException(400, "empty message")
+    return agent.respond(s["id"], msg[:8000], channel="web")
+
+
+@app.get("/api/chat/history")
+def chat_history(s=Depends(me)):
+    rows = db.q("SELECT role, content, sources, created_at FROM messages WHERE student_id=? ORDER BY id DESC LIMIT 60", (s["id"],))
+    return list(reversed([{**r, "meta": db.jload(r.pop("sources"), {})} for r in rows]))
+
+
+# ---------------- companion: journey, explore, prep ----------------
+
+@app.get("/api/journey")
+def get_journey(s=Depends(me)):
+    return journey.compute(s)
+
+
+@app.get("/api/explore")
+def explore(stream: str = None, x_kite_token: str = Header(None)):
+    s = students.student_by_token(x_kite_token)
+    tags = db.jload(s.get("interests"), []) if s else []
+    goals = db.jload(s.get("goals"), []) if s else []
+    stream = stream or (s or {}).get("stream")
+    shortlist = [r["path_id"] for r in db.q("SELECT path_id FROM shortlist WHERE student_id=?", (s["id"],))] if s else []
+    names = {e["id"]: e["name"] for e in db.q("SELECT id, name FROM exams")}
+    opts = catalog.options_for(stream, tags, goals)
+    for o in opts:
+        o["shortlisted"] = o["id"] in shortlist
+        o["exam_names"] = [{"id": e, "name": names.get(e, e)} for e in o["exams"]]
+    return {"streams": catalog.STREAMS, "stream": stream, "options": opts, "quiz": [{"q": q, "answers": list(a)} for q, a in catalog.QUIZ]}
+
+
+@app.post("/api/explore/quiz")
+async def explore_quiz(req: Request, s=Depends(me)):
+    b = await req.json()
+    tags = catalog.score_quiz(b.get("answers", []))
+    db.ex("UPDATE students SET interests=? WHERE id=?", (json.dumps(tags), s["id"]))
+    return {"tags": tags, "top": [o["id"] for o in catalog.options_for(s.get("stream"), tags, db.jload(s.get("goals"), []))[:5]]}
+
+
+@app.post("/api/shortlist/{path_id}")
+def add_shortlist(path_id: str, s=Depends(me)):
+    if path_id not in catalog.PATH_BY_ID:
+        raise HTTPException(404)
+    db.ex("INSERT OR IGNORE INTO shortlist(student_id, path_id) VALUES (?,?)", (s["id"], path_id))
+    return {"ok": True, "exams": catalog.PATH_BY_ID[path_id]["exams"]}
+
+
+@app.delete("/api/shortlist/{path_id}")
+def del_shortlist(path_id: str, s=Depends(me)):
+    db.ex("DELETE FROM shortlist WHERE student_id=? AND path_id=?", (s["id"], path_id))
+    return {"ok": True}
+
+
+@app.get("/api/prep")
+def prep_overview(exam_id: str = None, s=Depends(me)):
+    mine = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (s["id"],))]
+    exam_id = exam_id or next((x for x in mine if x in prep.SYLLABUS), None)
+    return {"exam_id": exam_id, "supported": list(prep.SYLLABUS), "plan": prep.current_plan(s["id"], exam_id) if exam_id else None,
+            "syllabus": prep.syllabus(exam_id) if exam_id else None, "mocks": prep.mock_summary(s["id"], exam_id)}
+
+
+@app.post("/api/prep/plan")
+async def prep_plan(req: Request, s=Depends(consented)):
+    b = await req.json()
+    try:
+        return prep.build_plan(s["id"], b["exam_id"], b.get("exam_date") or None, float(b.get("hours_per_day") or 4),
+                               b.get("strong"), b.get("weak"))
+    except (ValueError, KeyError) as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/prep/plan/{pid}/topic")
+async def prep_topic(pid: int, req: Request, s=Depends(consented)):
+    b = await req.json()
+    try:
+        return prep.mark_topic(s["id"], pid, b["topic"], b.get("done", True))
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.post("/api/prep/mock")
+async def prep_mock(req: Request, s=Depends(consented)):
+    b = await req.json()
+    return prep.log_mock(s["id"], b["exam_id"], float(b["score"]), float(b["max_score"]), b.get("subject_scores"), b.get("taken_on"), b.get("notes"))
+
+
+# ---------------- planner data ----------------
+
+@app.get("/api/exams")
+def list_exams():
+    rows = db.q("SELECT id,name,body,category,official_url,fee,eligibility_summary,is_sample FROM exams WHERE status='approved' ORDER BY name")
+    return rows
+
+
+@app.get("/api/eligibility")
+def eligibility(s=Depends(consented)):
+    return rules.check_eligibility(s)
+
+
+@app.get("/api/plan")
+def plan(s=Depends(consented)):
+    return rules.route_plan(s)
+
+
+@app.get("/api/colleges")
+def colleges(goal: str = None, max_fee: float = None, s=Depends(consented)):
+    return rules.college_matches(s, goal, max_fee, limit=100)
+
+
+@app.get("/api/calendar")
+def calendar(exams: str = None, s=Depends(me)):
+    ids = exams.split(",") if exams else [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (s["id"],))]
+    return rules.get_calendar(ids or [e["id"] for e in db.q("SELECT id FROM exams")])
+
+
+@app.get("/api/calendar.ics")
+def calendar_ics(token: str):
+    s = students.student_by_token(token)
+    if not s:
+        raise HTTPException(401)
+    ids = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (s["id"],))]
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kite//Admissions//EN", "X-WR-CALNAME:Kite exam dates"]
+    for e in rules.get_calendar(ids):
+        d = e["date"].replace("-", "")
+        end = (dt.date.fromisoformat(e["end_date"] or e["date"]) + dt.timedelta(days=1)).isoformat().replace("-", "")
+        lines += ["BEGIN:VEVENT", f"UID:kite-{e['id']}@kite", f"DTSTART;VALUE=DATE:{d}", f"DTEND;VALUE=DATE:{end}",
+                  f"SUMMARY:{e['title']}", f"DESCRIPTION:{e['label']}. Official: {e['source_url']}", f"URL:{e['source_url']}", "END:VEVENT"]
+    lines.append("END:VCALENDAR")
+    return Response("\r\n".join(lines), media_type="text/calendar")
+
+
+@app.post("/api/my-exams/{exam_id}")
+def add_my_exam(exam_id: str, s=Depends(consented)):
+    out = tools.run("add_exam", s["id"], {"exam_id": exam_id})
+    if out.get("error"):
+        raise HTTPException(404, out["error"])
+    return out
+
+
+@app.delete("/api/my-exams/{exam_id}")
+def remove_my_exam(exam_id: str, s=Depends(consented)):
+    db.ex("DELETE FROM student_exams WHERE student_id=? AND exam_id=?", (s["id"], exam_id))
+    db.ex("""UPDATE reminders SET status='cancelled' WHERE student_id=? AND status='scheduled'
+             AND event_id IN (SELECT id FROM exam_events WHERE exam_id=?)""", (s["id"], exam_id))
+    return {"removed": exam_id}
+
+
+@app.get("/api/scholarships")
+def scholarships(s=Depends(consented)):
+    return rules.scholarship_matches(s)
+
+
+@app.get("/api/reminders")
+def my_reminders(s=Depends(me)):
+    return db.q("SELECT id, send_at, message, kind, status, acted_on FROM reminders WHERE student_id=? ORDER BY send_at", (s["id"],))
+
+
+@app.post("/api/reminders")
+async def add_reminder(req: Request, s=Depends(consented)):
+    b = await req.json()
+    return {"id": reminders.add_custom(s["id"], b["text"], f"{b['date']}T{b.get('time', '09:00')}:00")}
+
+
+@app.post("/api/reminders/{rid}/done")
+def reminder_done(rid: int, s=Depends(me)):
+    db.ex("UPDATE reminders SET acted_on=1 WHERE id=? AND student_id=?", (rid, s["id"]))
+    return {"ok": True}
+
+
+# ---------------- applications ----------------
+
+@app.get("/api/applications")
+def apps(s=Depends(consented)):
+    return db.q("SELECT * FROM applications WHERE student_id=? ORDER BY next_deadline IS NULL, next_deadline", (s["id"],))
+
+
+@app.post("/api/applications")
+async def app_upsert(req: Request, s=Depends(consented)):
+    b = await req.json()
+    return tools.run("update_application", s["id"], b)
+
+
+@app.delete("/api/applications/{aid}")
+def app_delete(aid: int, s=Depends(consented)):
+    db.ex("DELETE FROM applications WHERE id=? AND student_id=?", (aid, s["id"]))
+    return {"ok": True}
+
+
+# ---------------- documents ----------------
+
+@app.get("/api/documents")
+def docs(s=Depends(consented)):
+    rows = db.q("SELECT id,doc_type,filename,size_bytes,width,height,name_on_doc,issue_date,expiry_date,issues,created_at FROM documents WHERE student_id=? ORDER BY id DESC", (s["id"],))
+    return {"documents": [{**r, "issues": db.jload(r["issues"], [])} for r in rows], "checklist": documents.checklist(s)}
+
+
+@app.post("/api/documents")
+async def upload_doc(doc_type: str = Form(...), file: UploadFile = File(...), name_on_doc: str = Form(None),
+                     dob_on_doc: str = Form(None), issue_date: str = Form(None), expiry_date: str = Form(None),
+                     portal: str = Form(None), s=Depends(consented)):
+    need_plan(s, "documents")
+    raw = await file.read()
+    if len(raw) > 10 * 1024 * 1024:
+        raise HTTPException(413, "File too large (10 MB max)")
+    res = documents.check(s, doc_type, raw, file.filename, file.content_type, name_on_doc or None, dob_on_doc or None,
+                          issue_date or None, expiry_date or None, portal or None)
+    did = documents.save(s, doc_type, raw, file.filename, file.content_type, res, dob_on_doc=dob_on_doc,
+                         issue_date=issue_date or None, expiry_date=expiry_date or None)
+    return {"id": did, **res}
+
+
+@app.post("/api/documents/resize")
+async def resize_doc(doc_type: str = Form(...), portal: str = Form("jee-main"), file: UploadFile = File(...), s=Depends(consented)):
+    need_plan(s, "documents")
+    exam = db.q1("SELECT photo_spec FROM exams WHERE id=?", (portal,))
+    spec = (db.jload(exam["photo_spec"], {}) if exam else {}).get(doc_type)
+    if not spec:
+        raise HTTPException(400, "No spec for that document/portal")
+    out = documents.resize_to_spec(await file.read(), spec)
+    return Response(out, media_type="image/jpeg", headers={
+        "Content-Disposition": f'attachment; filename="{doc_type}_{portal}.jpg"', "X-Size-KB": str(round(len(out) / 1024, 1))})
+
+
+@app.get("/api/documents/{did}/download")
+def download_doc(did: int, s=Depends(consented)):
+    d = db.q1("SELECT * FROM documents WHERE id=? AND student_id=?", (did, s["id"]))
+    if not d:
+        raise HTTPException(404)
+    return Response(documents.decrypt_load(d["storage_path"]), media_type=d["mime"] or "application/octet-stream",
+                    headers={"Content-Disposition": f'attachment; filename="{d["filename"]}"'})
+
+
+@app.delete("/api/documents/{did}")
+def delete_doc(did: int, s=Depends(consented)):
+    d = db.q1("SELECT * FROM documents WHERE id=? AND student_id=?", (did, s["id"]))
+    if d:
+        try:
+            os.remove(os.path.join(documents.VAULT_DIR, d["storage_path"]))
+        except OSError:
+            pass
+        db.ex("DELETE FROM documents WHERE id=?", (did,))
+    return {"ok": True}
+
+
+# ---------------- forms & autofill ----------------
+
+@app.get("/api/form-guide/{exam_id}")
+def form_guide(exam_id: str, s=Depends(me)):
+    out = tools.t_get_form_guide(s["id"], exam_id)
+    if out.get("error"):
+        raise HTTPException(404, out["error"])
+    return out
+
+
+@app.get("/api/portals")
+def portals():
+    return db.q("SELECT portal_id, name, url_pattern FROM portal_field_maps")
+
+
+@app.get("/api/autofill/{portal_id}")
+def get_autofill(portal_id: str, s=Depends(consented)):
+    need_plan(s, "autofill")
+    out = autofill.prepare(s, portal_id)
+    if out.get("error"):
+        raise HTTPException(404, out["error"])
+    db.audit(f"student:{s['id']}", "autofill_prepared", {"portal": portal_id})
+    return out
+
+
+@app.post("/api/autofill/{portal_id}/used")
+def autofill_used(portal_id: str, s=Depends(consented)):
+    db.audit(f"student:{s['id']}", "autofill_used", {"portal": portal_id})
+    tools.run("update_application", s["id"], {"target": portal_id, "status": "form_started"})
+    return {"ok": True}
+
+
+# ---------------- counselling & expert ----------------
+
+@app.post("/api/counselling")
+async def counselling_api(req: Request, s=Depends(consented)):
+    need_plan(s, "counselling")
+    b = await req.json()
+    return tools.t_model_counselling(s["id"], b.get("route", "JoSAA"), b.get("preferences"), True)
+
+
+@app.get("/api/choice-lists")
+def choice_lists(s=Depends(consented)):
+    rows = db.q("SELECT * FROM choice_lists WHERE student_id=? ORDER BY id DESC LIMIT 10", (s["id"],))
+    return [{**r, "items": db.jload(r["items"], [])} for r in rows]
+
+
+@app.post("/api/expert")
+async def expert_request(req: Request, s=Depends(consented)):
+    b = await req.json()
+    return tools.t_hand_to_expert(s["id"], b.get("reason", "student_request"), b.get("summary", ""), b.get("choice_list_id"))
+
+
+@app.get("/api/expert")
+def my_tickets(s=Depends(me)):
+    return db.q("SELECT * FROM expert_tickets WHERE student_id=? ORDER BY id DESC", (s["id"],))
+
+
+# ---------------- payments ----------------
+
+@app.get("/api/plans")
+def plans():
+    return {"plans": payments.PLANS, "test_mode": payments.test_mode()}
+
+
+@app.post("/api/payments/order")
+async def pay_order(req: Request, s=Depends(me)):
+    b = await req.json()
+    try:
+        return payments.create_order(s["id"], b.get("plan"))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/payments/verify")
+async def pay_verify(req: Request, s=Depends(me)):
+    b = await req.json()
+    try:
+        return {"plan": payments.verify_and_activate(b["razorpay_order_id"], b["razorpay_payment_id"], b["razorpay_signature"])}
+    except (ValueError, KeyError) as e:
+        raise HTTPException(400, str(e))
+
+
+# ---------------- parent view ----------------
+
+@app.get("/api/parent/{ptoken}")
+def parent_view(ptoken: str):
+    out = students.parent_summary(ptoken)
+    if not out:
+        raise HTTPException(404)
+    return out
+
+
+# ---------------- WhatsApp ----------------
+
+@app.get("/webhook/whatsapp")
+def wa_verify(request: Request):
+    p = request.query_params
+    if p.get("hub.mode") == "subscribe" and p.get("hub.verify_token") == os.environ.get("WHATSAPP_VERIFY_TOKEN", "kite-verify"):
+        return PlainTextResponse(p.get("hub.challenge", ""))
+    raise HTTPException(403)
+
+
+def handle_inbound(phone, text):
+    phone = whatsapp.normalise_phone(phone)
+    s = db.q1("SELECT * FROM students WHERE phone=?", (phone,))
+    if s is None:
+        parent_of = db.q1("SELECT * FROM students WHERE parent_phone=?", (phone,))
+        if parent_of:
+            if text.strip().upper() in ("YES", "AGREE", "हाँ", "हो") and parent_of["consent_status"] != "granted":
+                students.grant_consent(parent_of["consent_token"], via="parent WhatsApp reply")
+                return "✅ Thank you, consent recorded."
+            reply = students.parent_summary(parent_of["parent_token"])["weekly_summary"]
+            whatsapp.send(phone, reply, force=True)
+            return reply
+        s = students.create({}, phone=phone, channel="whatsapp")
+        reply = whatsapp.prompt_for("consent_optin")
+        whatsapp.send(phone, reply, force=True)
+        return reply
+    if text.strip().upper() == "START":
+        db.ex("UPDATE students SET whatsapp_opt_in=1 WHERE id=?", (s["id"],))
+    onboarding_reply = students.whatsapp_onboarding(s, text)
+    if onboarding_reply is not None:
+        whatsapp.send(phone, onboarding_reply, force=True)
+        return onboarding_reply
+    reply = agent.respond(s["id"], text, channel="whatsapp")["reply"]
+    whatsapp.send(phone, reply, force=True)  # replying inside the 24h session window to a user-initiated message
+    return reply
+
+
+@app.post("/webhook/whatsapp")
+async def wa_inbound(req: Request):
+    payload = await req.json()
+    for phone, text in whatsapp.parse_webhook(payload):
+        handle_inbound(phone, text)
+    return {"ok": True}
+
+
+# ---------------- admin CMS, expert desk, simulator, metrics ----------------
+
+@app.post("/api/admin/sim/whatsapp")
+async def sim_whatsapp(req: Request, _=Depends(admin)):
+    b = await req.json()
+    return {"reply": handle_inbound(b["phone"], b["text"])}
+
+
+@app.get("/api/admin/outbox")
+def outbox(phone: str = None, _=Depends(admin)):
+    if phone:
+        return db.q("SELECT * FROM outbox WHERE phone=? ORDER BY id DESC LIMIT 100", (whatsapp.normalise_phone(phone),))
+    return db.q("SELECT * FROM outbox ORDER BY id DESC LIMIT 100")
+
+
+@app.get("/api/admin/changes")
+def changes(status: str = "pending", _=Depends(admin)):
+    rows = db.q("SELECT * FROM pending_changes WHERE status=? ORDER BY id DESC LIMIT 300", (status,))
+    out = []
+    for r in rows:
+        r["payload"] = db.jload(r["payload"], {})
+        if r["operation"] == "update" and r["record_id"]:
+            pk = cms.PK.get(r["table_name"], "id")
+            r["current"] = db.q1(f"SELECT * FROM {r['table_name']} WHERE {pk}=?", (r["record_id"],))
+        out.append(r)
+    return out
+
+
+@app.post("/api/admin/changes")
+async def propose_change(req: Request, _=Depends(admin)):
+    b = await req.json()
+    try:
+        return {"id": cms.propose(b["table"], b["operation"], b["payload"], b.get("source_url"), b.get("proposed_by", "data-team"), b.get("record_id"))}
+    except (ValueError, KeyError) as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/admin/changes/{cid}/{decision}")
+async def decide_change(cid: int, decision: str, req: Request, _=Depends(admin)):
+    b = await req.json() if req.headers.get("content-type", "").startswith("application/json") else {}
+    try:
+        return cms.apply_change(cid, b.get("reviewer", "admin"), approve=(decision == "approve"), note=b.get("note"))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/admin/table/{table}")
+def admin_table(table: str, _=Depends(admin)):
+    if table not in cms.ALLOWED_TABLES:
+        raise HTTPException(404)
+    return db.q(f"SELECT * FROM {table} LIMIT 1000")
+
+
+@app.get("/api/admin/students")
+def admin_students(_=Depends(admin)):
+    return db.q("SELECT id,name,phone,class_level,stream,category,domicile_state,plan,consent_status,onboarding_step,created_at FROM students ORDER BY id DESC LIMIT 500")
+
+
+@app.get("/api/admin/tickets")
+def tickets(status: str = "open", _=Depends(admin)):
+    rows = db.q("""SELECT t.*, s.name, s.plan, s.category, s.scores, s.domicile_state FROM expert_tickets t JOIN students s ON s.id=t.student_id
+                   WHERE t.status=? ORDER BY CASE s.plan WHEN 'counselling_pro' THEN 0 ELSE 1 END, t.id""", (status,))
+    for r in rows:
+        if r["choice_list_id"]:
+            cl = db.q1("SELECT * FROM choice_lists WHERE id=?", (r["choice_list_id"],))
+            r["choice_list"] = {**cl, "items": db.jload(cl["items"], [])} if cl else None
+        r["recent_messages"] = db.q("SELECT role, content FROM messages WHERE student_id=? ORDER BY id DESC LIMIT 6", (r["student_id"],))[::-1]
+    return rows
+
+
+@app.post("/api/admin/tickets/{tid}/reply")
+async def ticket_reply(tid: int, req: Request, _=Depends(admin)):
+    b = await req.json()
+    t = db.q1("SELECT * FROM expert_tickets WHERE id=?", (tid,))
+    if not t:
+        raise HTTPException(404)
+    now = dt.datetime.now().isoformat(timespec="seconds")
+    db.ex("UPDATE expert_tickets SET status='answered', expert_reply=?, answered_at=? WHERE id=?", (b["reply"], now, tid))
+    if t["choice_list_id"]:
+        db.ex("UPDATE choice_lists SET status='reviewed', expert_notes=? WHERE id=?", (b["reply"], t["choice_list_id"]))
+    msg = f"👩‍🏫 Kite counsellor: {b['reply']}"
+    db.ex("INSERT INTO messages(student_id, channel, role, content, sources) VALUES (?,?,?,?,?)",
+          (t["student_id"], "expert", "assistant", msg, json.dumps({"agent": "human_expert"})))
+    s = db.q1("SELECT phone FROM students WHERE id=?", (t["student_id"],))
+    if s and s["phone"]:
+        whatsapp.send(s["phone"], msg)
+    db.audit("expert", "ticket_reply", {"ticket": tid})
+    return {"ok": True}
+
+
+@app.post("/api/admin/run/{job}")
+def run_job(job: str, _=Depends(admin)):
+    if job == "reminders":
+        return {"sent": reminders.deliver_due()}
+    if job == "weekly":
+        return {"queued": reminders.queue_weekly_parent_summaries(), "sent": reminders.deliver_due()}
+    if job == "import":
+        from . import importer
+        return importer.run(approve=False, who="admin-import")
+    raise HTTPException(404)
+
+
+@app.get("/api/admin/metrics")
+def metrics(_=Depends(admin)):
+    one = lambda sql: (db.q1(sql) or {}).get("n") or 0
+    total = one("SELECT COUNT(*) n FROM students")
+    onboarded = one("SELECT COUNT(*) n FROM students WHERE onboarding_step IS NULL AND class_level IS NOT NULL")
+    sent = one("SELECT COUNT(*) n FROM reminders WHERE status='sent' AND kind='event'")
+    acted = one("SELECT COUNT(*) n FROM reminders WHERE status='sent' AND kind='event' AND acted_on=1")
+    paid = one("SELECT COUNT(*) n FROM students WHERE plan!='free'")
+    return {
+        "students": total, "onboarding_completion": round(onboarded / total, 3) if total else None,
+        "consent_granted": one("SELECT COUNT(*) n FROM students WHERE consent_status='granted'"),
+        "reminders_sent": sent, "reminders_acted_on_rate": round(acted / sent, 3) if sent else None,
+        "autofill_uses": one("SELECT COUNT(*) n FROM audit_log WHERE action='autofill_used'"),
+        "applications_submitted": one("SELECT COUNT(*) n FROM applications WHERE status IN ('submitted','admit_card','appeared','result','offer','accepted','joined')"),
+        "free_to_paid": round(paid / total, 3) if total else None,
+        "pending_data_changes": one("SELECT COUNT(*) n FROM pending_changes WHERE status='pending'"),
+        "open_expert_tickets": one("SELECT COUNT(*) n FROM expert_tickets WHERE status='open'"),
+        "sample_records_remaining": one("SELECT COUNT(*) n FROM exams WHERE is_sample=1") + one("SELECT COUNT(*) n FROM exam_events WHERE confirmed=0"),
+        "llm": {"enabled": llm.available(), "fast_model": llm.fast_model(), "strong_model": llm.strong_model()},
+        "whatsapp_live": whatsapp.configured(), "payments_test_mode": payments.test_mode(),
+    }
+
+
+@app.get("/api/admin/audit")
+def audit_log(_=Depends(admin)):
+    return db.q("SELECT * FROM audit_log ORDER BY id DESC LIMIT 200")
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True, "llm": llm.available(), "whatsapp": whatsapp.configured()}
+
+
+# ---------------- static web app (PWA) ----------------
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(WEB / "index.html")
+
+
+app.mount("/", StaticFiles(directory=str(WEB)), name="web")

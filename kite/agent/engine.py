@@ -1,0 +1,749 @@
+"""Kite's own multi-agent engine.
+
+    message ─► NLU (intent + details) ─► guardrails ─► ORCHESTRATOR ─► specialist agent
+                                                                  │      (planner / forms / counselling /
+                                                                  │       coach / qa / expert)
+                                                                  ▼
+                                               tools (verified database) ─► draft reply + sources
+                                                                  ▼
+                                    optional LLM phrasing (Gemini), checked against the facts ─► reply
+
+Specialists keep dialogue memory (form walk-through step, mock interview, pending question)
+in agent_state. Every date or rule shown comes from a tool and carries its source."""
+import datetime as dt
+import json
+import os
+import re
+
+from .. import catalog, db, llm, payments, prep, tools
+from . import coach, nlu
+
+MONEY_THRESHOLD = int(os.environ.get("KITE_MONEY_THRESHOLD", "50000"))
+
+T = {  # fixed phrases in the three launch languages
+    "consent_pending": {"en": "Your parent still needs to approve Kite (we sent them a consent link). Until then I can answer general questions about exams and dates.",
+                        "hi": "आपके माता-पिता की सहमति अभी बाकी है (हमने उन्हें लिंक भेजा है)। तब तक मैं परीक्षाओं और तारीखों के बारे में सामान्य सवालों के जवाब दे सकता हूँ।",
+                        "mr": "तुमच्या पालकांची संमती अजून बाकी आहे (आम्ही त्यांना लिंक पाठवली आहे). तोपर्यंत मी परीक्षा आणि तारखांबद्दल सामान्य प्रश्नांची उत्तरे देऊ शकतो."},
+    "not_sure": {"en": "I'm not sure — that isn't in Kite's verified database yet. Please check the official site:",
+                 "hi": "मुझे पक्का नहीं पता — यह जानकारी अभी Kite के सत्यापित डेटाबेस में नहीं है। कृपया आधिकारिक वेबसाइट देखें:",
+                 "mr": "मला खात्री नाही — ही माहिती अजून Kite च्या पडताळलेल्या डेटाबेसमध्ये नाही. कृपया अधिकृत वेबसाइट पहा:"},
+    "greet": {"en": "Hi{name}! 🪁 I'm Kite. I can plan your exams and colleges, track every date, guide you through forms, check documents, coach essays and run counselling choice lists. What would you like to do?",
+              "hi": "नमस्ते{name}! 🪁 मैं Kite हूँ। मैं आपकी परीक्षाओं और कॉलेजों की योजना, हर तारीख, फॉर्म भरने, दस्तावेज़ जाँच और काउंसलिंग में मदद करता हूँ। आप क्या करना चाहेंगे?",
+              "mr": "नमस्कार{name}! 🪁 मी Kite. मी परीक्षा आणि कॉलेजांचे नियोजन, प्रत्येक तारीख, फॉर्म भरणे, कागदपत्र तपासणी आणि काउंसलिंगमध्ये मदत करतो. तुम्हाला काय करायचे आहे?"},
+    "expected": {"en": "expected, not yet confirmed", "hi": "अनुमानित, अभी पुष्टि नहीं", "mr": "अपेक्षित, अजून निश्चित नाही"},
+    "no_guarantee": {"en": "Chances are estimates from last year's cut-offs — never a guarantee.",
+                     "hi": "संभावनाएँ पिछले साल के कट-ऑफ पर आधारित अनुमान हैं — गारंटी नहीं।",
+                     "mr": "शक्यता मागील वर्षाच्या कट-ऑफवर आधारित अंदाज आहेत — हमी नाही."},
+}
+
+QUICK = {
+    "start": ["What are my options after 12th?", "Make my study plan", "Which exams am I eligible for?", "Show my upcoming dates", "Colleges for me", "How do I fill the JEE Main form?"],
+    "after_plan": ["Add JEE Main to my exams", "Colleges for me", "Scholarships for me"],
+    "form": ["next", "Check my documents", "Autofill this form"],
+    "counselling": ["Explain freeze, float and slide", "Send my list to a counsellor"],
+    "interview": ["next question", "stop interview"],
+}
+
+
+def tr(key, lang, **kw):
+    return T[key].get(lang or "en", T[key]["en"]).format(**kw)
+
+
+class Reply:
+    def __init__(self, agent):
+        self.agent = agent
+        self.lines, self.sources, self.tools, self.facts, self.quick = [], [], [], {}, []
+        self.compose = True       # allow LLM phrasing
+        self.llm_task = None      # special LLM task (essay feedback)
+
+    def say(self, *lines):
+        self.lines += [l for l in lines if l]
+
+    def use(self, name, sid, **args):
+        out = tools.run(name, sid, args)
+        self.tools.append(name)
+        if isinstance(out, dict):
+            self.sources += out.get("sources", []) or []
+            self.facts[name] = out
+        return out
+
+    def text(self):
+        return "\n".join(self.lines).strip()
+
+
+# ---------------- dialogue memory ----------------
+
+def get_state(sid):
+    r = db.q1("SELECT state FROM agent_state WHERE student_id=?", (sid,))
+    return db.jload(r["state"], {}) if r else {}
+
+
+def set_state(sid, state):
+    db.ex("INSERT INTO agent_state(student_id,state,updated_at) VALUES (?,?,CURRENT_TIMESTAMP) "
+          "ON CONFLICT(student_id) DO UPDATE SET state=excluded.state, updated_at=CURRENT_TIMESTAMP", (sid, json.dumps(state)))
+
+
+# ---------------- helpers ----------------
+
+def _date_line(e, lang):
+    d = dt.date.fromisoformat(e["date"]).strftime("%d %b %Y")
+    if e.get("end_date"):
+        d += " – " + dt.date.fromisoformat(e["end_date"]).strftime("%d %b %Y")
+    return f"• {d}: {e['title']}" + ("" if e["confirmed"] else f" ({tr('expected', lang)})")
+
+
+def _n(v):
+    return int(v) if isinstance(v, float) and v.is_integer() else v
+
+
+def _exam_name(eid):
+    r = db.q1("SELECT name FROM exams WHERE id=?", (eid,))
+    return r["name"] if r else eid
+
+
+def _official(eid):
+    r = db.q1("SELECT official_url FROM exams WHERE id=?", (eid,))
+    return r["official_url"] if r else None
+
+
+def _missing_profile(s):
+    need = [("class_level", "your class (11 or 12)"), ("stream", "your stream (PCM/PCB/PCMB/Commerce/Humanities)"),
+            ("category", "your category (GEN/EWS/OBC-NCL/SC/ST)"), ("domicile_state", "your domicile state"),
+            ("goals", "what you want to study")]
+    return [label for k, label in need if not s.get(k) or s.get(k) == "[]"]
+
+
+# ---------------- specialist agents ----------------
+
+class Planner:
+    name = "planner"
+
+    def handle(self, s, u, st, r, lang):
+        sid, intent = s["id"], u["intent"]
+        if intent == "add_exam" or (intent == "set_reminder" and u["exams"] and not u["date"]):
+            for eid in u["exams"] or []:
+                out = r.use("add_exam", sid, exam_id=eid)
+                r.say(f"✅ Added {_exam_name(eid)}. {out.get('reminders_scheduled', 0)} WhatsApp reminders scheduled (7 days, 2 days and on the day of each date).")
+            if not u["exams"]:
+                r.say("Which exam should I add? For example: 'Add NEET' or 'Track MHT-CET'.")
+            return
+        if intent == "set_reminder":
+            if not u["date"]:
+                st["pending"] = {"type": "reminder_date", "text": u["text"]}
+                r.say("Sure — on which date? (e.g. 15 Jan, or 2027-01-15)")
+                return
+            text = re.sub(r"(?i)remind me( to)?|set (a )?reminder( to)?|on \d.*|tomorrow|today", "", u["text"]).strip(" ,.") or "Kite reminder"
+            out = r.use("set_reminder", sid, text=text, date=u["date"], time=u["time"] or "09:00")
+            r.say(f"⏰ Reminder set for {out['send_at']} on WhatsApp: “{text}”.")
+            return
+        if intent == "scholarships":
+            out = r.use("find_scholarships", sid)
+            if not out["scholarships"]:
+                r.say("I didn't find scholarships matching your profile yet. Add your marks, category and family income range to improve matches.")
+            for x in out["scholarships"]:
+                r.say(f"• {x['name']} ({x['provider']}): {x['amount']}. Deadline {x['deadline']}{'' if x['confirmed'] else ' (' + tr('expected', lang) + ')'}. {x['official_url']}")
+            return
+        if intent == "colleges":
+            goal = u["goals"][0] if u["goals"] else None
+            out = r.use("find_colleges", sid, goal=goal, limit=10)
+            cols = out["colleges"]
+            if not cols:
+                miss = _missing_profile(s)
+                r.say("I couldn't match colleges yet." + (" Tell me " + ", ".join(miss[:2]) + "." if miss else ""))
+                return
+            r.say("Colleges that fit your profile:")
+            for c in cols:
+                val = f"your {c['metric']} {_n(c['your_value'])} vs last-year close {_n(c['closing_last_round'])}" if c["your_value"] is not None else (
+                    "holistic admission" if c["chance"] == "holistic" else f"last-year close {_n(c['closing_last_round'])} — add your {c['exam_id']} {c['metric']}")
+                r.say(f"• {c['college']} — {c['course']} ({c['route']}): *{c['chance']}* · {val}{' · over budget' if c['over_budget'] else ''}")
+            r.say(tr("no_guarantee", lang))
+            if any(c["data_is_sample"] for c in cols):
+                r.say("⚠️ Some cut-offs shown are sample data until the data team loads the official result files.")
+            r.quick = ["Build my JoSAA choice list", "Scholarships for me"]
+            return
+        if intent == "calendar":
+            ids = u["exams"] or None
+            out = r.use("get_calendar", sid, exam_ids=ids)
+            ev = out["events"]
+            if not ev:
+                r.say("No upcoming dates for those exams in Kite's database." + (f" Official site: {_official(ids[0])}" if ids else ""))
+                return
+            r.say(("Upcoming dates for " + ", ".join(_exam_name(i) for i in ids) + ":") if ids else "Upcoming dates for your exams:")
+            r.say(*[_date_line(e, lang) for e in ev[:10]])
+            if not ids and not db.q1("SELECT 1 AS x FROM student_exams WHERE student_id=?", (sid,)):
+                r.say("Tip: add your exams ('Add JEE Main') and I'll remind you before each date.")
+            return
+        if intent is None and u["facts"] and not st.get("pending"):
+            r.say("Got it 👍 Want me to show colleges that fit, or update your eligibility check?")
+            r.quick = ["Colleges for me", "Which exams am I eligible for?"]
+            r.compose = False
+            return
+        if intent in ("eligibility", "route_plan") or intent is None:
+            miss = _missing_profile(s)
+            if miss and not u["exams"]:
+                st["pending"] = {"type": "profile"}
+                r.say("To plan properly I need " + " and ".join(miss[:2]) + ".")
+                r.compose = False
+                return
+            if intent == "route_plan":
+                out = r.use("route_plan", sid)
+                r.say(f"🗺️ Your route to college (joining {out['admission_year']}):")
+                elig = [e for e in out["eligibility"] if e["matches_goals"] and e["status"] != "not_eligible"]
+                r.say("Exams to target: " + (", ".join(e["name"] for e in elig) or "none yet — tell me your goals"))
+                r.say("Key milestones:")
+                r.say(*[f"• {m['when']}: {m['title']}" for m in out["milestones"]])
+                nxt = [e for e in out["events"] if (e["end_date"] or e["date"]) >= dt.date.today().isoformat()][:5]
+                if nxt:
+                    r.say("Next dates:", *[_date_line(e, lang) for e in nxt])
+                r.quick = QUICK["after_plan"]
+                return
+            out = r.use("check_eligibility", sid, exam_ids=u["exams"] or None)
+            res = out["results"] if u["exams"] else [x for x in out["results"] if x["matches_goals"]]
+            r.sources = [src for x in res for src in x["sources"]]
+            r.say("Eligibility check (rules from official bulletins):")
+            icon = {"eligible": "✅", "eligible_with_conditions": "🟡", "likely": "🟢", "unknown": "❔", "not_eligible": "❌"}
+            for x in res[:10]:
+                why = "; ".join(x["reasons"][:2])
+                r.say(f"{icon.get(x['status'], '•')} {x['name']}: {x['status'].replace('_', ' ')}" + (f" — {why}" if why else ""))
+            if any(x["status"] == "likely" for x in res):
+                r.say("🟢 'likely' = fine so far; final check needs your Class 12 marks.")
+            r.quick = QUICK["after_plan"]
+
+
+class Forms:
+    name = "forms"
+
+    def _guide(self, r, sid, eid):
+        return r.use("get_form_guide", sid, exam_id=eid)
+
+    def show_step(self, r, g, idx, lang):
+        steps = g["steps"]
+        s = steps[idx]
+        r.say(f"📝 {g['exam']} — step {s['step']} of {len(steps)}: *{s['title']}*")
+        r.say("Fields: " + "; ".join(s["fields"]))
+        if s.get("student_must_do_themselves"):
+            r.say("👤 You must do this step yourself (OTP / captcha / payment / declaration). Kite never asks for passwords or OTPs.")
+        r.say(*[f"💡 {t}" for t in s.get("tips", [])[:3]])
+        r.say("Reply *next* when done." if idx < len(steps) - 1 else "That's the last step — reply *submitted* with your application number and I'll track it.")
+
+    def handle(self, s, u, st, r, lang):
+        sid, intent = s["id"], u["intent"]
+        mode = st.get("mode") == "form"
+        if intent == "documents":
+            out = r.use("document_checklist", sid)
+            r.say("📂 Your document checklist:")
+            for d in out["checklist"]:
+                mark = "✅" if d["uploaded"] and not d["issues"] else ("⚠️" if d["uploaded"] else "⬜")
+                r.say(f"{mark} {d['label']}" + (f" — {d['issues'][0]}" if d["issues"] else ""))
+            if u["exams"]:
+                g = self._guide(r, sid, u["exams"][0])
+                spec = (g.get("photo_spec") or {})
+                if spec:
+                    p, sg = spec.get("photo", {}), spec.get("signature", {})
+                    r.say(f"{_exam_name(u['exams'][0])} uploads: photo {p.get('min_kb')}–{p.get('max_kb')} KB JPG, signature {sg.get('min_kb')}–{sg.get('max_kb')} KB JPG.")
+            r.say("Upload in the Apply tab — Kite checks size, format, name/DOB match and expiry, and can resize photos to each portal's rules.")
+            return
+        if intent == "autofill":
+            eid = (u["exams"] or [st.get("exam")])[0]
+            if not eid:
+                r.say("Which portal? Autofill is ready for JEE Main, NEET UG, CUET UG and MHT-CET.")
+                return
+            out = r.use("prepare_autofill", sid, portal_id=eid)
+            if out.get("error"):
+                r.say(out["error"])
+                return
+            r.say(f"🧩 Autofill ready for {out['portal']}: {len(out['fields'])} fields from your profile.")
+            if out["missing_in_profile"]:
+                r.say("Missing in your profile: " + ", ".join(out["missing_in_profile"]))
+            r.say("Open the portal with the Kite Chrome extension, press 'Fill from Kite', and check every field. " + out["rules"])
+            return
+        if intent == "applications" and not re.search(r"submitted", u["text"], re.I):
+            out = r.use("list_applications", sid)
+            if not out["applications"]:
+                r.say("No applications tracked yet. Add an exam ('Add CUET') and I'll track it.")
+            for a in out["applications"]:
+                r.say(f"• {a['target']}: {a['status']}" + (f" · next deadline {a['next_deadline']}" if a["next_deadline"] else "") +
+                      (f" · no. {a['application_no']}" if a["application_no"] else ""))
+            return
+        if re.search(r"\bsubmitted\b", u["text"], re.I) and (st.get("exam") or u["exams"]):
+            eid = (u["exams"] or [st.get("exam")])[0]
+            appno = re.search(r"\b([A-Z0-9]{6,})\b", u["text"])
+            r.use("update_application", sid, target=eid, status="submitted", application_no=appno.group(1) if appno else None)
+            r.say(f"🎉 Marked {_exam_name(eid)} as submitted" + (f" (application no. {appno.group(1)})" if appno else "") +
+                  ". Upload the confirmation page to your vault. I'll remind you about the correction window and admit card.")
+            st.pop("mode", None)
+            return
+        if mode and intent in ("form_next", None):
+            g = self._guide(r, sid, st["exam"])
+            m = re.match(r"^(?:step )?(\d+)$", u["text"].strip().lower())
+            idx = int(m.group(1)) - 1 if m else st.get("step", 0) + 1
+            if idx >= len(g["steps"]):
+                r.say("You've reached the end of the form. Reply *submitted <application number>* once you've submitted.")
+                return
+            st["step"] = max(0, idx)
+            self.show_step(r, g, st["step"], lang)
+            r.compose = False
+            r.quick = QUICK["form"]
+            return
+        eid = (u["exams"] or [st.get("exam")])[0]
+        if not eid:
+            st["pending"] = {"type": "form_exam"}
+            r.say("Which exam's form? (JEE Main, NEET UG, CUET UG, MHT-CET, …)")
+            return
+        g = self._guide(r, sid, eid)
+        if g.get("error"):
+            r.say(g["error"], f"Official site: {g.get('official_url')}")
+            return
+        st.update({"mode": "form", "exam": eid, "step": 0})
+        r.use("update_application", sid, target=eid, status="form_started")
+        r.say(f"Let's fill the {g['exam']} form together, one step at a time ({len(g['steps'])} steps). Portal: {g['portal_url']}")
+        r.say("⚠️ Most common mistakes: " + "; ".join(g["common_mistakes"][:3]) + ".")
+        if g.get("is_sample"):
+            r.say("(Guide based on the 2026 form; the data team updates it when the 2027 form opens.)")
+        self.show_step(r, g, 0, lang)
+        r.compose = False
+        r.quick = QUICK["form"]
+
+
+class Counselling:
+    name = "counselling"
+
+    def handle(self, s, u, st, r, lang):
+        sid = s["id"]
+        if u["intent"] == "freeze_float":
+            out = r.use("search_notices", sid, query="freeze float slide seat allotted", exam_id="jee-advanced")
+            if out["results"]:
+                r.say(out["results"][0]["body"])
+            else:
+                r.say(tr("not_sure", lang), "https://josaa.nic.in")
+            return
+        if u["intent"] == "expert" or re.search(r"send (my )?list|review (my )?list|counsell?or", u["text"], re.I):
+            cl = db.q1("SELECT id FROM choice_lists WHERE student_id=? ORDER BY id DESC LIMIT 1", (sid,))
+            out = r.use("hand_to_expert", sid, reason="choice_list_review", summary=u["text"][:400], choice_list_id=cl["id"] if cl else None)
+            r.say(f"👩‍🏫 Sent to a Kite counsellor (ticket #{out['ticket_id']}). {out['message']}")
+            return
+        route = (u["routes"] or [None])[0]
+        if not route and u["exams"]:
+            route = {"jee-main": "JoSAA", "jee-advanced": "JoSAA", "neet-ug": "MCC", "cuet-ug": "CSAS", "mht-cet": "MHT-CET CAP", "clat": "CLAT"}.get(u["exams"][0])
+        if not route:
+            st["pending"] = {"type": "route"}
+            r.say("Which counselling? JoSAA (IITs/NITs), MCC (medical), CSAS (Delhi University), MHT-CET CAP (Maharashtra) or CLAT (NLUs)?")
+            return
+        prefs = {k: v for k, v in {"cities": u["cities"], "branches": u["branches"]}.items() if v}
+        if u["money"]:
+            prefs["max_fee"] = u["money"] / 1e5
+        out = r.use("model_counselling", sid, route=route, preferences=prefs)
+        items = out["items"]
+        if not items:
+            r.say(f"I couldn't build a {route} list yet — add your rank/percentile/score (e.g. 'My JEE Main rank is 15000').")
+            return
+        r.say(f"🎯 Draft {route} choice list ({len(items)} options, in order):")
+        for it in items[:15]:
+            r.say(f"{it['order']}. {it['college']} — {it['course']} [{it['chance']}]")
+        r.say(*[f"⚠️ {w}" for w in out["warnings"]])
+        sim = out.get("simulation", {}).get("rounds", [])
+        if sim:
+            r.say("Round-by-round (replaying last year's closing ranks):")
+            r.say(*[f"R{x['round']}: {x['allotted'] or 'no seat likely'} → {x['advice']}" for x in sim])
+        r.say(out["rules"], out["disclaimer"])
+        r.quick = QUICK["counselling"]
+
+
+class Coach:
+    name = "coach"
+
+    def handle(self, s, u, st, r, lang):
+        text, low = u["text"], u["text"].lower()
+        if "essay_write_request" in u["scores"]:
+            r.say("I can't write your essay — it has to be in your own voice (and universities check). "
+                  "But I'll help you find your story and improve your draft.",
+                  "Start here: what's one specific moment in the last two years that changed how you think? Tell me what happened.")
+            r.compose = False
+            st["mode"] = "essay"
+            return
+        if st.get("mode") == "interview" or u["intent"] == "interview":
+            kind = next((k for k in ("design", "management", "liberal-arts") if k in low or k in (s.get("goals") or "")), st.get("kind", "general"))
+            bank = coach.INTERVIEW_BANK[kind]
+            if re.search(r"stop|end|quit", low) and st.get("mode") == "interview":
+                st.pop("mode", None)
+                r.say(f"Interview finished — you answered {st.get('q', 0)} questions. Practise again anytime.")
+                return
+            if st.get("mode") != "interview":
+                st.update({"mode": "interview", "kind": kind, "q": 0})
+                r.say(f"🎤 Mock interview ({kind}). Answer as you would aloud; I'll give feedback after each answer. Say 'stop interview' to end.",
+                      f"Q1: {bank[0]}")
+                r.compose = False
+                r.quick = QUICK["interview"]
+                return
+            if not re.fullmatch(r"(next( question)?|skip)", low.strip()):
+                fb = coach.interview_feedback(text)
+                r.llm_task = ("interview", bank[st["q"] % len(bank)], text)
+                r.say("Feedback: " + " ".join(fb))
+            st["q"] = st.get("q", 0) + 1
+            r.say(f"Q{st['q'] + 1}: {bank[st['q'] % len(bank)]}")
+            r.quick = QUICK["interview"]
+            return
+        if u["words"] >= 80 or st.get("mode") == "essay" and u["words"] >= 40:
+            limit = re.search(r"(\d{3,4})\s*words?", low)
+            a = coach.analyse_essay(text, int(limit.group(1)) if limit else None)
+            r.say("✍️ Essay feedback (I won't rewrite it — these are for you to act on):")
+            r.say(*[f"✅ {x}" for x in a["strengths"]])
+            r.say(*[f"🔧 {x}" for x in a["fixes"]])
+            r.say("Questions to dig deeper:", *[f"• {q}" for q in a["questions"]])
+            r.llm_task = ("essay", None, text)
+            st["mode"] = "essay"
+            return
+        st["mode"] = "essay"
+        r.say("Paste your essay draft (and the word limit, e.g. '650 words') and I'll give detailed feedback. "
+              "Or say 'start mock interview' to practise interviews.")
+        r.compose = False
+
+
+class Explorer:
+    name = "explorer"
+
+    def handle(self, s, u, st, r, lang):
+        stream = s.get("stream")
+        m = re.search(r"\b(pcmb|pcm|pcb|commerce|arts|humanities|science)\b", u["text"].lower())
+        if m:
+            stream = {"arts": "Humanities", "humanities": "Humanities", "commerce": "Commerce", "science": "PCM"}.get(m.group(1), m.group(1).upper())
+        if not stream:
+            st["pending"] = {"type": "profile"}
+            r.say("Which stream are you in? PCM, PCB, PCMB, Commerce or Humanities — I'll show every option after 12th that's open to you.")
+            r.compose = False
+            return
+        out = r.use("explore_options", s["id"], stream=stream)
+        opts = out["options"]
+        by_field = {}
+        for o in opts:
+            by_field.setdefault(o["field"], []).append(o)
+        r.say(f"🧭 {len(opts)} paths after 12th open to {catalog.STREAMS.get(stream, stream)}:")
+        for field, items in list(by_field.items())[:10]:
+            r.say(f"*{field}*: " + "; ".join(i["name"].split(" (")[0] for i in items[:4]))
+        top = [o for o in opts if o["match"] > 0][:3]
+        if top:
+            r.say("Best fit for your interests: " + ", ".join(t["name"] for t in top) + ".")
+        else:
+            r.say("Take the 1-minute discovery quiz in the Explore tab and I'll rank these for you.")
+        r.say("Open Explore to compare paths, see the entrance exams and shortlist the ones you like.")
+        r.quick = ["Take the discovery quiz", "Which exams am I eligible for?", "Make my study plan"]
+
+
+class Prep:
+    name = "prep"
+
+    def handle(self, s, u, st, r, lang):
+        sid = s["id"]
+        eid = (u["exams"] or [None])[0]
+        if not eid:
+            mine = [x["exam_id"] for x in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (sid,))]
+            eid = next((x for x in mine if x in prep.SYLLABUS), None)
+        if u["intent"] == "mock_log":
+            m = re.search(r"(\d+(?:\.\d+)?)\s*(?:/|out of)\s*(\d+)", u["text"])
+            if not (m and eid):
+                r.say("Tell me like this: 'JEE Main mock 182/300' (add subject scores like 'physics 60/100' if you have them).")
+                return
+            subj = {k.title(): [float(a), float(b)] for k, a, b in re.findall(r"(physics|chemistry|maths|mathematics|biology|english|reasoning|gk|quant|verbal)\s*(\d+)\s*/\s*(\d+)", u["text"].lower())}
+            out = r.use("log_mock", sid, exam_id=eid, score=float(m.group(1)), max_score=float(m.group(2)), subject_scores=subj)
+            r.say(f"📈 Logged: {_exam_name(eid)} mock {m.group(1)}/{m.group(2)} ({out['latest_percent']}%). Best so far {out['best_percent']}%."
+                  + (f" Trend: {out['trend']}." if out["trend"] else ""))
+            r.say(out["advice"])
+            r.compose = False
+            return
+        if not eid or eid not in prep.SYLLABUS:
+            r.say("Which exam are you preparing for? I have prep plans for JEE Main/Advanced, NEET, CUET, MHT-CET, BITSAT, CLAT, IPMAT, NDA, design exams, NATA, NCHM and CA Foundation.")
+            st["pending"] = {"type": "prep_exam"}
+            return
+        if re.search(r"syllabus", u["text"], re.I):
+            syl = prep.syllabus(eid)
+            r.say(f"📚 {_exam_name(eid)} syllabus outline:")
+            for subj, topics in syl["subjects"].items():
+                r.say(f"*{subj}*: " + "; ".join(topics))
+            r.say(syl["note"], *[f"• {n}: {u_}" for n, u_ in syl["resources"]])
+            return
+        hours = re.search(r"(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)", u["text"], re.I)
+        weak = [w for w in ("physics", "chemistry", "maths", "mathematics", "biology", "english", "reasoning", "gk", "quant")
+                if re.search(rf"weak (in|at)[^.]*\b{w}", u["text"].lower())]
+        out = r.use("study_plan", sid, exam_id=eid, hours_per_day=float(hours.group(1)) if hours else 4, weak=weak)
+        r.say(f"🗓️ Your {_exam_name(eid)} plan: {out['weeks']} weeks to {out['exam_date']} ({out['days_left']} days), {out['daily']['hours_per_day']} h/day.")
+        for wk in out["plan"][:3]:
+            r.say(f"Week {wk['week']} ({wk['phase']}): " + "; ".join(t["topic"] for t in wk["topics"][:4]) + (" + mock test" if wk["mock"] else ""))
+        phases = {}
+        for wk in out["plan"]:
+            phases[wk["phase"]] = phases.get(wk["phase"], 0) + 1
+        r.say("Phases: " + ", ".join(f"{k} {v} wk" for k, v in phases.items()) + ". Daily: " + " · ".join(out["daily"]["routine"]))
+        r.say("Free resources: " + " · ".join(f"{n} {u_}" for n, u_ in out["resources"][:3]))
+        r.say("Full plan with tick-boxes is in the Prep tab. Log mocks like 'JEE Main mock 182/300'.")
+        r.compose = False
+
+
+class QA:
+    name = "qa"
+
+    def handle(self, s, u, st, r, lang):
+        sid = s["id"]
+        eid = (u["exams"] or [None])[0]
+        out = r.use("search_notices", sid, query=u["text"], exam_id=eid)
+        if out["results"]:
+            n = out["results"][0]
+            r.say(f"From the official notice “{n['title']}”:", n["body"], f"Source: {n['url']}")
+            return
+        if eid:
+            g = db.q1("SELECT eligibility_summary, fee FROM exams WHERE id=?", (eid,))
+            if g and re.search(r"eligib|criteria|fee|age|attempt|subject", u["text"], re.I):
+                r.use("check_eligibility", sid, exam_ids=[eid])
+                r.say(f"{_exam_name(eid)}: {g['eligibility_summary']}", f"Fee: {g['fee']}", f"Source: {_official(eid)}")
+                return
+        r.say(tr("not_sure", lang), _official(eid) if eid else "the exam's official website (I can share it if you tell me the exam).")
+        r.compose = False
+
+
+class Expert:
+    name = "expert"
+
+    def handle(self, s, u, st, r, lang):
+        out = r.use("hand_to_expert", s["id"], reason=st.get("expert_reason", "student_request"), summary=u["text"][:500])
+        r.say(f"👩‍🏫 I've passed this to a Kite counsellor (ticket #{out['ticket_id']}). {out['message']}")
+        r.compose = False
+
+
+SPECIALISTS = {a.name: a for a in (Planner(), Explorer(), Prep(), Forms(), Counselling(), Coach(), QA(), Expert())}
+
+INTENT_TO_AGENT = {
+    "eligibility": "planner", "route_plan": "planner", "colleges": "planner", "calendar": "planner", "add_exam": "planner",
+    "set_reminder": "planner", "scholarships": "planner",
+    "form_guide": "forms", "form_next": "forms", "documents": "forms", "autofill": "forms", "applications": "forms",
+    "counselling": "counselling", "freeze_float": "counselling",
+    "essay": "coach", "essay_write_request": "coach", "interview": "coach", "long_text": "coach",
+    "expert": "expert", "options": "explorer", "prep": "prep", "mock_log": "prep",
+}
+
+
+# ---------------- orchestrator ----------------
+
+def orchestrate(s, u, st):
+    """Choose the specialist. Ongoing dialogues (form, interview, essay) keep their agent
+    unless the student clearly switches topic."""
+    intent = u["intent"]
+    strong_switch = intent and intent not in ("form_next", "long_text", "thanks", None) and u["scores"].get(intent, 0) >= 1
+    if st.get("mode") == "form" and (intent in ("form_next", None) or re.search(r"\bsubmitted\b", u["text"], re.I)):
+        return "forms"
+    explicit_question = u["text"].strip().endswith("?") and u["words"] <= 25
+    if st.get("mode") == "interview" and not (strong_switch and explicit_question and intent != "interview"):
+        return "coach"
+    if st.get("mode") == "essay" and (intent in ("long_text", "essay", None) and u["words"] >= 40):
+        return "coach"
+    if intent is None and u["facts"]:
+        return "planner"
+    if intent in INTENT_TO_AGENT:
+        return INTENT_TO_AGENT[intent]
+    if u["exams"]:
+        return "qa"
+    return "planner" if intent is None and u["facts"] else "qa"
+
+
+def _resolve_pending(s, u, st):
+    """Answers to a question the agent asked last turn."""
+    p = st.pop("pending", None)
+    if not p:
+        return
+    if p["type"] == "reminder_date" and u["date"]:
+        u["intent"] = "set_reminder"
+        u["text"] = p["text"] + " " + u["text"]
+    elif p["type"] == "form_exam" and u["exams"]:
+        u["intent"] = "form_guide"
+    elif p["type"] == "route" and (u["routes"] or u["exams"]):
+        u["intent"] = "counselling"
+    elif p["type"] == "prep_exam" and u["exams"]:
+        u["intent"] = "prep"
+    elif p["type"] == "profile" and u["intent"] is None:
+        u["intent"] = "eligibility"
+
+
+SIMPLE_PROFILE_ANSWERS = [
+    (r"^\s*(11|12)(th)?\s*$", "class_level", lambda m: int(m.group(1))),
+    (r"^\s*(pcmb|pcm|pcb|commerce|humanities|arts)\s*$", "stream",
+     lambda m: {"arts": "Humanities", "commerce": "Commerce", "humanities": "Humanities"}.get(m.group(1).lower(), m.group(1).upper())),
+    (r"^\s*(gen|general|open|ews|obc|obc-ncl|sc|st)\s*$", "category",
+     lambda m: {"gen": "GEN", "general": "GEN", "open": "GEN", "obc": "OBC-NCL"}.get(m.group(1).lower(), m.group(1).upper())),
+]
+
+
+def respond(student_id, text, channel="web"):
+    s = tools.get_student(student_id)
+    lang = s.get("language") or "en"
+    u = nlu.understand(text)
+    if u["language"] and u["language"] != lang:
+        lang = u["language"]  # reply in the language the student wrote in
+    st = get_state(student_id)
+    db.ex("INSERT INTO messages(student_id, channel, role, content) VALUES (?,?,?,?)", (student_id, channel, "user", text))
+    consent = s["consent_status"] == "granted"
+    saved = []
+
+    # Short answers to the agent's profile questions, and facts stated in any message.
+    facts = dict(u["facts"])
+    for pat, field, fn in SIMPLE_PROFILE_ANSWERS:
+        m = re.match(pat, text, re.I)
+        if m and st.get("pending", {}).get("type") == "profile":
+            facts[field] = fn(m)
+    for st_name in nlu.STATES:
+        if st.get("pending", {}).get("type") == "profile" and text.strip().lower() == st_name.lower():
+            facts["domicile_state"] = st_name
+    if u["goals"] and st.get("pending", {}).get("type") == "profile" and "goals" not in facts:
+        facts["goals"] = u["goals"]
+    if facts and consent:
+        saved = tools.update_profile_fields(student_id, facts)
+        s = tools.get_student(student_id)
+
+    _resolve_pending(s, u, st)
+    agent = orchestrate(s, u, st)
+    r = Reply(agent)
+
+    # Guardrails before any specialist runs.
+    if u["intent"] == "stop":
+        db.ex("UPDATE students SET whatsapp_opt_in=0 WHERE id=?", (student_id,))
+        r.say("You won't get WhatsApp messages from Kite any more. Send START to turn them back on.")
+        r.compose = False
+    elif u["intent"] == "greet":
+        r.say(tr("greet", lang, name=(" " + s["name"].split()[0]) if s.get("name") else ""))
+        r.quick = QUICK["start"]
+        r.compose = False
+    elif u["intent"] == "help":
+        r.say("I'm your companion from Class 11 to your college seat. I can:",
+              "🧭 show every option after 12th for your stream", "🗺️ plan exams and colleges", "📚 make a study plan and track mocks",
+              "📝 walk you through each form", "📂 check documents", "🎯 build counselling choice lists", "✍️ coach essays and interviews")
+        r.quick = QUICK["start"]
+        r.compose = False
+    elif u["intent"] == "thanks":
+        r.say("Happy to help! 🪁")
+        r.compose = False
+    elif u["intent"] == "payments":
+        r.say("Kite plans: Free (plan, calendar, reminders, Ask Kite) · Pro ₹1,499 (documents, form autofill, essay coach, parent updates) · "
+              "Counselling Pro ₹4,999 (choice lists + human counsellor review). Upgrade in the Plans tab.")
+        r.compose = False
+    elif u["intent"] == "profile":
+        p = tools.public_profile(s)
+        r.say("Here's what Kite has saved: " + ", ".join(f"{k}: {v}" for k, v in p.items()
+                                                       if v not in (None, "", [], {}) and k in ("name", "class_level", "stream", "board", "category", "domicile_state", "goals", "marks_10", "marks_12", "scores", "language", "plan")))
+        r.compose = False
+    elif u["money"] > MONEY_THRESHOLD and re.search(r"\b(pay|loan|deposit|donat|agent|should i|capitation|management quota)", text, re.I) \
+            or re.search(r"\b(donation|capitation|management quota|seat (agent|broker))\b", text, re.I):
+        st["expert_reason"] = "money_decision"
+        r.say("This involves a big money decision, so a human Kite counsellor should look at it with you and your parents. "
+              "Never pay agents who promise seats — official seats are only allotted through official counselling.")
+        SPECIALISTS["expert"].handle(s, u, st, r, lang)
+    elif not consent and agent in ("planner", "forms", "counselling", "coach", "prep") and u["intent"] not in ("calendar",):
+        r.say(tr("consent_pending", lang))
+        if u["exams"]:
+            SPECIALISTS["qa"].handle(s, u, st, r, lang)
+        r.compose = False
+    elif agent in ("counselling",) and not payments.plan_allows(s, agent):
+        need = "Counselling Pro (₹4,999)" if agent == "counselling" else "Pro (₹1,499)"
+        r.say(f"That's part of Kite {need}. Upgrade in the Plans tab — or ask me free things like dates, eligibility and form steps.")
+        r.compose = False
+    else:
+        SPECIALISTS[agent].handle(s, u, st, r, lang)
+
+    if saved:
+        r.lines.insert(0, "Saved to your profile: " + ", ".join(saved) + ".")
+    draft = r.text() or "Tell me a bit more — e.g. 'Which exams am I eligible for?', 'JEE Main dates', 'How do I fill the NEET form?'"
+    sources = _dedupe(r.sources)
+    reply, phrased = compose(s, u, r, draft, sources, lang)
+    reply = _output_guards(reply, sources, check_dates=any(k in r.facts for k in ("get_calendar", "route_plan")))
+    set_state(student_id, st)
+    db.ex("INSERT INTO messages(student_id, channel, role, content, sources) VALUES (?,?,?,?,?)",
+          (student_id, channel, "assistant", reply,
+           json.dumps({"agent": agent, "intent": u["intent"], "sources": sources, "tools": r.tools, "llm": phrased})))
+    return {"reply": reply, "agent": agent, "intent": u["intent"], "sources": sources, "tools_used": r.tools,
+            "quick_replies": r.quick, "llm": phrased, "saved": saved}
+
+
+# ---------------- LLM phrasing (optional) with fact check ----------------
+
+COMPOSE_RULES = """You rewrite a draft reply from Kite, an admissions assistant for Indian students, so it reads warm, clear and short (WhatsApp style: short lines, bullets).
+Rules you must follow:
+- Use ONLY facts in the DRAFT and FACTS. Do not add any date, number, fee, rank, rule, college or link that is not in them.
+- Keep every date exactly as written, and keep words like "expected, not yet confirmed".
+- Keep every URL from the draft.
+- Never promise or guarantee a seat or result. Never write essays for the student.
+- Reply in {lang}. Keep it under 180 words unless the draft is a list that needs more.
+- Output only the reply text."""
+
+ESSAY_RULES = """You are Kite's essay coach for Indian students applying to Indian private universities.
+STRICT: never write, rewrite, paraphrase or "improve" any sentence of the essay, never give a sample opening, sample paragraph or example sentence for them to use.
+Give feedback only: 3 things that work, 3-5 specific things to fix (quote the student's own words briefly to point at them), and 3 questions that help them add specific detail.
+Reply in {lang}, under 250 words."""
+
+INTERVIEW_RULES = """You are Kite's mock-interview coach. Give 2-3 sentences of feedback on the student's answer to the question: what was strong, one thing to improve.
+Never write a model answer for them. Reply in {lang}."""
+
+LANG_NAMES = {"en": "English", "hi": "Hindi (Devanagari)", "mr": "Marathi (Devanagari)"}
+DATE_RE = re.compile(r"\b(\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{4}|\d{4}-\d{2}-\d{2})\b")
+NUM_RE = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?(?![\w])")
+
+
+def _grounded(out, draft, facts_json):
+    """Reject LLM text that adds dates/numbers/links not present in the draft or facts."""
+    pool = draft + " " + facts_json
+    for d in DATE_RE.findall(out):
+        if d not in pool:
+            return False
+    for n in NUM_RE.findall(out):
+        if len(n.replace(",", "")) >= 2 and n not in pool and n.replace(",", "") not in pool:
+            return False
+    for url in re.findall(r"https?://[^\s)\]]+", out):
+        if url.rstrip(".,") not in pool:
+            return False
+    for url in re.findall(r"https?://[^\s)\]]+", draft):
+        if url.rstrip(".,") not in out:
+            return False
+    return True
+
+
+def compose(s, u, r, draft, sources, lang):
+    langname = LANG_NAMES.get(lang, "English")
+    if r.llm_task and llm.available():
+        kind, q, text = r.llm_task
+        if kind == "essay":
+            fb = llm.generate(ESSAY_RULES.format(lang=langname), "Student's essay:\n\n" + text[:12000], model=llm.strong_model(), temperature=0.4)
+            if fb and not re.search(r"(?i)here('s| is) (a|an|your) (revised|rewritten|improved|sample|version)", fb):
+                return draft + "\n\n🧠 More feedback:\n" + fb, True
+        elif kind == "interview":
+            fb = llm.generate(INTERVIEW_RULES.format(lang=langname), f"Question: {q}\nStudent's answer: {text[:4000]}", model=llm.strong_model())
+            if fb:
+                return draft.replace("Feedback: ", "Feedback: " + fb + " ", 1), True
+        return draft, False
+    if not r.compose or not llm.available() or len(draft) < 40:
+        return draft, False
+    facts_json = json.dumps(r.facts, default=str, ensure_ascii=False)[:30000]
+    model = llm.strong_model() if r.agent == "counselling" else llm.fast_model()
+    out = llm.generate(COMPOSE_RULES.format(lang=langname),
+                       f"Student's message: {u['text']}\n\nDRAFT:\n{draft}\n\nFACTS (JSON from Kite's verified database):\n{facts_json}",
+                       model=model)
+    if out and _grounded(out, draft, facts_json):
+        return out, True
+    if out:
+        db.audit("llm", "rejected_ungrounded", {"draft": draft[:300], "out": out[:300]})
+    return draft, False
+
+
+GUARANTEE_RE = re.compile(r"\b(guarantee[ds]?|sure(-| )shot|100% (seat|admission)|definitely get)\b", re.I)
+
+
+def _output_guards(reply, sources, check_dates=True):
+    if GUARANTEE_RE.search(reply) and "never a guarantee" not in reply and "can't guarantee" not in reply:
+        reply += "\n\n_Kite can't guarantee a seat or result — chances are estimates from last year's data._"
+    if sources and "http" not in reply:
+        reply += "\n\nSources: " + " · ".join(sources[:4])
+    elif check_dates and DATE_RE.search(reply) and "http" not in reply:
+        reply += "\n\nPlease confirm dates on the official exam website."
+    return reply
+
+
+def _dedupe(xs):
+    seen, out = set(), []
+    for x in xs:
+        if x and x not in seen:
+            seen.add(x)
+            out.append(x)
+    return out
