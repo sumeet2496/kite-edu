@@ -10,6 +10,7 @@ TODAY = lambda: dt.date.today()
 GOAL_EXAMS = {
     "engineering": ["jee-main", "jee-advanced", "mht-cet", "bitsat", "plaksha"],
     "medicine": ["neet-ug"],
+    "pharmacy": ["mht-cet", "neet-ug", "cuet-ug"],
     "law": ["clat", "cuet-ug"],
     "design": ["uceed", "nid-dat", "nift"],
     "management": ["ipmat-indore", "cuet-ug"],
@@ -220,10 +221,12 @@ def last_year_cutoffs(course_id, category, year=None, home_state=None, female_ok
     neutral = [r for r in rows if (r.get("gender_pool") or "Gender-Neutral") == "Gender-Neutral"]
     female = [r for r in rows if r.get("gender_pool") == "Female-only"]
     if female_ok and female:
+        pct = ((db.q1("SELECT metric FROM courses WHERE id=?", (course_id,)) or {}).get("metric") == "percentile")
+        easier = (lambda a, b: a < b) if pct else (lambda a, b: a > b)  # lower percentile / higher rank = easier
         best = {}
         for r in neutral + female:
             k = (r["round"], r["quota"])
-            if k not in best or (r["closing_rank"] or 0) > (best[k]["closing_rank"] or 0):
+            if k not in best or easier(r["closing_rank"] or 0, best[k]["closing_rank"] or 0):
                 best[k] = r
         rows = sorted(best.values(), key=lambda r: r["round"])
     else:

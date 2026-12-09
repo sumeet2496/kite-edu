@@ -11,7 +11,7 @@ os.environ.update({"KITE_DB": os.path.join(_tmp, "test.db"), "KITE_LLM": "off", 
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from kite import agent, autofill, calibre, catalog, db, institutes, journey, prep, rules, seed, students  # noqa: E402
+from kite import accounts, agent, autofill, calibre, catalog, db, institutes, journey, prep, rules, seed, students  # noqa: E402
 from kite.agent import nlu  # noqa: E402
 from kite.app import app  # noqa: E402
 
@@ -169,7 +169,7 @@ class API(unittest.TestCase):
         self.assertEqual(r.status_code, 200, r.text)
         h = {"x-kite-token": r.json()["token"]}
         self.assertEqual(self.c.post("/api/prep/plan", headers=h, json={"exam_id": "cuet-ug"}).status_code, 403)  # consent first
-        ctoken = db.q1("SELECT consent_token FROM students WHERE token=?", (r.json()["token"],))["consent_token"]
+        ctoken = accounts.student_for_session(r.json()["token"])["consent_token"]
         self.assertEqual(self.c.post(f"/consent/{ctoken}/grant", json={"agree": True}).status_code, 200)
         ex = self.c.get("/api/explore", headers=h).json()
         self.assertIn("ca", [o["id"] for o in ex["options"]])
@@ -194,7 +194,7 @@ class API(unittest.TestCase):
         self.assertEqual(me["interests"], ["tech", "build"])
         self.assertEqual(sorted(me["my_exams"]), ["jee-main", "mht-cet"])
         # home-state + government preference floats matching colleges up within a chance band
-        s = db.q1("SELECT * FROM students WHERE token=?", (h["x-kite-token"],))
+        s = accounts.student_for_session(h["x-kite-token"])
         self.assertEqual([m for m in rules.college_matches(s, goal="engineering", limit=500) if m["metric"] != "holistic"], [])
         self.c.post("/api/prep/mock", headers=h, json={"exam_id": "jee-main", "score": 200, "max_score": 300})
         top = rules.college_matches(s, goal="engineering", limit=500)
@@ -216,7 +216,7 @@ class API(unittest.TestCase):
         # even a perfect basic test must not make IITs (JEE Advanced) a target
         iit = [m for m in self.c.get("/api/colleges?goal=engineering", headers=h).json() if m["exam_id"] == "jee-advanced"]
         self.assertFalse([m for m in iit if m["chance"] in ("safe", "target", "reach")])
-        sid = db.q1("SELECT id FROM students WHERE token=?", (h["x-kite-token"],))["id"]
+        sid = accounts.student_for_session(h["x-kite-token"])["id"]
 
         def chances():
             return {(m["college"], m["course"]): m["chance"] for m in self.c.get("/api/colleges?goal=engineering", headers=h).json()}
@@ -252,6 +252,75 @@ class API(unittest.TestCase):
             fit = [x for x in rows if x["chance"] in ("safe", "target", "reach")]
             self.assertGreater(len(fit), 10, name)
             self.assertFalse([x for x in fit if x["college"] in ("IIT Bombay", "IIT Delhi", "IIT Madras")], name)
+
+    def test_every_stream_has_real_options(self):
+        from kite import official_cutoffs
+        official_cutoffs.load_all()
+        cases = [("Pharma Kid", "PCB", ["pharmacy"], [("mht-cet", 110, 200)], "pharmacy"),
+                 ("Med Kid", "PCB", ["medicine"], [("neet-ug", 560, 720)], "medicine")]
+        for name, stream, goals, mocks, goal in cases:
+            r = self.c.post("/api/signup", json={"name": name, "dob": "2008-02-02", "stream": stream, "class_level": 12, "category": "GEN",
+                                                  "domicile_state": "Maharashtra", "goals": goals, "exams": [m[0] for m in mocks]})
+            h = {"x-kite-token": r.json()["token"]}
+            for ex, sc, mx in mocks:
+                self.c.post("/api/prep/mock", headers=h, json={"exam_id": ex, "score": sc, "max_score": mx})
+            rows = self.c.get(f"/api/colleges?goal={goal}", headers=h).json()
+            fit = [x for x in rows if x["chance"] in ("safe", "target", "reach")]
+            self.assertGreater(len(fit), 10, name)
+            if goal == "medicine":
+                self.assertFalse([x for x in fit if x["college"] == "AIIMS New Delhi" and x["chance"] != "reach"], name)
+
+    def test_accounts_login_logout_reset(self):
+        from kite import accounts
+        base = {"name": "Asha Rao", "dob": "2008-05-05", "stream": "PCM", "class_level": 12, "category": "GEN", "domicile_state": "Maharashtra"}
+        r = self.c.post("/api/signup", json={**base, "login": "Asha@Example.com", "password": "short"})
+        self.assertEqual(r.status_code, 400)  # weak password: nothing created
+        r = self.c.post("/api/signup", json={**base, "login": "Asha@Example.com", "password": "kite-pass-123"})
+        self.assertEqual(r.status_code, 200)
+        tok = r.json()["token"]
+        self.assertTrue(tok.startswith("s_"))
+        me = self.c.get("/api/me", headers={"x-kite-token": tok}).json()
+        self.assertEqual(me["email"], "asha@example.com")
+        self.assertTrue(me["has_login"])
+        self.assertNotIn("password_hash", me)
+        self.assertNotIn(tok, str(db.q("SELECT * FROM sessions")))  # only the hash is stored
+        self.assertEqual(self.c.post("/api/signup", json={**base, "login": "asha@example.com", "password": "another-pass"}).status_code, 409)
+        # log in from a second device, wrong password first
+        self.assertEqual(self.c.post("/api/auth/login", json={"login": "asha@example.com", "password": "nope-nope"}).status_code, 400)
+        r = self.c.post("/api/auth/login", json={"login": "ASHA@example.com", "password": "kite-pass-123"})
+        tok2 = r.json()["token"]
+        self.assertEqual(self.c.get("/api/me", headers={"x-kite-token": tok2}).json()["name"], "Asha Rao")
+        # log out ends only that session
+        self.c.post("/api/auth/logout", headers={"x-kite-token": tok2})
+        self.assertEqual(self.c.get("/api/me", headers={"x-kite-token": tok2}).status_code, 401)
+        self.assertEqual(self.c.get("/api/me", headers={"x-kite-token": tok}).status_code, 200)
+        # reset: link goes out (logged without SMTP), sets the password and logs out every old session
+        sent = []
+        orig = accounts.send_email
+        accounts.send_email = lambda to, subj, body: sent.append(body)
+        try:
+            self.c.post("/api/auth/forgot", json={"login": "asha@example.com"})
+            self.c.post("/api/auth/forgot", json={"login": "nobody@example.com"})  # same answer, nothing sent
+        finally:
+            accounts.send_email = orig
+        self.assertEqual(len(sent), 1)
+        reset = sent[0].split("#reset=")[1].split()[0]
+        self.assertEqual(self.c.post("/api/auth/reset", json={"token": reset, "password": "new-pass-456"}).status_code, 200)
+        self.assertEqual(self.c.post("/api/auth/reset", json={"token": reset, "password": "again-pass-789"}).status_code, 400)  # one use
+        self.assertEqual(self.c.get("/api/me", headers={"x-kite-token": tok}).status_code, 401)
+        self.assertEqual(self.c.post("/api/auth/login", json={"login": "asha@example.com", "password": "new-pass-456"}).status_code, 200)
+        # an older account (no login yet) can save one; mobile numbers work as logins
+        old = self.c.post("/api/signup", json={**base, "name": "Old Kid"}).json()["token"]
+        self.assertEqual(self.c.post("/api/auth/credentials", headers={"x-kite-token": old}, json={"login": "98200 12345", "password": "phone-pass-1"}).status_code, 200)
+        self.assertEqual(self.c.post("/api/auth/login", json={"login": "+91 9820012345", "password": "phone-pass-1"}).status_code, 200)
+
+    def test_everything_is_free(self):
+        r = self.c.post("/api/signup", json={"name": "Free Kid", "dob": "2008-05-05", "stream": "PCM", "class_level": 12})
+        h = {"x-kite-token": r.json()["token"]}
+        self.assertFalse(self.c.get("/api/plans").json()["enabled"])
+        from kite import payments
+        self.assertTrue(payments.plan_allows({"plan": "free"}, "counselling"))
+        self.assertEqual(self.c.post("/api/payments/order", headers=h, json={"plan": "pro"}).status_code, 404)
 
     def test_institute_directory(self):
         f = self.c.get("/api/institutes/facets").json()

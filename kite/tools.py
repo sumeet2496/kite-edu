@@ -14,8 +14,9 @@ def get_student(student_id):
 
 
 def public_profile(s):
-    hidden = {"token", "parent_token", "consent_token"}
+    hidden = {"token", "parent_token", "consent_token", "password_hash"}
     out = {k: v for k, v in s.items() if k not in hidden}
+    out["has_login"] = bool(s.get("password_hash"))
     for k in ("goals", "scores", "subjects", "interests", "prefs"):
         out[k] = db.jload(out.get(k), out.get(k))
     if out.get("aadhaar_last4"):
@@ -180,7 +181,7 @@ def t_hand_to_expert(sid, reason, summary, choice_list_id=None, **_):
         db.ex("UPDATE choice_lists SET status='expert_review' WHERE id=?", (choice_list_id,))
     return {"ticket_id": tid, "priority": "paid" if paid else "standard",
             "message": ("A Kite counsellor will review this and reply here." if paid else
-                        "A counsellor will look at this. Counselling Pro members get a full choice-list review within 24 hours.")}
+                        "A counsellor will look at this and reply here.")}
 
 
 def t_explore_options(sid, stream=None, **_):

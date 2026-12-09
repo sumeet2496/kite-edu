@@ -46,11 +46,13 @@ Official data loaded on every start (idempotent):
 |---|---|---|
 | `kite/data/josaa_2026_orcr.json` | JoSAA 2026 final round (R5): every IIT, NIT, IIIT and GFTI programme, all categories, HS/OS/AI quotas, gender-neutral and female-only pools | josaa.admissions.nic.in (current ORCR) |
 | `kite/data/mhtcet_cap.json` | MHT-CET CAP 2026 rounds III and IV, Maharashtra seats, every engineering college, state-level percentiles by category (plus ladies' seats) | fe2026.mahacet.org cut-off PDFs |
+| `kite/data/mhtcet_pharmacy.json` | MHT-CET CAP 2026 rounds III and IV for B.Pharm and Pharm.D, ~390 Maharashtra pharmacy colleges (mostly private) | ph2026.mahacet.org cut-off PDFs |
+| `kite/data/mcc_2026.json` | MCC NEET-UG 2026 round 3: closing ranks for all-India quota seats in MBBS, BDS and B.Sc Nursing, covering government colleges (15% AIQ), AIIMS, JIPMER and deemed/private universities | mcc.nic.in allotment result |
 | `kite/data/nirf_2025.json` | NIRF 2025: ranked lists, rank bands and every participating institution (7,500+) for the Colleges directory | nirfindia.org |
 
 `kite/official_cutoffs.py` loads the first two; it replaces secondary-portal copies of the same year and creates colleges that weren't in Kite yet. `kite/institutes.py` builds the directory and links it to Kite's colleges.
 
-**How matches work:** `kite/calibre.py` estimates the student's level from (best first) their real result, logged full mocks, or a 12-question diagnostic. Rank-based matches stay hidden until there is evidence; estimates are ranges, and the diagnostic can never make JEE Advanced/IIT seats a target. Not loaded yet: PwD and minority pools, MHT-CET all-India (JEE) seats, other states' counselling.
+**How matches work:** `kite/calibre.py` estimates the student's level from (best first) their real result, logged full mocks, or a 12-question diagnostic. Rank-based matches stay hidden until there is evidence; estimates are ranges, and the diagnostic can never make JEE Advanced/IIT seats a target. Not loaded yet: PwD and minority pools, MHT-CET all-India (JEE) seats, state medical quotas (85%), COMEDK general merit (only the regional KKR list is published), other states' counselling. Delhi University and most CUET colleges publish no official college-wise cut-off scores.
 
 Other cut-offs can still be imported with `python -m kite.importer` and approved in the admin console.
 
@@ -76,6 +78,21 @@ KITE_UNLOCK_ALL=1             # unlock paid features while testing
 WHATSAPP_TOKEN=... WHATSAPP_PHONE_ID=...   # otherwise messages go to a simulated outbox
 RAZORPAY_KEY_ID=... RAZORPAY_KEY_SECRET=...  # otherwise test mode
 ```
+
+## Accounts
+
+Students sign up with an email or mobile number and a password (at the end of onboarding, or later from the Me tab for older accounts). Passwords are stored as salted scrypt hashes; login sessions last 60 days (`KITE_SESSION_DAYS`) and only their SHA-256 hash is stored. Password reset sends a 30-minute, single-use link by email (SMTP) or WhatsApp. Failed logins are throttled. Everything is free: paid plans are switched off (`KITE_PAYMENTS=off`).
+
+## Going live
+
+1. **Host** the Docker image anywhere that gives you a persistent disk: Render, Railway, Fly.io or a small VPS (Hetzner, DigitalOcean, Lightsail Mumbai). Mount the disk at `/data`.
+2. **Configure** the variables in `.env.example`. With `KITE_ENV=production` the server refuses to start until the admin token, vault key, `https://` public URL and database path are set.
+3. **Email:** set the `KITE_SMTP_*` values (Brevo, Amazon SES, Zoho…) so password-reset emails go out. Without them reset links only appear in the server log.
+4. **Domain + HTTPS:** point your domain at the host; all the hosts above issue certificates automatically.
+5. **Backups:** run `python scripts/backup.py` daily (the host's cron/scheduled job) and copy `/data/backups` off the server (rclone to S3/R2/Backblaze). Restoring is just un-gzipping a backup to `KITE_DB`.
+6. **Monitoring:** point an uptime checker (UptimeRobot, Better Stack) at `/api/health`; errors and slow requests are logged with their path.
+
+The database is SQLite in WAL mode, which comfortably serves thousands of students on one server. Run a single process (the Dockerfile does) because reminders run inside it.
 
 ## Autofill extension
 

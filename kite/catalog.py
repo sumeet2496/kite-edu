@@ -183,7 +183,7 @@ def options_for(stream, tags=None, goals=None):
         score = sum(2 for t in p["tags"] if t in tags)
         if goals:
             fieldmap = {"engineering": "Engineering", "medicine": "Medicine", "law": "Law", "design": "Design", "management": "Management",
-                        "liberal-arts": "Humanities", "science": "Science", "commerce": "Commerce"}
+                        "liberal-arts": "Humanities", "science": "Science", "commerce": "Commerce", "pharmacy": "Pharm"}
             if any(fieldmap.get(g, "~") in p["field"] for g in goals):
                 score += 3
         out.append({**p, "match": score})

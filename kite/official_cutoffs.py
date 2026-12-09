@@ -244,10 +244,16 @@ def _mh_college(c, code, name, kite):
     return cid
 
 
-def load_mhtcet(force=False):
-    """Official CAP cut-offs (Maharashtra seats, all colleges) from kite/data/mhtcet_cap.json:
+def _cap_course(branch, goal):
+    if goal == "pharmacy":
+        return "Pharm.D (Doctor of Pharmacy)" if "pharm d" in branch.lower() else "B.Pharm" if branch.strip().lower() == "pharmacy" else branch
+    return "B.E./B.Tech " + branch
+
+
+def load_mhtcet(force=False, fname="mhtcet_cap.json", goal="engineering"):
+    """Official CAP cut-offs (Maharashtra seats, all colleges) from a CET Cell file in kite/data:
     {year, source, rows:[{code, college, branch, category, gender_pool, round, percentile}]}"""
-    f = DATA / "mhtcet_cap.json"
+    f = DATA / fname
     if not f.exists():
         return 0
     d = json.loads(f.read_text())
@@ -267,14 +273,15 @@ def load_mhtcet(force=False):
             cid = cmap[r["code"]]
             key = (cid, r["branch"])
             if key not in cache:
-                want = _norm_prog(r["branch"])
+                name = _cap_course(r["branch"], goal)
+                want = _norm_prog(name if goal != "engineering" else r["branch"])
                 row = next((x for x in c.execute("SELECT id, name, route FROM courses WHERE college_id=?", (cid,)).fetchall()
                             if _norm_prog(x["name"]) == want and x["route"] in ("MHT-CET CAP", "Private", None)), None)
                 if row:
                     c.execute("UPDATE courses SET route='MHT-CET CAP', exam_id='mht-cet', metric='percentile' WHERE id=?", (row["id"],))
                 cache[key] = row["id"] if row else c.execute(
                     "INSERT INTO courses(college_id,name,goal,route,exam_id,metric) VALUES (?,?,?,?,?,?)",
-                    (cid, "B.E./B.Tech " + r["branch"], "engineering", "MHT-CET CAP", "mht-cet", "percentile")).lastrowid
+                    (cid, name, goal, "MHT-CET CAP", "mht-cet", "percentile")).lastrowid
             c.execute("""INSERT INTO cutoffs(course_id,year,round,category,quota,gender_pool,closing_rank,source_url,is_sample)
                          VALUES (?,?,?,?,?,?,?,?,0)""",
                       (cache[key], year, r["round"], r["category"], "HS", r.get("gender_pool") or "Gender-Neutral", r["percentile"], src))
@@ -286,5 +293,157 @@ def load_mhtcet(force=False):
     return n
 
 
+MCC_QUOTAS = {"All India": "AI", "Open Seat Quota": "AI", "Self-Financed Merit Seat": "AI", "B.Sc Nursing All India": "AI"}  # deemed = self-financed
+MCC_COURSE = {"MBBS": "MBBS", "BDS": "BDS", "B.Sc. Nursing": "B.Sc Nursing", "BSCN": "B.Sc Nursing"}
+MCC_ALIASES = {"aiims, new delhi": "aiims-delhi", "maulana azad medical college": "mamc", "jipmer puducherry": "jipmer",
+               "seth gs medical college": "gsmc", "grant medical college": "gmcmumbai", "b. j. medical college": "bjmc",
+               "b.j. medical college": "bjmc", "government medical college, nagpur": "gmcnagpur", "armed forces medical college": "afmc"}
+CITY_FIX = {"varansi": "varanasi", "bengaluru": "bangalore", "secunderabad": "hyderabad", "gurugram": "gurgaon", "prayagraj": "allahabad",
+            "trivandrum": "thiruvananthapuram", "calicut": "kozhikode", "mysuru": "mysore", "belagavi": "belgaum", "kalaburagi": "gulbarga"}
+DISTRICTS = {  # district towns of newer medical colleges that the NIRF directory doesn't list
+    "Himachal Pradesh": "chamba", "Tamil Nadu": "omandurar maduranthagam lalithambigai vels", "Rajasthan": "pali dholpur baran tonk",
+    "Haryana": "nalhar koriawas", "Maharashtra": "alibag", "Chhattisgarh": "kanker janjgir korba dantewada manendragarh kabeerdham jashpur",
+    "Uttar Pradesh": "etah shahjahanpur vidur pilibhit badaun kushinagar deoria gonda auraiya firozabad sonebhadra",
+    "Assam": "pragjyotishpur", "Odisha": "jajpur keonjhar kandhamal phulbani talcher", "West Bengal": "coochbehar rampurhat",
+    "Karnataka": "chamrajanagar karwar chikkamagaluru kodagu yadgiri bagalkote", "Gujarat": "rajpipla",
+    "Telangana": "vikarabad nirmal asifafabad asifabad bhupalpally narayanpet sircilla", "Jammu and Kashmir": "handwara",
+    "Andaman and Nicobar Islands": "port blair", "Andhra Pradesh": "paderu", "Delhi": "maulana azad",
+}
+STATE_WORDS = {"rajasthan": "Rajasthan", "karnataka": "Karnataka", "tamil nadu": "Tamil Nadu", "uttar pradesh": "Uttar Pradesh", "up": "Uttar Pradesh",
+               "u p": "Uttar Pradesh", "wb": "West Bengal", "west bengal": "West Bengal", "odisha": "Odisha", "odhisha": "Odisha", "orissa": "Odisha",
+               "chattisgarh": "Chhattisgarh", "chhattisgarh": "Chhattisgarh", "kerala": "Kerala", "gujarat": "Gujarat", "maharashtra": "Maharashtra",
+               "bihar": "Bihar", "assam": "Assam", "punjab": "Punjab", "haryana": "Haryana", "telangana": "Telangana", "andhra pradesh": "Andhra Pradesh",
+               "madhya pradesh": "Madhya Pradesh", "jharkhand": "Jharkhand", "uttarakhand": "Uttarakhand", "himachal pradesh": "Himachal Pradesh"}
+
+
+def _district_state(text):
+    low = " " + " ".join(re.findall(r"[a-z]+", text.lower())) + " "
+    for state, words in DISTRICTS.items():
+        for w in ([words] if state in ("Andaman and Nicobar Islands", "Delhi") else words.split()):
+            if f" {w} " in low:
+                return w.title(), state
+    for w, state in sorted(STATE_WORDS.items(), key=lambda x: -len(x[0])):
+        if f" {w} " in low:
+            return None, state
+    return None, None
+
+
+_city_idx = None
+CITY_STOP = {"medical", "college", "institute", "hospital", "road", "nagar", "colony", "sciences", "science", "government", "district",
+             "research", "university", "post", "near", "campus", "main", "city", "new", "east", "west", "north", "south", "sector", "dental"}
+
+
+def _city_state(c, text):
+    """Finds a known Indian city in the text (name + address) and returns (city, state), using the
+    NIRF directory and Kite's colleges as a city -> state index."""
+    global _city_idx
+    if _city_idx is None:
+        votes = {}
+        for r in c.execute("SELECT city, state FROM institutes WHERE city IS NOT NULL AND state IS NOT NULL UNION ALL "
+                           "SELECT city, state FROM colleges WHERE city IS NOT NULL AND state IS NOT NULL").fetchall():
+            k = r["city"].strip().lower()
+            if len(k) >= 4:
+                votes.setdefault(k, {}).setdefault(r["state"], 0)
+                votes[k][r["state"]] += 1
+        _city_idx = {k: (k.title(), max(v, key=v.get)) for k, v in votes.items()}
+        for alias, real in CITY_FIX.items():
+            if real in _city_idx:
+                _city_idx.setdefault(alias, _city_idx[real])
+    toks = [t for t in re.findall(r"[a-z]+", text.lower()) if t not in CITY_STOP]
+    for n in (2, 1):  # prefer two-word cities ("navi mumbai") over one-word matches
+        for i in range(len(toks) - n + 1):
+            k = " ".join(toks[i:i + n])
+            if k in _city_idx:
+                return _city_idx[k]
+    return None, None
+
+
+def _mcc_split(raw):
+    """MCC prints 'Name, City,Address': the address starts at the first comma not followed by a space."""
+    raw = _clean(raw)
+    name = re.split(r",(?=\S)", raw, maxsplit=1)[0].strip(" ,")
+    return name, raw
+
+
+def _mcc_college(c, raw, kite, deemed=False):
+    name, full = _mcc_split(raw)
+    low = name.lower()
+    for phrase, cid in MCC_ALIASES.items():
+        if low.startswith(phrase) and c.execute("SELECT 1 FROM colleges WHERE id=?", (cid,)).fetchone():
+            return cid
+    n = institutes.norm(name)
+    if n in kite:
+        return kite[n]
+    m = re.search(r"(?:all india institute of medical sciences|aiims)[\s,.-]+([a-z]+)", low)
+    if m and institutes.norm("AIIMS " + m.group(1)) in kite:
+        return kite[institutes.norm("AIIMS " + m.group(1))]
+    cid = "m-" + _slug(name).removeprefix("j-")
+    if not c.execute("SELECT 1 FROM colleges WHERE id=?", (cid,)).fetchone():
+        # the city in the name first ("..., Jaipur"), then the name's own words, then the address
+        city, state = _city_state(c, name.split(",")[-1]) if "," in name else (None, None)
+        if not state:
+            city, state = _city_state(c, name)
+        if not state:
+            city, state = _city_state(c, full)
+        if not state:
+            city, state = _district_state(name)
+        if not state:
+            city, state = _place(c, name)
+        typ = "Deemed (private)" if deemed else "AIIMS" if low.startswith("aiims") or "all india institute of medical" in low else \
+              "Government" if "government" in low or "govt" in low else "Medical"
+        c.execute("INSERT INTO colleges(id,name,city,state,type,website,is_sample) VALUES (?,?,?,?,?,?,0)",
+                  (cid, name, city, state, typ, "https://mcc.nic.in"))
+    kite[n] = cid
+    return cid
+
+
+def load_mcc(force=False):
+    """MCC NEET-UG all-India quota closing ranks (govt AIQ 15%, AIIMS/JIPMER, deemed & central universities)
+    from kite/data/mcc_2026.json: {year, round, source, rows:[{institute, course, quota, category, close}]}"""
+    f = DATA / "mcc_2026.json"
+    if not f.exists():
+        return 0
+    d = json.loads(f.read_text())
+    src, year, rnd = d["source"], d["year"], d["round"]
+    have = db.q1("SELECT COUNT(*) AS n FROM cutoffs WHERE source_url=? AND year=?", (src, year))["n"]
+    with db.tx() as c:
+        _drop_superseded(c, year, src)
+        if have and not force:
+            return have
+        c.execute("DELETE FROM cutoffs WHERE source_url=? AND year=?", (src, year))
+        kite = {institutes.norm(k["name"]): k["id"] for k in c.execute(
+            "SELECT DISTINCT co.id, co.name FROM colleges co JOIN courses cs ON cs.college_id=co.id WHERE cs.goal='medicine'").fetchall()}
+        best, deemed = {}, set()
+        for r in d["rows"]:
+            quota = re.sub(r"-\s+", "-", _clean(r["quota"]))
+            q, course = MCC_QUOTAS.get(quota), MCC_COURSE.get(r["course"])
+            if not q or not course:
+                continue
+            if quota.startswith("Self-Financed"):
+                deemed.add(r["institute"])
+            k = (r["institute"], course, r["category"])
+            best[k] = max(best.get(k, 0), r["close"])
+        cmap, cache, n = {}, {}, 0
+        for (inst, course, cat), close in best.items():
+            if inst not in cmap:
+                cmap[inst] = _mcc_college(c, inst, kite, deemed=inst in deemed)
+            cid = cmap[inst]
+            if (cid, course) not in cache:
+                row = c.execute("SELECT id FROM courses WHERE college_id=? AND (name=? OR name LIKE ?) AND goal='medicine' ORDER BY id LIMIT 1",
+                                (cid, course, course + " %")).fetchone()
+                cache[(cid, course)] = row["id"] if row else c.execute(
+                    "INSERT INTO courses(college_id,name,goal,route,exam_id,metric) VALUES (?,?,?,?,?,?)",
+                    (cid, course, "medicine", "MCC", "neet-ug", "rank")).lastrowid
+            c.execute("""INSERT INTO cutoffs(course_id,year,round,category,quota,gender_pool,closing_rank,source_url,is_sample)
+                         VALUES (?,?,?,?,?,?,?,?,0)""", (cache[(cid, course)], year, rnd, cat, "AI", "Gender-Neutral", close, src))
+            n += 1
+        _drop_superseded(c, year, src)
+        c.execute("DELETE FROM courses WHERE college_id LIKE 'm-%' AND id NOT IN (SELECT course_id FROM cutoffs)")
+        c.execute("DELETE FROM colleges WHERE id LIKE 'm-%' AND id NOT IN (SELECT college_id FROM courses)")
+    institutes.load(force=True)
+    return n
+
+
 def load_all():
-    return {"josaa": load_josaa(), "mhtcet": load_mhtcet()}
+    return {"josaa": load_josaa(), "mhtcet": load_mhtcet(),
+            "mhtcet_pharmacy": load_mhtcet(fname="mhtcet_pharmacy.json", goal="pharmacy"), "mcc": load_mcc()}

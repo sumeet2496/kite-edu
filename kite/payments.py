@@ -65,9 +65,14 @@ def verify_and_activate(order_id, payment_id, signature):
     return pay["plan"]
 
 
+def enabled():
+    """Paid plans are off until KITE_PAYMENTS=on: every feature is free for every student."""
+    return os.environ.get("KITE_PAYMENTS", "off") == "on"
+
+
 def plan_allows(student, feature):
     need = {"documents": "pro", "autofill": "pro", "coach": "pro", "counselling": "counselling_pro", "expert_review": "counselling_pro"}
     rank = {"free": 0, "pro": 1, "counselling_pro": 2}
-    if os.environ.get("KITE_UNLOCK_ALL") == "1":
+    if not enabled() or os.environ.get("KITE_UNLOCK_ALL") == "1":
         return True
     return rank.get(student.get("plan") or "free", 0) >= rank[need.get(feature, "free")]

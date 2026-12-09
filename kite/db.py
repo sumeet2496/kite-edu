@@ -14,6 +14,21 @@ DB_PATH = os.environ.get("KITE_DB", os.path.join(os.path.dirname(os.path.dirname
 _lock = threading.RLock()
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    token_hash TEXT UNIQUE NOT NULL,      -- sha256 of the session token; the token itself is never stored
+    student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP, last_seen TEXT, expires_at TEXT NOT NULL, user_agent TEXT
+);
+CREATE INDEX IF NOT EXISTS sessions_student ON sessions(student_id);
+
+CREATE TABLE IF NOT EXISTS password_resets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    token_hash TEXT UNIQUE NOT NULL,
+    student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    expires_at TEXT NOT NULL, used_at TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS students (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     token TEXT UNIQUE NOT NULL,           -- web/app access token
@@ -252,6 +267,9 @@ def connect():
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 5000")
+    if DB_PATH != ":memory:":
+        conn.execute("PRAGMA journal_mode = WAL")  # safe concurrent reads while writing; needed for live backups
     return conn
 
 
@@ -278,7 +296,9 @@ def tx():
 
 
 MIGRATIONS = ["ALTER TABLE students ADD COLUMN interests TEXT", "ALTER TABLE courses ADD COLUMN fee_note TEXT", "ALTER TABLE courses ADD COLUMN fee_source TEXT",
-              "ALTER TABLE students ADD COLUMN prefs TEXT"]
+              "ALTER TABLE students ADD COLUMN prefs TEXT", "ALTER TABLE students ADD COLUMN email TEXT",
+              "ALTER TABLE students ADD COLUMN password_hash TEXT",
+              "CREATE UNIQUE INDEX IF NOT EXISTS students_email ON students(email)"]
 
 
 def init():

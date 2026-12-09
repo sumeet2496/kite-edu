@@ -3,10 +3,12 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const linkify = (s) => esc(s).replace(/https?:\/\/[^\s<)]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\*([^*\n]+)\*/g, "<b>$1</b>");
-const GOALS = ["engineering", "medicine", "law", "design", "management", "liberal-arts", "science", "commerce"];
+const GOALS = ["engineering", "medicine", "pharmacy", "law", "design", "management", "liberal-arts", "science", "commerce"];
 const fmtDate = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "";
 
 let TOKEN = localStorage.getItem("kiteToken");
+const resetTok = (location.hash.match(/reset=([\w-]+)/) || [])[1];
+if (resetTok) history.replaceState(null, "", "/");
 const hashTok = location.hash.match(/t=([\w-]+)/);
 if (hashTok) { TOKEN = hashTok[1]; localStorage.setItem("kiteToken", TOKEN); history.replaceState(null, "", "/"); }
 let ME = null, EXAMS = [];
@@ -35,7 +37,7 @@ const STATES = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhatt
   "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim",
   "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh",
   "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
-const STREAM_GOALS = { PCM: ["engineering", "science", "design", "management"], PCB: ["medicine", "science"], PCMB: ["engineering", "medicine", "science"],
+const STREAM_GOALS = { PCM: ["engineering", "science", "design", "management"], PCB: ["medicine", "pharmacy", "science"], PCMB: ["engineering", "medicine", "pharmacy", "science"],
   Commerce: ["commerce", "management", "law"], Humanities: ["law", "liberal-arts", "design", "management"] };
 const PRIORITIES = ["Placements and salary", "Low fees", "College brand / ranking", "Near home", "Campus life", "Research and higher studies", "Safety", "Specific branch / course"];
 const WORRIES = ["Choosing the right stream or career", "Clearing the entrance exam", "Managing board exams and prep together", "Affording college",
@@ -98,6 +100,8 @@ function wValidate() {
     if (!val("name").trim() || !val("dob")) return "Please fill your name and date of birth";
     const age = (Date.now() - new Date(val("dob"))) / 3.156e10; if (age < 12 || age > 30) return "Please check your date of birth";
   }
+  if (wPage === 5 && !val("login").trim()) return "Add your email or mobile number so Kite can remember you";
+  if (wPage === 5 && val("password").length < 8) return "Use at least 8 characters for your password";
   if (wPage === 5) { const ph = val("phone").replace(/\D/g, ""); if (ph && ph.length !== 10 && !(ph.length === 12 && ph.startsWith("91"))) return "Enter a 10-digit mobile number"; }
   return "";
 }
@@ -124,6 +128,62 @@ $("#onboardForm").addEventListener("submit", async (e) => {
     await boot();
   } catch (err) { toast(err.message); }
 });
+
+// ---------- log in / reset ----------
+document.body.appendChild($("#authDlg"));  // must not live inside the hidden app shell
+let authMode = "login";
+function openAuth(mode = "login", note = "") {
+  authMode = mode;
+  const t = { login: ["Log in", "Log in"], forgot: ["Reset your password", "Send reset link"], reset: ["Set a new password", "Save password"] }[mode];
+  $("#authTitle").textContent = t[0]; $("#authGo").textContent = t[1];
+  $("#authPwLabel").textContent = mode === "reset" ? "New password (at least 8 characters)" : "Password";
+  $("#authForm [name=password]").autocomplete = mode === "reset" ? "new-password" : "current-password";
+  $$("#authForm [data-mode]").forEach((el) => el.classList.toggle("hidden", !el.dataset.mode.split(" ").includes(mode)));
+  $("#authNote").textContent = note;
+  if (!$("#authDlg").open) $("#authDlg").showModal();
+}
+async function signedIn(token, msg) {
+  TOKEN = token; localStorage.setItem("kiteToken", TOKEN);
+  $("#authDlg").close(); $("#onboard").classList.add("hidden"); toast(msg); await boot();
+}
+document.addEventListener("click", (e) => {
+  const l = e.target.closest("[data-login]"); if (l) { e.preventDefault(); openAuth("login"); }
+  const a = e.target.closest("[data-auth]"); if (a) { e.preventDefault(); openAuth(a.dataset.auth); }
+  if (e.target.closest("#authDlg [data-start]")) $("#authDlg").close();
+});
+$("#authForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target), login = (f.get("login") || "").trim(), password = f.get("password") || "";
+  try {
+    if (authMode === "login") { const r = await api("/api/auth/login", { method: "POST", json: { login, password } }); await signedIn(r.token, "Welcome back! 🪁"); }
+    else if (authMode === "forgot") { const r = await api("/api/auth/forgot", { method: "POST", json: { login } }); $("#authNote").textContent = r.message; }
+    else { const r = await api("/api/auth/reset", { method: "POST", json: { token: resetTok, password } }); await signedIn(r.token, "Password updated. You're logged in."); }
+  } catch (err) { $("#authNote").textContent = err.message; }
+});
+async function logout(all) {
+  try { await api(all ? "/api/auth/logout-all" : "/api/auth/logout", { method: "POST" }); } catch (e) {}
+  localStorage.removeItem("kiteToken"); TOKEN = null; location.reload();
+}
+function renderAccount() {
+  const has = ME.has_login, id = ME.email || (ME.phone ? "+" + ME.phone : "");
+  $("#accountBody").innerHTML = has ? `
+    <p>Logged in as <b>${esc(id)}</b>. Kite remembers your profile, plans and progress on every device you log in from.</p>
+    <details><summary>Change password</summary><form id="pwForm" class="grid" style="margin-top:8px">
+      <div><label>Current password</label><input name="current_password" type="password" autocomplete="current-password"></div>
+      <div><label>New password</label><input name="password" type="password" autocomplete="new-password" minlength="8"></div>
+      <div><button class="btn">Save</button></div></form></details>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="logoutBtn">Log out</button><button class="btn ghost" id="logoutAllBtn">Log out of all devices</button></div>`
+  : `<p>Save your account so you can log in from any phone or laptop. Right now Kite only knows you on this browser.</p>
+    <form id="credForm" class="grid"><div><label>Email or mobile number</label><input name="login" autocomplete="username"></div>
+      <div><label>Create a password</label><input name="password" type="password" autocomplete="new-password" minlength="8"></div>
+      <div><button class="btn">Save my account</button></div></form>`;
+  $("#pwForm")?.addEventListener("submit", async (e) => { e.preventDefault(); const f = new FormData(e.target);
+    try { await api("/api/auth/password", { method: "POST", json: Object.fromEntries(f) }); toast("Password changed. Other devices were logged out."); e.target.reset(); } catch (err) { toast(err.message); } });
+  $("#credForm")?.addEventListener("submit", async (e) => { e.preventDefault(); const f = new FormData(e.target);
+    try { await api("/api/auth/credentials", { method: "POST", json: Object.fromEntries(f) }); await refreshMe(); renderAccount(); toast("Account saved 🎉"); } catch (err) { toast(err.message); } });
+  $("#logoutBtn")?.addEventListener("click", () => logout(false));
+  $("#logoutAllBtn")?.addEventListener("click", () => confirm("Log out on every phone and laptop?") && logout(true));
+}
 
 // ---------- tabs ----------
 const loaders = {};
@@ -245,7 +305,7 @@ async function loadSchol() {
 loaders.calendar = async () => {
   const ev = await api("/api/calendar");
   const today = new Date().toISOString().slice(0, 10);
-  $("#icsLink").href = `/api/calendar.ics?token=${TOKEN}`;
+  $("#icsLink").href = `/api/calendar.ics?token=${ME.link_code}`;
   $("#calBody").innerHTML = ev.filter((e) => (e.end_date || e.date) >= today).map((e) => `<li><span class="date">${fmtDate(e.date)}${e.end_date ? " – " + fmtDate(e.end_date) : ""}</span>
     <span class="pill ${e.confirmed ? "ok" : "warn"}">${e.confirmed ? "confirmed" : "expected"}</span><br>${esc(e.title)}
     <div class="muted"><a href="${e.source_url}" target="_blank">official source</a></div></li>`).join("") || "<li class='muted'>No upcoming dates.</li>";
@@ -265,7 +325,7 @@ loaders.forms = async () => {
   const portals = await api("/api/portals");
   $("#autofillBody").innerHTML = `<p>Autofill is ready for: ${portals.map((p) => `<b>${esc(p.name)}</b>`).join(", ")}.</p>
     <ol><li>Install the Kite extension (folder <code>extension/</code> → chrome://extensions → Developer mode → Load unpacked).</li>
-    <li>Open the extension and paste your Kite code: <code style="user-select:all">${TOKEN}</code></li>
+    <li>Open the extension and paste your Kite code: <code style="user-select:all">${ME.link_code}</code></li>
     <li>Open the official portal, click the Kite icon → <b>Fill this page</b>, and check every field. You submit, enter OTPs, solve captchas and pay yourself.</li></ol>`;
 };
 $("#loadGuide").addEventListener("click", async () => {
@@ -372,7 +432,10 @@ loaders.profile = async () => {
     b.goals = f.getAll("goals");
     try { ME = await api("/api/me", { method: "PATCH", json: b }); toast("Saved"); } catch (err) { toast(err.message); }
   });
+  renderAccount();
   const pl = await api("/api/plans");
+  $("#plansCard").classList.toggle("hidden", !pl.enabled);
+  if (!pl.enabled) return;
   $("#plansBody").innerHTML = Object.entries(pl.plans).map(([k, v]) => `<div class="card" style="margin:0"><h3>${esc(v.name)} ${ME.plan === k ? '<span class="pill ok">current</span>' : ""}</h3>
     <div style="font-size:22px;font-weight:800">${v.price_inr ? "₹" + v.price_inr.toLocaleString("en-IN") : "Free"}</div>
     <ul>${v.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>${v.price_inr && ME.plan !== k ? `<button class="btn" data-buy="${k}">Upgrade</button>` : ""}</div>`).join("")
@@ -417,17 +480,17 @@ $("#voiceBtn").addEventListener("click", () => {
 // ---------- boot ----------
 async function refreshMe() {
   ME = await api("/api/me");
-  $("#planPill").textContent = { free: "Free", pro: "Pro", counselling_pro: "Counselling Pro" }[ME.plan]; $("#planPill").classList.remove("hidden");
+  $("#planPill").textContent = ME.payments ? { free: "Free", pro: "Pro", counselling_pro: "Counselling Pro" }[ME.plan] : "Free"; $("#planPill").classList.remove("hidden");
   $("#consentPill").classList.toggle("hidden", ME.consent_status === "granted");
 }
 async function boot() {
+  if (resetTok && !TOKEN) { showLanding(); return openAuth("reset"); }
   if (!TOKEN) return showLanding();
   try { await refreshMe(); } catch (e) { localStorage.removeItem("kiteToken"); TOKEN = null; return showLanding(); }
   $("#landing").classList.add("hidden"); $("#appShell").classList.remove("hidden");
   const t = localStorage.getItem("kiteTab");
   openTab($(`#tab-${t}`) ? t : "home");
 }
-$("#logoutBtn").addEventListener("click", () => { if (confirm("Log out on this device? Use your Kite link to log back in.")) { localStorage.clear(); location.reload(); } });
 
 // ---------- home (journey) ----------
 const TABMAP = { me: "me", explore: "explore", prep: "prep", apply: "apply", calendar: "calendar", counsel: "counsel" };

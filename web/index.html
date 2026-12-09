@@ -16,7 +16,7 @@
 <!-- ================= LANDING ================= -->
 <div id="landing" class="hidden">
   <header class="top"><a class="brand" href="/"><svg><use href="#kite"/></svg>Kite</a><div class="spacer"></div>
-    <button class="btn ghost" data-start>Log in with my Kite link</button><button class="btn" data-start>Start free</button></header>
+    <button class="btn ghost" data-login>Log in</button><button class="btn" data-start>Start free</button></header>
   <div class="landing">
     <section class="hero">
       <div>
@@ -139,8 +139,10 @@
 
         <!-- 6. stay on track -->
         <div class="wpage" data-p="5">
-          <h2>Stay on track</h2><p class="muted">Last one. Tell Kite how to reach you and what's on your mind.</p>
+          <h2>Stay on track</h2><p class="muted">Last one. Save your account so Kite remembers you on any phone or laptop.</p>
           <div class="grid">
+            <div><label>Email or mobile number</label><input name="login" autocomplete="username" placeholder="you@example.com or 10-digit mobile"></div>
+            <div><label>Create a password</label><input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"></div>
             <div><label>Your WhatsApp number <span class="muted">(optional)</span></label><input name="phone" inputmode="tel" placeholder="10-digit mobile"></div>
             <div><label>Language</label><select name="language"><option value="en">English</option><option value="hi">हिंदी</option><option value="mr">मराठी</option></select></div>
           </div>
@@ -155,7 +157,7 @@
           <button type="button" class="btn" id="wNext">Next</button><button type="submit" class="btn hidden" id="wDone">Start my journey</button></div>
       </form>
     </div>
-    <p class="muted" style="text-align:center">Already have Kite? Open the link Kite sent you on WhatsApp.</p>
+    <p class="muted" style="text-align:center">Already have a Kite account? <a href="#" data-login>Log in</a></p>
   </div>
 </div>
 <!-- ================= APP ================= -->
@@ -227,6 +229,16 @@
   </section>
 
   <dialog id="cmpDlg" class="kdlg"><div class="kdlg-in"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Side by side</h2><button class="btn ghost" data-close>✕</button></div><div id="cmpBody"></div></div></dialog>
+  <dialog id="authDlg" class="kdlg"><div class="kdlg-in" style="max-width:420px">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="authTitle">Log in</h2><button class="btn ghost" data-close>✕</button></div>
+    <form id="authForm" autocomplete="on">
+      <div data-mode="login forgot"><label>Email or mobile number</label><input name="login" autocomplete="username"></div>
+      <div data-mode="login reset"><label id="authPwLabel">Password</label><input name="password" type="password" autocomplete="current-password"></div>
+      <p class="muted" id="authNote"></p>
+      <div class="row" style="margin-top:12px"><button class="btn" id="authGo">Log in</button><div class="spacer" style="flex:1"></div>
+        <a href="#" data-auth="forgot" data-mode="login">Forgot password?</a><a href="#" data-auth="login" data-mode="forgot">Back to log in</a></div>
+      <p class="muted" data-mode="login" style="margin-top:12px">New here? <a href="#" data-start>Start free</a></p>
+    </form></div></dialog>
   <dialog id="diagDlg" class="kdlg"><div class="kdlg-in"><div id="diagBody"></div></div></dialog>
 
   <section id="tab-prep" class="tab hidden">
@@ -322,9 +334,10 @@
     <div class="card"><h2>Coach</h2><p class="muted">Essay feedback and mock interviews: paste your essay in Ask Kite, or start an interview. Kite gives feedback — it never writes your essay.</p>
       <div class="row"><button class="btn secondary" data-ask="start mock interview">Start mock interview</button>
         <button class="btn ghost" id="voiceBtn">🎙️ Voice mock interview</button></div></div>
-    <div class="card"><h2>Plans</h2><div id="plansBody" class="grid"></div></div>
+    <div class="card" id="accountCard"><h2>Your account</h2><div id="accountBody"></div></div>
+    <div class="card hidden" id="plansCard"><h2>Plans</h2><div id="plansBody" class="grid"></div></div>
     <div class="card"><h2>Privacy</h2><p class="muted">Documents are stored encrypted. Kite stores only the last 4 digits of Aadhaar and never stores portal passwords. No ads, no tracking of children for ads.</p>
-      <div class="row"><button class="btn ghost" id="logoutBtn">Log out on this device</button><button class="btn ghost" id="deleteBtn">Delete my Kite account and data</button></div></div>
+      <div class="row"><button class="btn ghost" id="deleteBtn">Delete my Kite account and data</button></div></div>
   </section>
 </main>
 </div>

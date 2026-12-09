@@ -235,9 +235,9 @@ RULES = [
      "Needs PCB + English, 50% in PCB (40% SC/ST/OBC, 45% PwD), and age 17 by 31 December.", "https://neet.nta.nic.in"),
     ("exam", "cuet-ug", {"all": []}, "Open to Class 12 students of any stream.", "https://cuet.nta.nic.in"),
     ("exam", "mht-cet", {"all": [
-        {"field": "subjects", "has_all": ["Physics", "Mathematics"]},
-        {"field": "marks_pcm", "gte": 45, "by_category": {"SC": 40, "ST": 40, "OBC-NCL": 40, "EWS": 40, "PWD": 40}}]},
-     "Engineering group needs Physics and Maths and 45% in PCM (40% for Maharashtra reserved categories).", "https://cetcell.mahacet.org"),
+        {"field": "subjects", "has_all": ["Physics", "Chemistry"]},
+        {"field": "subjects", "has_any": ["Mathematics", "Biology"]}]},
+     "PCM group for engineering (45% in PCM, 40% for Maharashtra reserved categories); PCB group for pharmacy and agriculture.", "https://cetcell.mahacet.org"),
     ("college_route", "MHT-CET CAP", {"all": [{"field": "domicile_state", "eq": "Maharashtra", "soft": True}]},
      "Most CAP seats are for Maharashtra-domicile candidates (about 15% All-India seats are open to others via JEE Main).", "https://cetcell.mahacet.org"),
     ("exam", "bitsat", {"all": [
@@ -532,6 +532,9 @@ def _cut(c, course_id, year, rnd, quota, cat, close, src):
 
 def apply_real_data():
     """Load researched dates, cut-offs and fees (kite/real_data.py) and remove synthetic sample cut-offs. Idempotent."""
+    for t, tid, rule, expl, src in RULES:  # keep rules current on existing databases
+        if tid == "mht-cet":
+            db.ex("UPDATE eligibility_rules SET rule=?, explanation=? WHERE target_type=? AND target_id=?", (json.dumps(rule), expl, t, tid))
     from . import real_data as R
     with db.tx() as c:
         for dup in ("aiimsd", "mnlum", "sethgs", "walchand"):  # duplicates of seeded colleges

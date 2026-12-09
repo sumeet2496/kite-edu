@@ -23,14 +23,68 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from . import agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
+from . import accounts, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
 
-app = FastAPI(title="Kite", version="0.1")
+import logging  # noqa: E402
+import time  # noqa: E402
+import traceback  # noqa: E402
+
+PRODUCTION = os.environ.get("KITE_ENV") == "production"
+log = logging.getLogger("kite")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+for _noisy in ("httpx", "httpx2", "httpcore"):
+    logging.getLogger(_noisy).setLevel(logging.WARNING)
+
+
+def check_production_config():
+    """Refuse to start a public server with development defaults."""
+    if not PRODUCTION:
+        return []
+    problems = []
+    if os.environ.get("KITE_ADMIN_TOKEN", "admin-dev-token") in ("", "admin-dev-token") or len(os.environ.get("KITE_ADMIN_TOKEN", "")) < 24:
+        problems.append("KITE_ADMIN_TOKEN must be a long random secret")
+    if not os.environ.get("KITE_VAULT_KEY"):
+        problems.append("KITE_VAULT_KEY must be set (Fernet key) so encrypted documents survive redeploys")
+    if not os.environ.get("KITE_PUBLIC_URL", "").startswith("https://"):
+        problems.append("KITE_PUBLIC_URL must be your https:// address (used in reset links)")
+    if not os.environ.get("KITE_DB"):
+        problems.append("KITE_DB must point to a file on a persistent disk, e.g. /data/kite.db")
+    if problems:
+        raise RuntimeError("Kite production config is incomplete:\n- " + "\n- ".join(problems))
+    if not os.environ.get("KITE_SMTP_HOST"):
+        log.warning("KITE_SMTP_HOST not set: password-reset emails will only be written to the log")
+    return problems
+
+
+app = FastAPI(title="Kite", version="0.1", docs_url=None if PRODUCTION else "/docs", redoc_url=None, openapi_url=None if PRODUCTION else "/openapi.json")
 WEB = ROOT / "web"
+
+
+@app.middleware("http")
+async def harden(request, call_next):
+    t0 = time.time()
+    try:
+        resp = await call_next(request)
+    except Exception:
+        log.error("unhandled error on %s %s\n%s", request.method, request.url.path, traceback.format_exc())
+        resp = JSONResponse({"detail": "Something went wrong on our side. Please try again."}, status_code=500)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("Referrer-Policy", "same-origin")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(), geolocation=()")
+    if PRODUCTION:
+        resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    if request.url.path.startswith("/api/"):
+        resp.headers.setdefault("Cache-Control", "no-store")
+        ms = (time.time() - t0) * 1000
+        if resp.status_code >= 500 or ms > 2000:
+            log.warning("%s %s -> %s in %.0f ms", request.method, request.url.path, resp.status_code, ms)
+    return resp
 
 
 @app.on_event("startup")
 def startup():
+    check_production_config()
     db.init()
     seed.seed()
     institutes.load()
@@ -43,7 +97,8 @@ def startup():
 # ---------------- auth helpers ----------------
 
 def me(x_kite_token: str = Header(None), token: str = None):
-    s = students.student_by_token(x_kite_token or token)
+    t = x_kite_token or token
+    s = accounts.student_for_session(t) or students.student_by_token(t)
     if not s:
         raise HTTPException(401, "invalid or missing student token")
     return s
@@ -68,10 +123,23 @@ def need_plan(s, feature):
 
 # ---------------- onboarding & profile ----------------
 
+def _client(req):
+    return (req.headers.get("x-forwarded-for", "").split(",")[0].strip() or (req.client.host if req.client else None)), req.headers.get("user-agent")
+
+
 @app.post("/api/signup")
 async def signup(req: Request):
     body = await req.json()
     phone = body.pop("phone", None)
+    ident, password = (body.pop("login", None) or "").strip(), body.pop("password", None)
+    if ident or password:  # validate before creating anything
+        try:
+            kind, val = accounts.normalise_identifier(ident)
+            accounts._check_password_rules(password)
+        except accounts.AuthError as e:
+            raise HTTPException(400, str(e))
+        if db.q1(f"SELECT id FROM students WHERE {kind}=?", (val,)):
+            raise HTTPException(409, f"An account with this {'email' if kind == 'email' else 'mobile number'} already exists. Log in instead.")
     exam_ids = [e for e in (body.pop("exams", None) or []) if isinstance(e, str)][:12]
     if phone and db.q1("SELECT id FROM students WHERE phone=?", (whatsapp.normalise_phone(phone),)):
         raise HTTPException(409, "This WhatsApp number is already registered. Use your Kite link or message Kite on WhatsApp.")
@@ -80,8 +148,71 @@ async def signup(req: Request):
     consent = students.request_consent(s["id"])
     for ex in exam_ids:  # exams the student said they're taking: track + remind
         tools.run("add_exam", s["id"], {"exam_id": ex})
+    if ident:
+        accounts.set_credentials(s["id"], ident, password)
     s = db.q1("SELECT * FROM students WHERE id=?", (s["id"],))
-    return {"token": s["token"], "consent": consent, "profile": tools.public_profile(s)}
+    ip, ua = _client(req)
+    return {"token": accounts.new_session(s["id"], ua), "consent": consent, "profile": tools.public_profile(s)}
+
+
+# ---------------- accounts ----------------
+
+def _auth(fn, *a, **k):
+    try:
+        return fn(*a, **k)
+    except accounts.AuthError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/auth/login")
+async def auth_login(req: Request):
+    b = await req.json()
+    ip, ua = _client(req)
+    s, tok = _auth(accounts.login, b.get("login"), b.get("password"), ip=ip, user_agent=ua)
+    return {"token": tok, "profile": tools.public_profile(s)}
+
+
+@app.post("/api/auth/logout")
+def auth_logout(x_kite_token: str = Header(None)):
+    accounts.end_session(x_kite_token)
+    return {"ok": True}
+
+
+@app.post("/api/auth/credentials")
+async def auth_credentials(req: Request, s=Depends(me)):
+    """Save an email/phone + password for an account made before logins existed (or change the email/phone)."""
+    b = await req.json()
+    if s.get("password_hash") and not accounts.check_password(b.get("current_password") or "", s["password_hash"]):
+        raise HTTPException(400, "Your current password isn't right.")
+    kind, val = _auth(accounts.set_credentials, s["id"], b.get("login"), b.get("password"))
+    return {"ok": True, kind: val}
+
+
+@app.post("/api/auth/password")
+async def auth_password(req: Request, s=Depends(me), x_kite_token: str = Header(None)):
+    b = await req.json()
+    _auth(accounts.change_password, s["id"], b.get("current_password"), b.get("password"), keep_session=x_kite_token)
+    return {"ok": True}
+
+
+@app.post("/api/auth/forgot")
+async def auth_forgot(req: Request):
+    b = await req.json()
+    _auth(accounts.request_reset, b.get("login"), students.PUBLIC_URL())
+    return {"ok": True, "message": "If an account exists, we've sent a reset link to that email or WhatsApp number."}
+
+
+@app.post("/api/auth/reset")
+async def auth_reset(req: Request):
+    b = await req.json()
+    ip, ua = _client(req)
+    return {"token": _auth(accounts.reset_password, b.get("token"), b.get("password"), user_agent=ua)}
+
+
+@app.post("/api/auth/logout-all")
+def auth_logout_all(s=Depends(me)):
+    accounts.end_all_sessions(s["id"])
+    return {"ok": True}
 
 
 @app.get("/api/onboarding")
@@ -116,6 +247,7 @@ def get_me(s=Depends(me)):
     p = tools.public_profile(s)
     p["parent_link"] = f"/parent.html#{s['parent_token']}" if students.parent_features() else None
     p["parent_features"] = students.parent_features()
+    p["link_code"] = s["token"]  # stable code for the calendar feed and the autofill extension (not a login)
     p["consent_link"] = f"/consent/{s['consent_token']}" if s["consent_status"] != "granted" else None
     p["is_minor"] = students.is_minor(s)
     p["my_exams"] = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (s["id"],))]
@@ -173,7 +305,8 @@ def delete_me(s=Depends(me)):
             os.remove(os.path.join(documents.VAULT_DIR, d["storage_path"]))
         except OSError:
             pass
-    for t in ["documents", "applications", "reminders", "messages", "student_exams", "choice_lists", "expert_tickets", "agent_state", "payments"]:
+    for t in ["documents", "applications", "reminders", "messages", "student_exams", "choice_lists", "expert_tickets", "agent_state", "payments",
+              "sessions", "password_resets", "shortlist", "study_plans", "diagnostics", "mock_tests"]:
         db.ex(f"DELETE FROM {t} WHERE student_id=?", (s["id"],))
     db.ex("DELETE FROM students WHERE id=?", (s["id"],))
     db.audit(f"student:{s['id']}", "deleted", {})
@@ -544,11 +677,15 @@ def my_tickets(s=Depends(me)):
 
 @app.get("/api/plans")
 def plans():
-    return {"plans": payments.PLANS, "test_mode": payments.test_mode()}
+    if not payments.enabled():
+        return {"plans": {}, "enabled": False}
+    return {"plans": payments.PLANS, "test_mode": payments.test_mode(), "enabled": True}
 
 
 @app.post("/api/payments/order")
 async def pay_order(req: Request, s=Depends(me)):
+    if not payments.enabled():
+        raise HTTPException(404, "Kite is free right now.")
     b = await req.json()
     try:
         return payments.create_order(s["id"], b.get("plan"))
@@ -754,7 +891,8 @@ def audit_log(_=Depends(admin)):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "llm": llm.available(), "whatsapp": whatsapp.configured()}
+    db.q1("SELECT 1 AS ok")  # fails loudly if the database is unreachable
+    return {"ok": True, "llm": llm.available(), "whatsapp": whatsapp.configured(), "email": accounts.email_configured()}
 
 
 # ---------------- static web app (PWA) ----------------

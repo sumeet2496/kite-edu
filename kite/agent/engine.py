@@ -637,8 +637,11 @@ def respond(student_id, text, channel="web"):
         r.say("Happy to help! 🪁")
         r.compose = False
     elif u["intent"] == "payments":
-        r.say("Kite plans: Free (plan, calendar, reminders, Ask Kite) · Pro ₹1,499 (documents, form autofill, essay coach) · "
-              "Counselling Pro ₹4,999 (choice lists + human counsellor review). Upgrade in the Plans tab.")
+        if not payments.enabled():
+            r.say("Kite is completely free right now: every feature, for every student. 🪁")
+        else:
+            r.say("Kite plans: Free (plan, calendar, reminders, Ask Kite) · Pro ₹1,499 (documents, form autofill, essay coach) · "
+                  "Counselling Pro ₹4,999 (choice lists + human counsellor review). Upgrade in the Plans tab.")
         r.compose = False
     elif u["intent"] == "profile":
         p = tools.public_profile(s)

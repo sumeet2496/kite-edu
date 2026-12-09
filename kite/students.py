@@ -135,7 +135,7 @@ def whatsapp_onboarding(s, text):
         val = {"gen": "GEN", "general": "GEN", "open": "GEN", "ews": "EWS", "obc": "OBC-NCL", "obc-ncl": "OBC-NCL", "sc": "SC", "st": "ST"}.get(t.lower())
         err = None if val else "Please reply GEN, EWS, OBC-NCL, SC or ST."
     elif step == "goals":
-        opts = ["engineering", "medicine", "law", "design", "management", "liberal-arts", "science", "commerce"]
+        opts = ["engineering", "medicine", "pharmacy", "law", "design", "management", "liberal-arts", "science", "commerce"]
         val = [o for o in opts if o in t.lower() or o.split("-")[0] in t.lower()]
         err = None if val else "Reply with one or more of: " + ", ".join(opts)
     elif step == "language":
