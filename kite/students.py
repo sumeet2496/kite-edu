@@ -126,8 +126,8 @@ def whatsapp_onboarding(s, text):
         except ValueError:
             err = "Please send your date of birth as DD-MM-YYYY, e.g. 14-08-2009."
     elif step == "class_level":
-        val = int(t) if t in ("11", "12", "13") else None
-        err = None if val else "Please reply 11, 12 or 13."
+        val = int(t) if t in ("9", "10", "11", "12", "13") else None
+        err = None if val else "Please reply 9, 10, 11, 12 or 13."
     elif step == "stream":
         val = {"pcm": "PCM", "pcb": "PCB", "pcmb": "PCMB", "commerce": "Commerce", "humanities": "Humanities", "arts": "Humanities"}.get(t.lower())
         err = None if val else "Please reply PCM, PCB, PCMB, Commerce or Humanities."

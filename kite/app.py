@@ -23,7 +23,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from . import accounts, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
+from . import accounts, after10, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
 
 import logging  # noqa: E402
 import time  # noqa: E402
@@ -350,6 +350,50 @@ def explore(stream: str = None, x_kite_token: str = Header(None)):
         o["shortlisted"] = o["id"] in shortlist
         o["exam_names"] = [{"id": e, "name": names.get(e, e)} for e in o["exams"]]
     return {"streams": catalog.STREAMS, "stream": stream, "options": opts, "quiz": [{"q": q, "answers": list(a)} for q, a in catalog.QUIZ]}
+
+
+@app.get("/api/after10")
+def get_after10(x_kite_token: str = Header(None)):
+    """Options after Class 10 (streams, diploma, ITI, open school), ranked for the student if logged in."""
+    s = accounts.student_for_session(x_kite_token) or students.student_by_token(x_kite_token) or {}
+    names = {e["id"]: e["name"] for e in db.q("SELECT id, name FROM exams")}
+    opts = after10.recommend(s)
+    for o in opts:
+        o["exam_names"] = [names.get(e, e) for e in o["exams_after"]]
+    prefs = db.jload(s.get("prefs"), {}) or {}
+    return {"options": opts, "checklist": [{"id": k, "title": t, "why": w, "tab": tab, "done": k in (prefs.get("class10_done") or [])}
+                                           for k, t, w, tab in after10.CHECKLIST]}
+
+
+@app.post("/api/after10/pick/{opt_id}")
+def pick_after10(opt_id: str, s=Depends(me)):
+    """Toggle an after-10th option on the student's shortlist."""
+    if opt_id not in after10.BY_ID:
+        raise HTTPException(404)
+    prefs = db.jload(s.get("prefs"), {}) or {}
+    picks = prefs.get("stream_picks") or []
+    picks = [p for p in picks if p != opt_id] if opt_id in picks else picks + [opt_id]
+    tools.update_profile_fields(s["id"], {"prefs": {"stream_picks": picks}})
+    return {"picks": picks}
+
+
+@app.post("/api/after10/done/{step}")
+def done_after10(step: str, s=Depends(me)):
+    prefs = db.jload(s.get("prefs"), {}) or {}
+    done = set(prefs.get("class10_done") or [])
+    done ^= {step}
+    tools.update_profile_fields(s["id"], {"prefs": {"class10_done": sorted(done)}})
+    return {"done": sorted(done)}
+
+
+@app.get("/api/stats")
+def public_stats():
+    """Headline numbers for the landing page, counted live from the database."""
+    one = lambda sql: (db.q1(sql) or {}).get("n", 0)  # noqa: E731
+    return {"colleges_with_cutoffs": one("SELECT COUNT(DISTINCT cs.college_id) n FROM cutoffs cu JOIN courses cs ON cs.id=cu.course_id"),
+            "cutoffs": one("SELECT COUNT(*) n FROM cutoffs"), "institutions": one("SELECT COUNT(*) n FROM institutes"),
+            "exams": one("SELECT COUNT(*) n FROM exams"), "careers": len(catalog.PATHS), "after10": len(after10.OPTIONS),
+            "scholarships": one("SELECT COUNT(*) n FROM scholarships")}
 
 
 @app.post("/api/explore/quiz")

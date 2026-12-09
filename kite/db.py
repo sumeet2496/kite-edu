@@ -298,7 +298,11 @@ def tx():
 MIGRATIONS = ["ALTER TABLE students ADD COLUMN interests TEXT", "ALTER TABLE courses ADD COLUMN fee_note TEXT", "ALTER TABLE courses ADD COLUMN fee_source TEXT",
               "ALTER TABLE students ADD COLUMN prefs TEXT", "ALTER TABLE students ADD COLUMN email TEXT",
               "ALTER TABLE students ADD COLUMN password_hash TEXT",
-              "CREATE UNIQUE INDEX IF NOT EXISTS students_email ON students(email)"]
+              "CREATE UNIQUE INDEX IF NOT EXISTS students_email ON students(email)",
+              "ALTER TABLE students ADD COLUMN income_lakh REAL", "ALTER TABLE students ADD COLUMN city TEXT",
+              "CREATE INDEX IF NOT EXISTS cutoffs_course ON cutoffs(course_id, category, year)",
+              "CREATE INDEX IF NOT EXISTS cutoffs_source ON cutoffs(source_url, year)",
+              "CREATE INDEX IF NOT EXISTS courses_college ON courses(college_id)"]
 
 
 def init():

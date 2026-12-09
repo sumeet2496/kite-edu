@@ -6,7 +6,8 @@ import json
 from . import autofill, catalog, counselling, db, documents, prep, reminders, rules
 
 EDITABLE = {"interests", "name", "dob", "gender", "class_level", "board", "stream", "marks_10", "marks_12", "marks_pcm", "marks_pcb",
-            "category", "domicile_state", "pwd", "budget_lakh", "goals", "language", "parent_name", "scores", "subjects", "prefs"}
+            "category", "domicile_state", "pwd", "budget_lakh", "goals", "language", "parent_name", "scores", "subjects", "prefs",
+            "income_lakh", "city"}
 
 
 def get_student(student_id):

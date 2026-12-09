@@ -79,6 +79,14 @@ WHATSAPP_TOKEN=... WHATSAPP_PHONE_ID=...   # otherwise messages go to a simulate
 RAZORPAY_KEY_ID=... RAZORPAY_KEY_SECRET=...  # otherwise test mode
 ```
 
+## From Class 10
+
+Students in Class 9 or 10 get their own flow: onboarding asks about favourite subjects, how maths feels and their background
+(city, school type, medium, family income band for scholarships, coaching, first-generation learner). `kite/after10.py` ranks
+every option after 10th (PCM, PCB, PCMB, Commerce with and without Maths, Humanities, polytechnic diploma, ITI, open schooling)
+with plain reasons and cautions, and the home page shows a Class 10 game plan (know yourself → stream → boards → Class 11
+admission → head start). Each stream links to the paths it opens after 12th.
+
 ## Accounts
 
 Students sign up with an email or mobile number and a password (at the end of onboarding, or later from the Me tab for older accounts). Passwords are stored as salted scrypt hashes; login sessions last 60 days (`KITE_SESSION_DAYS`) and only their SHA-256 hash is stored. Password reset sends a 30-minute, single-use link by email (SMTP) or WhatsApp. Failed logins are throttled. Everything is free: paid plans are switched off (`KITE_PAYMENTS=off`).

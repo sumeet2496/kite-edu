@@ -322,6 +322,33 @@ class API(unittest.TestCase):
         self.assertTrue(payments.plan_allows({"plan": "free"}, "counselling"))
         self.assertEqual(self.c.post("/api/payments/order", headers=h, json={"plan": "pro"}).status_code, 404)
 
+    def test_class10_student_gets_stream_guidance(self):
+        r = self.c.post("/api/signup", json={"name": "Riya Ten", "dob": "2011-03-03", "class_level": 10, "board": "CBSE", "marks_10": 86,
+                                              "domicile_state": "Maharashtra", "interests": ["heal", "research"], "income_lakh": 2.5, "city": "Nashik",
+                                              "prefs": {"background": {"favourite_subjects": ["Biology"], "maths_feel": "hard", "first_gen": True}},
+                                              "login": "riya.ten@example.com", "password": "class-ten-1"})
+        self.assertEqual(r.status_code, 200)
+        h = {"x-kite-token": r.json()["token"]}
+        me = self.c.get("/api/me", headers=h).json()
+        self.assertEqual((me["class_level"], me["income_lakh"], me["city"]), (10, 2.5, "Nashik"))
+        d = self.c.get("/api/after10", headers=h).json()
+        self.assertEqual(d["options"][0]["id"], "sci-pcb")  # biology + healing interests, maths feels hard
+        self.assertTrue(d["options"][0]["why"])
+        pcm = next(o for o in d["options"] if o["id"] == "sci-pcm")
+        self.assertIn("maths", (pcm["caution"] or "").lower())
+        self.assertEqual({o["kind"] for o in d["options"]}, {"stream", "vocational", "other"})
+        j = self.c.get("/api/journey", headers=h).json()
+        self.assertTrue(j["class10"])
+        self.assertEqual([s["id"] for s in j["stages"]][:2], ["know", "stream"])
+        self.c.post("/api/after10/pick/sci-pcb", headers=h)
+        self.c.post("/api/after10/done/boards", headers=h)
+        j = self.c.get("/api/journey", headers=h).json()
+        self.assertTrue(next(c for c in j["checklist"] if c["id"] == "boards")["done"])
+        self.assertGreater(next(s for s in j["stages"] if s["id"] == "stream")["progress"], 0)
+        st = self.c.get("/api/stats").json()
+        self.assertGreater(st["careers"], 30)
+        self.assertEqual(st["after10"], 9)
+
     def test_institute_directory(self):
         f = self.c.get("/api/institutes/facets").json()
         self.assertGreater(f["total"], 7000)

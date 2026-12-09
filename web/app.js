@@ -43,7 +43,10 @@ const PRIORITIES = ["Placements and salary", "Low fees", "College brand / rankin
 const WORRIES = ["Choosing the right stream or career", "Clearing the entrance exam", "Managing board exams and prep together", "Affording college",
   "Filling forms without mistakes", "Counselling and choice filling", "Nothing yet, just exploring"];
 const chip = (name, value, label, type = "checkbox") => `<label class="chip"><input type="${type}" name="${name}" value="${esc(value)}"><span>${esc(label)}</span></label>`;
-function showLanding() { $("#landing").classList.remove("hidden"); }
+function showLanding() {
+  $("#landing").classList.remove("hidden");
+  api("/api/stats").then((st) => $$("[data-stat]").forEach((el) => { const v = st[el.dataset.stat]; if (v) el.textContent = (v >= 1000 ? Math.floor(v / 100) * 100 : v).toLocaleString("en-IN") + "+"; })).catch(() => {});
+}
 async function showOnboarding(stream) {
   $("#landing").classList.add("hidden");
   $("#onboard").classList.remove("hidden");
@@ -52,9 +55,11 @@ async function showOnboarding(stream) {
   $("#stateSel").innerHTML = STATES.map((s) => `<option ${s === "Maharashtra" ? "selected" : ""}>${s}</option>`).join("");
   $("#prioChips").innerHTML = PRIORITIES.map((p) => chip("priorities", p, p)).join("");
   $("#worryChips").innerHTML = WORRIES.map((w) => chip("worry", w, w, "radio")).join("");
+  $("#favChips").innerHTML = FAV.map((f) => chip("fav", f, f)).join("");
+  $("#mathsChips").innerHTML = [["easy", "I enjoy it"], ["ok", "It's okay"], ["hard", "It's hard for me"]].map(([v, l]) => chip("maths_feel", v, l, "radio")).join("");
   try { WMETA = WMETA || await api("/api/onboarding"); } catch (e) { WMETA = { interests: {}, goal_exams: {} }; }
   $("#interestChips").innerHTML = Object.entries(WMETA.interests).map(([k, l]) => chip("interests", k, l)).join("");
-  if (stream) pickStream(stream);
+  if (stream === "10") { pickClass(10); } else if (stream) { pickClass(12); pickStream(stream); }
   setPage(0);
 }
 function renderExamChips() {
@@ -67,6 +72,17 @@ function renderExamChips() {
   $$("#examChips input").forEach((i) => (i.checked = picked.has(i.value)));
   $$(".only-pcm").forEach((el) => el.classList.toggle("hidden", !["PCM", "PCMB"].includes(st)));
   $$(".only-pcb").forEach((el) => el.classList.toggle("hidden", !["PCB", "PCMB"].includes(st)));
+}
+const FAV = ["Maths", "Science", "Biology", "Computers", "Social Science", "Languages", "Art", "Business", "Sports"];
+const is10 = () => +($("#wClass").value || 0) <= 10 && !!$("#wClass").value;
+function pickClass(c) {
+  $("#wClass").value = c; $$("#classChoices .choice").forEach((x) => x.classList.toggle("sel", x.dataset.class === String(c)));
+  $("#streamWrap").classList.toggle("hidden", +c <= 10);
+  if (+c <= 10) $("#wStream").value = "";
+  $$(".only-10").forEach((el) => el.classList.toggle("hidden", +c > 10));
+  $$(".not-10").forEach((el) => el.classList.toggle("hidden", +c <= 10));
+  $("#marksIntro").textContent = +c <= 10 ? "Estimates are fine. Kite uses these to suggest a stream that suits you." : "Estimates are fine. Eligibility rules (like 75% in Class 12 for JEE seats) depend on these.";
+  $("#m10Label").textContent = +c <= 10 ? "Class 9 or 10 % (latest exam)" : "Class 10 %";
 }
 function pickStream(k) {
   $("#wStream").value = k; $$("#streamChoices .choice").forEach((c) => c.classList.toggle("sel", c.dataset.stream === k));
@@ -88,13 +104,15 @@ function setPage(n) {
 document.addEventListener("click", (e) => {
   const st = e.target.closest("[data-start]"); if (st) { showOnboarding(st.dataset.stream); return; }
   const ch = e.target.closest("#streamChoices .choice"); if (ch) pickStream(ch.dataset.stream);
+  const cc = e.target.closest("#classChoices .choice"); if (cc) pickClass(cc.dataset.class);
 });
 document.addEventListener("change", (e) => {
   if (e.target.name === "priorities" && $$("#prioChips input:checked").length > 3) { e.target.checked = false; toast("Pick up to 3"); }
 });
 function wValidate() {
   const val = (n) => $(`[name=${n}]`).value;
-  if (wPage === 0 && !$("#wStream").value) return "Pick your stream";
+  if (wPage === 0 && !$("#wClass").value) return "Tell Kite which class you're in";
+  if (wPage === 0 && !is10() && !$("#wStream").value) return "Pick your stream";
   if (wPage === 2) for (const n of ["marks_10", "marks_12", "marks_pcm", "marks_pcb"]) { const v = val(n); if (v !== "" && (+v < 0 || +v > 100)) return "Marks should be between 0 and 100"; }
   if (wPage === 4) {
     if (!val("name").trim() || !val("dob")) return "Please fill your name and date of birth";
@@ -105,20 +123,25 @@ function wValidate() {
   if (wPage === 5) { const ph = val("phone").replace(/\D/g, ""); if (ph && ph.length !== 10 && !(ph.length === 12 && ph.startsWith("91"))) return "Enter a 10-digit mobile number"; }
   return "";
 }
-$("#wNext").addEventListener("click", () => { const m = wValidate(); if (m) return toast(m); setPage(wPage + 1); });
-$("#wSkip").addEventListener("click", () => setPage(wPage + 1));
-$("#wBack").addEventListener("click", () => setPage(Math.max(0, wPage - 1)));
+const nextP = (n, d) => (is10() && n === 3 ? n + d : n);  // Class 9-10: no college-preferences page yet
+$("#wNext").addEventListener("click", () => { const m = wValidate(); if (m) return toast(m); setPage(nextP(wPage + 1, 1)); });
+$("#wSkip").addEventListener("click", () => setPage(nextP(wPage + 1, 1)));
+$("#wBack").addEventListener("click", () => setPage(Math.max(0, nextP(wPage - 1, -1))));
 $("#onboardForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const m = wValidate(); if (m) return toast(m);
   const f = new FormData(e.target), body = {}, multi = ["goals", "interests", "exams", "priorities"];
   const prefKeys = ["where", "college_type", "hostel", "study_hours", "worry"];
-  for (const [k, v] of f.entries()) if (!multi.includes(k) && !prefKeys.includes(k) && v !== "") body[k] = v;
+  const bgKeys = ["school_type", "medium", "coaching", "career_ideas", "maths_feel"];
+  for (const [k, v] of f.entries()) if (!multi.includes(k) && !prefKeys.includes(k) && !bgKeys.includes(k) && !["fav", "first_gen"].includes(k) && v !== "") body[k] = v;
   ["goals", "interests", "exams"].forEach((k) => (body[k] = f.getAll(k)));
   body.prefs = { priorities: f.getAll("priorities") };
   prefKeys.forEach((k) => f.get(k) && (body.prefs[k] = k === "study_hours" ? +f.get(k) : f.get(k)));
+  body.prefs.background = { favourite_subjects: f.getAll("fav"), first_gen: !!f.get("first_gen") };
+  bgKeys.forEach((k) => f.get(k) && (body.prefs.background[k] = f.get(k)));
+  if (is10()) { delete body.stream; ["where", "college_type", "hostel"].forEach((k) => delete body.prefs[k]); }
   body.pwd = f.get("pwd") ? 1 : 0; body.whatsapp_opt_in = !!f.get("whatsapp_opt_in");
-  ["class_level", "marks_10", "marks_12", "marks_pcm", "marks_pcb", "budget_lakh"].forEach((k) => body[k] && (body[k] = +body[k]));
+  ["class_level", "marks_10", "marks_12", "marks_pcm", "marks_pcb", "budget_lakh", "income_lakh"].forEach((k) => body[k] && (body[k] = +body[k]));
   try {
     const r = await api("/api/signup", { method: "POST", json: body });
     TOKEN = r.token; localStorage.setItem("kiteToken", TOKEN);
@@ -498,7 +521,13 @@ loaders.home = async () => {
   const j = await api("/api/journey");
   const h = new Date().getHours();
   $("#helloName").textContent = `${h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"}${ME.name ? ", " + ME.name.split(" ")[0] : ""} 👋`;
-  $("#helloSub").textContent = `${ME.stream || ""} · Class ${ME.class_level || "–"} · ${(ME.goals || []).join(", ") || "exploring"}`;
+  const ten = !!j.class10;
+  $("#helloSub").textContent = ten ? `Class ${ME.class_level} · choosing what comes next` : `${ME.stream || ""} · Class ${ME.class_level || "–"} · ${(ME.goals || []).join(", ") || "exploring"}`;
+  $("#c10Card").classList.toggle("hidden", !ten);
+  if (ten) {
+    $("#c10Top").innerHTML = j.top_streams.length && j.top_streams[0].why.length ? `<p>Based on what you told Kite, start by looking at: ${j.top_streams.map((t) => `<span class="pill">${t.icon} ${esc(t.name)}</span>`).join(" ")} <a href="#" data-go="explore">Compare all options →</a></p>` : `<p class="muted">Take the interest quiz in Explore and Kite will suggest streams that fit you.</p>`;
+    $("#c10List").innerHTML = j.checklist.map((c) => `<label class="c10 ${c.done ? "done" : ""}" data-c10="${c.id}"><input type="checkbox" ${c.done ? "checked" : ""} ${["know", "stream"].includes(c.id) ? "disabled" : ""}><div><b>${esc(c.title)}</b><div class="muted">${esc(c.why)}</div></div></label>`).join("");
+  }
   $("#stepper").innerHTML = j.stages.map((s) => `<div class="st ${s.id === j.current ? "cur" : ""}" title="${esc(s.desc)}"><div class="bar"><i style="width:${Math.round(s.progress * 100)}%"></i></div>${esc(s.name)}</div>`).join("");
   const cur = j.stages.find((s) => s.id === j.current);
   $("#stageDesc").innerHTML = `You're at <b>${esc(cur.name)}</b>: ${esc(cur.desc)}.`;
@@ -516,10 +545,38 @@ document.addEventListener("click", (e) => { const g = e.target.closest("[data-go
 // ---------- explore ----------
 let EXPLORE = null;
 loaders.explore = async () => {
-  EXPLORE = await api("/api/explore" + ($("#exStream").value ? `?stream=${encodeURIComponent($("#exStream").value)}` : ""));
+  const ten = (ME.class_level || 12) <= 10;
+  $("#after10Card").classList.toggle("hidden", !ten);
+  $("#exTitle").textContent = ten ? "Where each stream leads after Class 12" : "Every option after 12th";
+  if (ten) loadAfter10();
+  const st = $("#exStream").value || (ten ? "PCM" : "");
+  EXPLORE = await api("/api/explore" + (st ? `?stream=${encodeURIComponent(st)}` : ""));
   if (!$("#exStream").options.length) $("#exStream").innerHTML = Object.entries(EXPLORE.streams).map(([k, v]) => `<option value="${k}" ${k === EXPLORE.stream ? "selected" : ""}>${esc(v)}</option>`).join("");
+  if (EXPLORE.stream) $("#exStream").value = EXPLORE.stream;
   renderExplore();
 };
+async function loadAfter10() {
+  const d = await api("/api/after10");
+  const picks = d.options.filter((o) => o.picked);
+  $("#picks10").textContent = picks.length ? `Shortlisted: ${picks.map((p) => p.name).join(", ")}` : "";
+  const kinds = { stream: "Streams in Class 11–12", vocational: "Job-ready diplomas", other: "Flexible schooling" };
+  $("#after10Body").innerHTML = Object.entries(kinds).map(([k, label]) => `<div class="field-h">${label}</div><div class="grid">` +
+    d.options.filter((o) => o.kind === k).map((o, i) => `<div class="opt opt10 ${o.score > 0 && k === "stream" && d.options.indexOf(o) < 2 ? "best" : ""}">
+      <h4><span class="ico">${o.icon}</span>${esc(o.name)}</h4>
+      <div class="muted">${esc(o.years)} · ${esc(o.subjects.join(", "))}</div>
+      ${o.why.length ? `<div class="why">⭐ ${esc(o.why.join("; "))}</div>` : ""}
+      <div class="muted"><b>Suits you if:</b> ${esc(o.suits)}</div>
+      <div class="tags">${o.leads.slice(0, 5).map((x) => `<span>${esc(x)}</span>`).join("")}</div>
+      <div class="muted">ℹ️ ${esc(o.watch)}</div>${o.caution ? `<div class="warn-note">⚠️ ${esc(o.caution)}</div>` : ""}
+      <div class="row">${o.picked ? `<button class="btn ghost" data-pick10="${o.id}">✓ Shortlisted</button>` : `<button class="btn secondary" data-pick10="${o.id}">+ Shortlist</button>`}
+      ${o.stream ? `<button class="btn ghost" data-leads="${o.stream}">See ${o.paths_after_12} paths after 12th →</button>` : `<button class="btn ghost" data-ask="Tell me about ${esc(o.name)} after Class 10">Ask Kite</button>`}</div></div>`).join("") + "</div>").join("");
+}
+document.addEventListener("click", async (e) => {
+  const p = e.target.closest("[data-pick10]"); if (p) { await api(`/api/after10/pick/${p.dataset.pick10}`, { method: "POST" }); await refreshMe(); loadAfter10(); }
+  const l = e.target.closest("[data-leads]"); if (l) { $("#exStream").value = l.dataset.leads; await loaders.explore(); $("#exTitle").scrollIntoView({ behavior: "smooth" }); }
+  const c = e.target.closest("[data-c10]"); if (c && e.target.tagName === "INPUT") { await api(`/api/after10/done/${c.dataset.c10}`, { method: "POST" }); await refreshMe(); loaders.home(); }
+  if (e.target.id === "quiz10Btn") { $("#quizBtn").click(); $("#quizBox").scrollIntoView({ behavior: "smooth" }); }
+});
 function renderExplore() {
   const q = ($("#exSearch").value || "").toLowerCase();
   const opts = EXPLORE.options.filter((o) => !q || (o.name + o.field + o.careers.join(" ") + o.where).toLowerCase().includes(q));
