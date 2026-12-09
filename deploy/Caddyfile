@@ -1,0 +1,4 @@
+{$KITE_DOMAIN} {
+	encode gzip
+	reverse_proxy kite:8000
+}

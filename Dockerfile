@@ -7,7 +7,7 @@ COPY kite ./kite
 COPY web ./web
 COPY extension ./extension
 COPY scripts ./scripts
-RUN useradd --create-home kite && mkdir -p /data && chown kite /data
+RUN useradd --create-home --uid 10001 kite && mkdir -p /data && chown kite /data
 USER kite
 VOLUME ["/data"]
 EXPOSE 8000

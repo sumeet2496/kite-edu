@@ -85,6 +85,8 @@ Students sign up with an email or mobile number and a password (at the end of on
 
 ## Going live
 
+**Free:** follow [deploy/FREE_HOSTING.md](deploy/FREE_HOSTING.md) (Oracle Cloud Always Free + DuckDNS + Brevo, one setup script).
+
 1. **Host** the Docker image anywhere that gives you a persistent disk: Render, Railway, Fly.io or a small VPS (Hetzner, DigitalOcean, Lightsail Mumbai). Mount the disk at `/data`.
 2. **Configure** the variables in `.env.example`. With `KITE_ENV=production` the server refuses to start until the admin token, vault key, `https://` public URL and database path are set.
 3. **Email:** set the `KITE_SMTP_*` values (Brevo, Amazon SES, Zoho…) so password-reset emails go out. Without them reset links only appear in the server log.

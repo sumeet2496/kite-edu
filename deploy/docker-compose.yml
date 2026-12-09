@@ -1,0 +1,32 @@
+# Kite on one free server: the app + Caddy (automatic HTTPS from Let's Encrypt).
+# Started by deploy/setup.sh. Data lives in ./data on the server's disk.
+services:
+  kite:
+    build: ..
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      KITE_ENV: production
+      KITE_DB: /data/kite.db
+      KITE_BACKUP_DIR: /data/backups
+    volumes:
+      - ./data:/data
+    expose:
+      - "8000"
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      KITE_DOMAIN: ${KITE_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - kite
+volumes:
+  caddy_data:
+  caddy_config:
