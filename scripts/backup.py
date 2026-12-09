@@ -25,7 +25,11 @@ def main():
     tmp = out_dir / f"kite-{stamp}.db"
     with sqlite3.connect(src) as a, sqlite3.connect(tmp) as b:
         a.backup(b)  # SQLite online backup API: a consistent snapshot
+        b.execute("PRAGMA journal_mode=DELETE")  # a single self-contained file, no -wal/-shm beside it
         ok = b.execute("PRAGMA integrity_check").fetchone()[0]
+    for extra in (f"{tmp}-wal", f"{tmp}-shm"):
+        if os.path.exists(extra):
+            os.remove(extra)
     if ok != "ok":
         tmp.unlink()
         sys.exit(f"integrity check failed: {ok}")
