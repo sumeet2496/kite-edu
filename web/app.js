@@ -56,6 +56,7 @@ async function showOnboarding(stream) {
   $("#prioChips").innerHTML = PRIORITIES.map((p) => chip("priorities", p, p)).join("");
   $("#worryChips").innerHTML = WORRIES.map((w) => chip("worry", w, w, "radio")).join("");
   $("#favChips").innerHTML = FAV.map((f) => chip("fav", f, f)).join("");
+  api("/api/branches").then((b) => ($("#branchChips").innerHTML = b.map((x) => chip("branch", x, x)).join(""))).catch(() => {});
   $("#mathsChips").innerHTML = [["easy", "I enjoy it"], ["ok", "It's okay"], ["hard", "It's hard for me"]].map(([v, l]) => chip("maths_feel", v, l, "radio")).join("");
   try { WMETA = WMETA || await api("/api/onboarding"); } catch (e) { WMETA = { interests: {}, goal_exams: {} }; }
   $("#interestChips").innerHTML = Object.entries(WMETA.interests).map(([k, l]) => chip("interests", k, l)).join("");
@@ -133,11 +134,12 @@ $("#onboardForm").addEventListener("submit", async (e) => {
   const f = new FormData(e.target), body = {}, multi = ["goals", "interests", "exams", "priorities"];
   const prefKeys = ["where", "college_type", "hostel", "study_hours", "worry"];
   const bgKeys = ["school_type", "medium", "coaching", "career_ideas", "maths_feel"];
-  for (const [k, v] of f.entries()) if (!multi.includes(k) && !prefKeys.includes(k) && !bgKeys.includes(k) && !["fav", "first_gen"].includes(k) && v !== "") body[k] = v;
+  for (const [k, v] of f.entries()) if (!multi.includes(k) && !prefKeys.includes(k) && !bgKeys.includes(k) && !["fav", "first_gen", "branch"].includes(k) && v !== "") body[k] = v;
   ["goals", "interests", "exams"].forEach((k) => (body[k] = f.getAll(k)));
   body.prefs = { priorities: f.getAll("priorities") };
   prefKeys.forEach((k) => f.get(k) && (body.prefs[k] = k === "study_hours" ? +f.get(k) : f.get(k)));
   body.prefs.background = { favourite_subjects: f.getAll("fav"), first_gen: !!f.get("first_gen") };
+  if (f.getAll("branch").length) body.prefs.branches = f.getAll("branch");
   bgKeys.forEach((k) => f.get(k) && (body.prefs.background[k] = f.get(k)));
   if (is10()) { delete body.stream; ["where", "college_type", "hostel"].forEach((k) => delete body.prefs[k]); }
   body.pwd = f.get("pwd") ? 1 : 0; body.whatsapp_opt_in = !!f.get("whatsapp_opt_in");
@@ -154,6 +156,7 @@ $("#onboardForm").addEventListener("submit", async (e) => {
 
 // ---------- log in / reset ----------
 document.body.appendChild($("#authDlg"));  // must not live inside the hidden app shell
+document.body.appendChild($("#cmpDlg"));
 let authMode = "login";
 function openAuth(mode = "login", note = "") {
   authMode = mode;
@@ -552,7 +555,7 @@ async function loadMyColleges() {
   $("#myColleges").innerHTML = d.colleges.length ? `<div class="mc-grid">${["dream", "target", "safe"].map((b) => `<div class="mc-col"><div class="mc-h">${BUCKET[b]}</div>${d.colleges.filter((c) => c.bucket === b).map((c) => `<div class="mc">
       <b>${esc(c.college)}</b><div class="muted">${esc(c.course)} · ${esc(c.city || "")}</div>
       <div class="muted">${c.chance ? "Kite: " + esc(chanceTxt[c.chance] || c.chance) : ""}${c.closing != null ? ` · closed at ${c.metric === "percentile" ? (+c.closing).toFixed(2) + " %ile" : Math.round(c.closing).toLocaleString("en-IN")} (${c.last_year})` : ""}${c.added_by === "kite" ? ' · <span class="pill">added by Autopilot</span>' : ""}</div>
-      <div class="row mc-act"><select data-bucket="${c.course_id}">${Object.entries(BUCKET).map(([k, v]) => `<option value="${k}" ${k === c.bucket ? "selected" : ""}>${v}</option>`).join("")}</select><button class="btn ghost" data-unsave="${c.course_id}">Remove</button></div></div>`).join("") || '<p class="muted">None yet</p>'}</div>`).join("")}</div>`
+      <div class="row mc-act"><label class="cmp-chk"><input type="checkbox" data-cmp="${c.course_id}" ${CMP.has(c.course_id) ? "checked" : ""}> compare</label><select data-bucket="${c.course_id}">${Object.entries(BUCKET).map(([k, v]) => `<option value="${k}" ${k === c.bucket ? "selected" : ""}>${v}</option>`).join("")}</select><button class="btn ghost" data-unsave="${c.course_id}">Remove</button></div></div>`).join("") || '<p class="muted">None yet</p>'}</div>`).join("")}</div>`
     : `No colleges saved yet. Save them from <a href="#" data-go="explore">Colleges that fit you</a>, or press <b>Run now</b> and Autopilot builds a balanced list once it knows your level.`;
 }
 async function loadFeed() {
@@ -886,3 +889,94 @@ $("#cmpGo").addEventListener("click", async () => {
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 boot();
+
+
+// ---------- rank predictor (landing + prep) ----------
+document.addEventListener("click", async (e) => {
+  const go = e.target.closest(".p-go"); if (!go) return;
+  const box = go.closest(".predictor"), out = box.querySelector(".p-out");
+  const exam = box.querySelector(".p-exam").value, marks = box.querySelector(".p-marks").value, cat = box.querySelector(".p-cat").value;
+  if (marks === "") return toast("Type your marks first");
+  out.innerHTML = '<p class="muted">Checking last year\'s cut-offs…</p>';
+  try {
+    const p = await api(`/api/predict?exam=${exam}&marks=${encodeURIComponent(marks)}&category=${encodeURIComponent(cat)}`);
+    const e1 = p.estimate, lo = p.range.low, hi = p.range.high;
+    const main = e1.percentile != null ? `<b>${e1.percentile.toFixed(2)}</b> percentile${e1.rank ? ` · about rank <b>${fmtN(e1.rank)}</b>` : ""}` : `rank about <b>${fmtN(e1.rank)}</b>${e1.category_rank ? ` · ${esc(cat)} rank about <b>${fmtN(e1.category_rank)}</b>` : ""}`;
+    const rng = e1.percentile != null ? `${lo.percentile.toFixed(1)}–${hi.percentile.toFixed(1)} percentile` : `rank ${fmtN(Math.min(lo.rank, hi.rank))}–${fmtN(Math.max(lo.rank, hi.rank))}`;
+    out.innerHTML = `<div class="pred-res"><div class="pred-big">${main}</div><div class="muted">Likely range if the paper is a little easier or harder: ${rng}</div>
+      <div class="pred-stats"><div><b>${p.colleges_reached}</b><span>colleges</span></div><div><b>${p.courses_reached}</b><span>courses</span></div><div><b>${p.courses_with_data}</b><span>courses with data</span></div></div>
+      <p class="muted" style="margin:4px 0">would have been within reach in the last ${p.goal ? esc(p.goal) + " " : ""}counselling${p.home_state ? ` (home-state seats for ${esc(p.home_state)})` : ""}. Top ones by NIRF rank:</p>
+      ${p.top_colleges.length ? `<ul class="list">${p.top_colleges.map((c) => `<li><b>${esc(c.college)}</b> <span class="muted">· ${esc(c.course)} · closed at ${c.metric === "percentile" ? (+c.closing).toFixed(2) + " %ile" : fmtN(c.closing)} (${c.year}, R${c.round}) <a href="${esc(c.source)}" target="_blank">source</a></span></li>`).join("")}</ul>` : '<p class="muted">None of the colleges in Kite\'s data closed at this level last year. Keep improving; more colleges admit through state and private counselling.</p>'}
+      <p class="muted" style="font-size:12.5px">${esc(p.note)}</p>${TOKEN ? "" : '<button class="btn" data-start>Get my full college list →</button>'}</div>`;
+  } catch (err) { out.innerHTML = `<p class="muted">${esc(err.message)}</p>`; }
+});
+
+// ---------- study timer ----------
+const TIMER = { len: 25 * 60, left: 25 * 60, started: null, iv: null };
+const tface = () => { const s = Math.max(0, TIMER.left); $("#timerFace").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+function tick() {
+  TIMER.left = TIMER.len - Math.floor((Date.now() - TIMER.started) / 1000); tface();
+  if (TIMER.left <= 0) { stopTimer(true); try { new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=").play(); } catch (e) {} }
+}
+async function stopTimer(done) {
+  clearInterval(TIMER.iv); TIMER.iv = null;
+  const mins = Math.round((Date.now() - TIMER.started) / 60000);
+  TIMER.left = TIMER.len; tface(); $("#timerStart").disabled = false; $("#timerStop").disabled = true; $("#timerFace").classList.remove("on");
+  if (mins >= 1) { renderStudy(await api("/api/study/session", { method: "POST", json: { minutes: mins, subject: $("#timerSubject").value } })); toast(done ? `Session done: ${mins} min saved 🎉` : `${mins} min saved`); }
+  else toast("Less than a minute, so nothing saved");
+}
+document.addEventListener("click", (e) => {
+  const p = e.target.closest("[data-preset]"); if (p && !TIMER.iv) { TIMER.len = TIMER.left = +p.dataset.preset * 60; tface(); }
+});
+$("#timerStart").addEventListener("click", () => { TIMER.started = Date.now(); TIMER.iv = setInterval(tick, 1000); $("#timerStart").disabled = true; $("#timerStop").disabled = false; $("#timerFace").classList.add("on"); });
+$("#timerStop").addEventListener("click", () => stopTimer(false));
+function renderStudy(st) {
+  $("#streak").innerHTML = st.streak ? `🔥 ${st.streak}-day streak` : `<span class="muted">Start a streak today</span>`;
+  $("#todayTxt").textContent = `${st.today} / ${st.goal} min`;
+  $("#todayBar").style.width = Math.min(100, Math.round(100 * st.today / st.goal)) + "%";
+  const mx = Math.max(60, ...st.last14.map((d) => d.minutes));
+  $("#studySpark").innerHTML = st.last14.map((d) => `<i style="height:${Math.max(4, Math.round(100 * d.minutes / mx))}%" title="${d.day}: ${d.minutes} min"></i>`).join("");
+  $("#studyWeek").textContent = st.week_total ? `This week: ${Math.round(st.week_total / 6) / 10} h (${st.week_avg_hours} h a day)${st.by_subject.length ? " · " + st.by_subject.slice(0, 3).map((x) => `${x.subject} ${Math.round(x.m / 6) / 10} h`).join(", ") : ""}` : "Use the timer when you study. Logged hours raise your prep level.";
+}
+const _prepLoader = loaders.prep;
+loaders.prep = async (...a) => { api("/api/study").then(renderStudy).catch(() => {}); return _prepLoader(...a); };
+
+// ---------- compare ----------
+const CMP = new Set();
+document.addEventListener("change", (e) => {
+  const c = e.target.closest("[data-cmp]"); if (!c) return;
+  const id = +c.dataset.cmp;
+  if (c.checked) { if (CMP.size >= 4) { c.checked = false; return toast("Compare up to 4 at a time"); } CMP.add(id); } else CMP.delete(id);
+  $("#cmpBtn").disabled = CMP.size < 2; $("#cmpBtn").textContent = `Compare (${CMP.size})`;
+});
+$("#cmpBtn").addEventListener("click", async () => {
+  const d = await api(`/api/compare?ids=${[...CMP].join(",")}`);
+  const cs = d.courses, chanceTxt = { safe: "Safe", target: "Target", reach: "Reach", unlikely: "Out of reach", holistic: "No rank cut-off", unknown: "No data" };
+  const cut = (c, i) => { const x = c.cutoffs[i]; return x ? `${c.metric === "percentile" ? (+x.closing).toFixed(2) + " %ile" : fmtN(x.closing)} <span class="muted">(${x.year}, R${x.round}${x.quota !== "AI" ? ", " + x.quota : ""})</span>` : "–"; };
+  const rows = [["Course", (c) => esc(c.course)], ["Location", (c) => esc([c.city, c.state].filter(Boolean).join(", "))], ["Type", (c) => esc(c.type || "–")],
+    ["NIRF rank", (c) => c.nirf_rank || "–"], ["Admission through", (c) => `${esc(c.exam)} · ${esc(c.route || "")}`],
+    [`Latest closing (${esc(cs[0]?.category || "GEN")})`, (c) => cut(c, 0)], ["Year before", (c) => cut(c, 1)],
+    ["Your chance", (c) => c.chance ? `<span class="band-${c.chance}">${chanceTxt[c.chance] || c.chance}</span>` : "–"],
+    ["Fee per year", (c) => (c.fee_lakh_per_year != null ? `₹${c.fee_lakh_per_year} lakh` : "–")], ["Website", (c) => (c.website ? `<a href="${esc(c.website)}" target="_blank">Open ↗</a>` : "–")]];
+  $("#cmpBody").innerHTML = `<div class="tbl-wrap"><table class="cmp"><thead><tr><th></th>${cs.map((c) => `<th>${esc(c.college)}</th>`).join("")}</tr></thead><tbody>${rows.map(([l, f]) => `<tr><td class="muted">${l}</td>${cs.map((c) => `<td>${f(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="muted" style="font-size:12.5px">Cut-offs are the most lenient quota you could use (all-India, other-state, or home-state where it's yours), from the official results each links to. Chance is an estimate, never a guarantee.</p>`;
+  $("#cmpDlg").showModal();
+});
+$("#cmpClose").addEventListener("click", () => $("#cmpDlg").close());
+
+// ---------- loan calculator ----------
+function calcLoan() {
+  const v = (id) => Math.max(0, +$("#" + id).value || 0);
+  const years = Math.max(1, v("lnYears")), total = (v("lnFee") + v("lnLiving") - v("lnSchol")) * years;
+  const principal = Math.max(0, total - v("lnOwn"));
+  const r = v("lnRate") / 100, n = Math.max(1, v("lnTenure")) * 12, mr = r / 12;
+  // each year's disbursal accrues simple interest until repayment starts (end of course + moratorium)
+  const perYear = principal / years; let accrued = 0;
+  for (let y = 0; y < years; y++) accrued += perYear * r * ((years - y) + v("lnMora") / 12);
+  const P = principal + accrued, emi = mr ? (P * mr * Math.pow(1 + mr, n)) / (Math.pow(1 + mr, n) - 1) : P / n;
+  const paid = emi * n, inr = (x) => "₹" + fmtN(x);
+  $("#loanOut").innerHTML = `<div><span class="muted">Full cost of the course</span><b>${inr(total)}</b></div><div><span class="muted">Loan needed</span><b>${inr(principal)}</b></div>
+    <div><span class="muted">Interest during study + moratorium</span><b>${inr(accrued)}</b></div><div class="hl"><span>Monthly EMI</span><b>${inr(emi)}</b></div>
+    <div><span class="muted">Total you repay</span><b>${inr(paid)}</b></div><div><span class="muted">Total interest</span><b>${inr(paid - principal)}</b></div>`;
+}
+$$("#loanCard input").forEach((i) => i.addEventListener("input", calcLoan)); calcLoan();

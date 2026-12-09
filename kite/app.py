@@ -23,7 +23,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from . import accounts, after10, readiness, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
+from . import accounts, after10, features, readiness, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
 
 import logging  # noqa: E402
 import time  # noqa: E402
@@ -312,7 +312,7 @@ def delete_me(s=Depends(me)):
             os.remove(os.path.join(documents.VAULT_DIR, d["storage_path"]))
         except OSError:
             pass
-    for t in ["saved_colleges", "activity", "score_history", "documents", "applications", "reminders", "messages", "student_exams", "choice_lists", "expert_tickets", "agent_state", "payments",
+    for t in ["study_sessions", "saved_colleges", "activity", "score_history", "documents", "applications", "reminders", "messages", "student_exams", "choice_lists", "expert_tickets", "agent_state", "payments",
               "sessions", "password_resets", "shortlist", "study_plans", "diagnostics", "mock_tests"]:
         db.ex(f"DELETE FROM {t} WHERE student_id=?", (s["id"],))
     db.ex("DELETE FROM students WHERE id=?", (s["id"],))
@@ -466,6 +466,45 @@ async def autopilot_toggle(req: Request, s=Depends(me)):
     tools.update_profile_fields(s["id"], {"prefs": {"autopilot": on}})
     readiness.activity(s["id"], "Turned Autopilot " + ("on: Kite will check your journey every day" if on else "off"), "home", "autopilot")
     return {"enabled": on}
+
+
+@app.get("/api/predict")
+def predict(exam: str, marks: float, category: str = "GEN", state: str = None, goal: str = None):
+    """Public marks-to-rank predictor (no login needed)."""
+    try:
+        return features.predict(exam, marks, category, state, goal)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/study")
+def study(s=Depends(me)):
+    return features.study_summary(s)
+
+
+@app.post("/api/study/session")
+async def study_session(req: Request, s=Depends(me)):
+    b = await req.json()
+    features.log_study(s["id"], b.get("minutes") or 0, b.get("subject"))
+    out = features.study_summary(s)
+    if out["today"] >= out["goal"] and out["today"] - int(b.get("minutes") or 0) < out["goal"]:
+        readiness.activity(s["id"], f"Hit today's study goal ({out['goal'] // 60} h) · streak {out['streak']} day(s)", "prep", "study")
+    return out
+
+
+@app.get("/api/compare")
+def compare(ids: str, x_kite_token: str = Header(None)):
+    s = accounts.student_for_session(x_kite_token) or students.student_by_token(x_kite_token)
+    try:
+        course_ids = [int(x) for x in ids.split(",") if x.strip()]
+    except ValueError:
+        raise HTTPException(400, "ids must be course numbers")
+    return {"courses": features.compare(course_ids, s)}
+
+
+@app.get("/api/branches")
+def branches():
+    return list(features.BRANCHES)
 
 
 @app.get("/api/stats")

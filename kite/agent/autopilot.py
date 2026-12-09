@@ -105,6 +105,10 @@ def _build_college_list(s):
     sought-after one in that band (lowest closing rank / highest percentile), so the list isn't all low-demand branches.
     Colleges matching the student's stated location / type preferences and budget come first, then by NIRF rank."""
     m = [r for r in rules.college_matches(s, limit=5000) if r["chance"] in ("reach", "target", "safe") and r["closing_last_round"] is not None]
+    from ..features import branch_match
+    branches = (db.jload(s.get("prefs"), {}) or {}).get("branches") or []
+    if branches and any(branch_match(r["course"], branches) for r in m):
+        m = [r for r in m if branch_match(r["course"], branches)]  # only the branches the student asked for
     demand = lambda r: r["closing_last_round"] if r["metric"] == "rank" else -r["closing_last_round"]  # noqa: E731
     best = {}
     for r in m:  # best (most in-demand) course per college and band

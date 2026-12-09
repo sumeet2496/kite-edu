@@ -98,6 +98,9 @@ admission → head start). Each stream links to the paths it opens after 12th.
   saved daily in `score_history` for a trend line.
 - **Saved data per account:** college list (`saved_colleges`), course shortlist, tracked exams, plans, mocks and an activity feed
   (`activity`) of what the student and Autopilot changed.
+- **Student tools** (`kite/features.py`): a public marks-to-rank predictor (JEE Main/Advanced, NEET, MHT-CET, CLAT) checked
+  against last year's official closing ranks; a study timer with daily goal and streak (logged hours feed the prep level);
+  side-by-side college compare; preferred engineering branches, which Autopilot uses; a fees and education-loan calculator.
 - **More exams** (`kite/exams_more.py`): state CETs (KEAM, GUJCET, OJEE, BCECE, TNEA), private universities, Navy/Army
   JEE-based entries, SAT, polytechnic entrances after Class 10 and olympiads; 68 in all.
 

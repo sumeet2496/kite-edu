@@ -388,6 +388,42 @@ class API(unittest.TestCase):
         ids = {e["id"] for e in self.c.get("/api/exams").json()}
         self.assertTrue({"keam", "gujcet", "navy-btech", "sat", "nsejs", "jeecup"} <= ids)
 
+    def test_predictor_timer_compare_branches(self):
+        p = self.c.get("/api/predict?exam=jee-main&marks=150").json()
+        self.assertGreater(p["estimate"]["percentile"], 90)
+        self.assertLessEqual(p["range"]["low"]["percentile"], p["estimate"]["percentile"])
+        self.assertGreater(p["courses_with_data"], p["courses_reached"])          # not everything is in reach at 150/300
+        self.assertTrue(all(c["closing"] >= p["estimate"]["rank"] for c in p["top_colleges"]))
+        top = self.c.get("/api/predict?exam=jee-main&marks=290").json()
+        self.assertGreater(top["courses_reached"], p["courses_reached"])
+        hi, lo = self.c.get("/api/predict?exam=neet-ug&marks=680").json(), self.c.get("/api/predict?exam=neet-ug&marks=400").json()
+        self.assertLess(hi["estimate"]["rank"], lo["estimate"]["rank"])
+        self.assertGreaterEqual(hi["courses_reached"], lo["courses_reached"])
+        self.assertEqual(self.c.get("/api/predict?exam=mht-cet&marks=120").json()["goal"], "engineering")
+        self.assertEqual(self.c.get("/api/predict?exam=nope&marks=1").status_code, 400)
+        r = self.c.post("/api/signup", json={"name": "Timer Kid", "dob": "2008-03-03", "stream": "PCM", "class_level": 12, "category": "GEN",
+                                              "domicile_state": "Maharashtra", "goals": ["engineering"], "prefs": {"study_hours": 1, "branches": ["Computer Science"]}})
+        h = {"x-kite-token": r.json()["token"]}
+        self.assertIn("Computer Science", self.c.get("/api/branches").json())
+        st = self.c.post("/api/study/session", headers=h, json={"minutes": 45, "subject": "Physics"}).json()
+        self.assertEqual((st["today"], st["goal"], st["streak"]), (45, 60, 1))
+        st = self.c.post("/api/study/session", headers=h, json={"minutes": 20, "subject": "Maths"}).json()
+        self.assertEqual(st["today"], 65)
+        self.assertTrue(any("study goal" in a["text"] for a in self.c.get("/api/activity", headers=h).json()["items"]))
+        sc = self.c.get("/api/scores", headers=h).json()
+        self.assertIn("logged", next(x for x in sc["prep"]["parts"] if x["name"] == "Study time")["status"])
+        ids = [r["id"] for r in db.q("SELECT c.id FROM courses c JOIN cutoffs cu ON cu.course_id=c.id WHERE c.exam_id='jee-main' GROUP BY c.id LIMIT 3")]
+        cmp = self.c.get("/api/compare?ids=" + ",".join(map(str, ids)), headers=h).json()["courses"]
+        self.assertEqual(len(cmp), 3)
+        self.assertTrue(all(c["cutoffs"] for c in cmp))
+        # Autopilot honours branch preferences once it knows the level
+        self.c.post("/api/prep/mock", headers=h, json={"exam_id": "jee-main", "score": 150, "max_score": 300})
+        self.c.post("/api/autopilot/run", headers=h)
+        from kite import features
+        saved = self.c.get("/api/saved-colleges", headers=h).json()["colleges"]
+        self.assertTrue(saved)
+        self.assertTrue(all(features.branch_match(c["course"], ["Computer Science"]) for c in saved))
+
     def test_institute_directory(self):
         f = self.c.get("/api/institutes/facets").json()
         self.assertGreater(f["total"], 7000)

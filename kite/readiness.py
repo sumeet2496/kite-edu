@@ -67,9 +67,16 @@ def prep_level(s):
     parts.append(("Regular practice", round(15 * min(recent, 4) / 4), 15, f"{recent} mock(s) in the last 30 days",
                   "Aim for one full mock a week" if recent < 4 else "Keep the weekly mock habit", "prep"))
     # 4. study time committed (10)
-    hours = (db.jload(s.get("prefs"), {}) or {}).get("study_hours") or (plan or {}).get("hours_per_day") or 0
-    parts.append(("Study time", round(10 * min(float(hours), 5) / 5), 10, f"{hours} hours a day planned" if hours else "Not set",
-                  "Set realistic daily hours in your study plan", "prep"))
+    week = db.q1("SELECT SUM(minutes) m FROM study_sessions WHERE student_id=? AND day>=?",
+                 (sid, (dt.date.today() - dt.timedelta(days=6)).isoformat()))["m"]
+    if week:  # real logged time beats the planned number
+        hours = round(week / 7 / 60, 1)
+        parts.append(("Study time", round(10 * min(hours, 5) / 5), 10, f"{hours} h a day logged this week",
+                      "Use the study timer every session; 4-5 focused hours a day is a strong pace", "prep"))
+    else:
+        hours = (db.jload(s.get("prefs"), {}) or {}).get("study_hours") or (plan or {}).get("hours_per_day") or 0
+        parts.append(("Study time", round(5 * min(float(hours), 5) / 5), 10, f"{hours} hours a day planned (not logged yet)" if hours else "Not set",
+                      "Start the study timer when you study; logged hours count double", "prep"))
     score = sum(p[1] for p in parts)
     return {"score": score, "band": band(score), "exam_id": exam, "parts": _fmt(parts), "tip": _best_tip(parts)}
 

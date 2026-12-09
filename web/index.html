@@ -81,6 +81,12 @@
       <button class="btn lg" data-start data-stream="10">Find my stream →</button>
     </div>
 
+    <h2 class="section-title">What will your marks get you?</h2>
+    <p class="muted">Type a mock or expected score. Kite estimates your percentile and rank and checks it against last year's official closing ranks. No sign-up needed.</p>
+    <div class="card predictor" id="landPred"><div class="pred-form"><select class="p-exam"><option value="jee-main">JEE Main (out of 300)</option><option value="jee-advanced">JEE Advanced (out of 360)</option><option value="neet-ug">NEET UG (out of 720)</option><option value="mht-cet">MHT-CET (out of 200)</option><option value="clat">CLAT (out of 120)</option></select>
+        <input class="p-marks" type="number" min="0" placeholder="Your marks (mock or expected)"><select class="p-cat"><option>GEN</option><option>EWS</option><option value="OBC-NCL">OBC-NCL</option><option>SC</option><option>ST</option></select>
+        <button class="btn p-go">Predict</button></div><div class="p-out"></div></div>
+
     <h2 class="section-title">Already in Class 11 or 12? Start with your stream</h2>
     <div class="streams">
       <button class="stream-card" data-start data-stream="PCM"><span class="big">📐</span><b>PCM</b><span class="muted">Engineering, architecture, research, defence, merchant navy, data…</span></button>
@@ -165,6 +171,8 @@
           </div>
           <label style="margin-top:14px">Your top priorities <span class="muted">(pick up to 3)</span></label>
           <div class="chips" id="prioChips"></div>
+          <div id="branchWrap"><label style="margin-top:14px">Branches you'd like <span class="muted">(engineering; Autopilot builds your college list from these)</span></label>
+          <div class="chips" id="branchChips"></div></div>
         </div>
 
         <!-- 5. about you -->
@@ -252,7 +260,7 @@
       <div class="card"><h2>My shortlist</h2><div id="homeShortlist" class="muted"></div></div>
       <div class="card"><h2>Coming up</h2><ul class="list" id="homeDates"></ul></div>
     </div>
-    <div class="card" id="myCollegesCard"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">My college list</h2><span class="muted" id="myCollegesCount"></span></div>
+    <div class="card" id="myCollegesCard"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">My college list</h2><span class="row" style="margin:0"><span class="muted" id="myCollegesCount"></span><button class="btn secondary sm" id="cmpBtn" disabled>Compare (0)</button></span></div>
       <div id="myColleges" class="muted" style="margin-top:10px"></div></div>
     <div class="card"><h2>Recent updates</h2><ul class="feed" id="feed"></ul></div>
   </section>
@@ -274,6 +282,20 @@
       <div class="row" style="margin-top:14px"><select id="goalFilter" style="max-width:240px"><option value="">All my goals</option></select><button class="btn secondary" id="loadColleges">Refresh matches</button></div>
       <div id="collegeBody" class="muted" style="margin-top:10px"></div></div>
     <div class="card"><h2>Scholarships</h2><div id="scholBody" class="muted">Loading…</div></div>
+    <div class="card" id="loanCard"><h2>💰 Fees and education loan calculator</h2>
+      <p class="muted" style="margin-top:0">See the full cost of a course and what a loan would cost each month. Banks usually let you start repaying after the course (the moratorium); interest still adds up during it.</p>
+      <div class="grid loan-grid">
+        <div><label>Tuition per year (₹)</label><input id="lnFee" type="number" value="150000" min="0" step="5000"></div>
+        <div><label>Hostel and living per year (₹)</label><input id="lnLiving" type="number" value="80000" min="0" step="5000"></div>
+        <div><label>Course length (years)</label><input id="lnYears" type="number" value="4" min="1" max="6"></div>
+        <div><label>Scholarship per year (₹)</label><input id="lnSchol" type="number" value="0" min="0" step="5000"></div>
+        <div><label>Your family pays (₹, total)</label><input id="lnOwn" type="number" value="100000" min="0" step="10000"></div>
+        <div><label>Loan interest (% a year)</label><input id="lnRate" type="number" value="9.5" min="0" max="20" step="0.1"></div>
+        <div><label>Repay over (years)</label><input id="lnTenure" type="number" value="7" min="1" max="15"></div>
+        <div><label>Moratorium after the course (months)</label><input id="lnMora" type="number" value="12" min="0" max="24"></div>
+      </div>
+      <div id="loanOut" class="loan-out"></div>
+      <p class="muted" style="font-size:12.5px;margin-bottom:0">An estimate with simple interest during study and the moratorium; your bank's terms decide the real figure. Apply to several banks at once on the government's <a href="https://www.pmvidyalaxmi.co.in" target="_blank">PM-Vidyalaxmi portal</a>. Check for interest subsidy schemes if your family income is low.</p></div>
   </section>
 
   <section id="tab-colleges" class="tab hidden">
@@ -299,6 +321,7 @@
   </section>
 
   <dialog id="cmpDlg" class="kdlg"><div class="kdlg-in"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Side by side</h2><button class="btn ghost" data-close>✕</button></div><div id="cmpBody"></div></div></dialog>
+  <dialog id="cmpDlg" class="cmp-dlg"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Compare colleges</h2><button class="btn ghost sm" id="cmpClose">Close</button></div><div id="cmpBody" style="margin-top:12px"></div></dialog>
   <dialog id="authDlg" class="kdlg"><div class="kdlg-in" style="max-width:420px">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="authTitle">Log in</h2><button class="btn ghost" data-close>✕</button></div>
     <form id="authForm" autocomplete="on">
@@ -312,6 +335,18 @@
   <dialog id="diagDlg" class="kdlg"><div class="kdlg-in"><div id="diagBody"></div></div></dialog>
 
   <section id="tab-prep" class="tab hidden">
+    <div class="grid prep-top">
+      <div class="card timer-card"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">⏱️ Study timer</h2><span class="streak" id="streak"></span></div>
+        <div class="timer-face" id="timerFace">25:00</div>
+        <div class="row" style="justify-content:center"><button class="btn ghost sm" data-preset="25">25 min</button><button class="btn ghost sm" data-preset="50">50 min</button><button class="btn ghost sm" data-preset="90">90 min</button></div>
+        <div class="row" style="justify-content:center"><input id="timerSubject" placeholder="Subject (e.g. Physics)" style="max-width:200px"><button class="btn" id="timerStart">Start</button><button class="btn secondary" id="timerStop" disabled>Stop &amp; save</button></div>
+        <div class="goal-bar"><div class="pl"><span>Today</span><span id="todayTxt" class="muted"></span></div><div class="bar"><i id="todayBar"></i></div></div>
+        <div class="spark mini-spark" id="studySpark" title="Last 14 days"></div>
+        <p class="muted" id="studyWeek" style="margin:4px 0 0;font-size:13px"></p></div>
+      <div class="card predictor"><h2>🎯 Rank predictor</h2><p class="muted" style="margin-top:0">Marks to percentile and rank, checked against last year's official cut-offs.</p><div class="pred-form"><select class="p-exam"><option value="jee-main">JEE Main (out of 300)</option><option value="jee-advanced">JEE Advanced (out of 360)</option><option value="neet-ug">NEET UG (out of 720)</option><option value="mht-cet">MHT-CET (out of 200)</option><option value="clat">CLAT (out of 120)</option></select>
+        <input class="p-marks" type="number" min="0" placeholder="Your marks (mock or expected)"><select class="p-cat"><option>GEN</option><option>EWS</option><option value="OBC-NCL">OBC-NCL</option><option>SC</option><option>ST</option></select>
+        <button class="btn p-go">Predict</button></div><div class="p-out"></div></div>
+    </div>
     <div class="card"><h2>Study plan</h2>
       <div class="grid"><div><label>Exam</label><select id="prepExam"></select></div>
         <div><label>Hours a day</label><input id="prepHours" type="number" value="4" min="1" max="14" step="0.5"></div>

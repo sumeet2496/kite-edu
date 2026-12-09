@@ -258,6 +258,12 @@ CREATE TABLE IF NOT EXISTS activity (         -- what changed in the student's j
 );
 CREATE INDEX IF NOT EXISTS activity_student ON activity(student_id, id);
 
+CREATE TABLE IF NOT EXISTS study_sessions (   -- study timer log
+    id INTEGER PRIMARY KEY AUTOINCREMENT, student_id INTEGER NOT NULL, day TEXT NOT NULL,
+    minutes INTEGER NOT NULL, subject TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS study_student_day ON study_sessions(student_id, day);
+
 CREATE TABLE IF NOT EXISTS score_history (    -- one row per student per day
     student_id INTEGER NOT NULL, day TEXT NOT NULL, prep INTEGER, readiness INTEGER,
     PRIMARY KEY (student_id, day)
