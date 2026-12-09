@@ -132,7 +132,7 @@ function openTab(name) {
   $(`#tab-${name}`).classList.remove("hidden");
   $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   localStorage.setItem("kiteTab", name);
-  const run = { explore: ["explore", "plan"], apply: ["forms", "docs", "apps"], counsel: ["counsel", "tickets"], me: ["profile"] }[name] || [name];
+  const run = { explore: ["explore", "plan", "fit"], apply: ["forms", "docs", "apps"], counsel: ["counsel", "tickets"], me: ["profile"] }[name] || [name];
   run.forEach((l) => loaders[l] && loaders[l]().catch((e) => toast(e.message)));
 }
 $$("#tabs button").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
@@ -206,14 +206,34 @@ async function loadColleges() {
   const g = $("#goalFilter").value;
   const rows = await api("/api/colleges" + (g ? `?goal=${g}` : ""));
   const n = (v) => (v == null ? "–" : Math.round(v).toLocaleString("en-IN"));
-  $("#collegeBody").innerHTML = rows.length ? `<table><thead><tr><th>College / course</th><th>Route</th><th>Chance</th><th>Closing rank (latest)</th><th>Fee/yr</th></tr></thead><tbody>
-    ${rows.map((c) => `<tr><td><b>${esc(c.college)}</b><div class="muted">${esc(c.course)} · ${esc(c.city)}</div></td><td>${esc(c.route)}</td>
-    <td class="band-${c.chance}">${c.chance !== "unknown" ? c.chance : c.closing_last_round != null && c.your_value == null ? '<a href="#" data-go="me">add your rank</a>' : "no data yet"}</td>
+  if (CAL && !CAL.has_signal && !rows.some((r) => r.metric !== "holistic")) {
+    const hol = rows.filter((r) => r.metric === "holistic");
+    $("#collegeBody").innerHTML = `<div class="empty-fit">🔒 Your rank-based matches unlock once Kite knows your level. Add a mock score or take the 10-minute test above.</div>` +
+      (hol.length ? `<h3>Open to you now (no entrance rank needed)</h3><ul class="list">${hol.map((c) => `<li><b>${esc(c.college)}</b> · ${esc(c.course)} <span class="muted">${esc(c.city)}</span></li>`).join("")}</ul>` : "");
+    return;
+  }
+  const groups = [["target", "Targets", "Within reach on a normal day: the heart of your list."], ["reach", "Reach", "Needs a good day, or a better mock trend."],
+    ["safe", "Safe bets", "Your likely score clears last year's closing rank comfortably, even at the low end of your range."],
+    ["holistic", "No rank cut-off", "Admission by interview, portfolio or the institute's own process."],
+    ["unknown", "No cut-off data yet", "Kite has no closing rank for these yet."], ["unlikely", "Out of reach for now", "Your current level is well behind last year's closing rank. Better mocks can change this."]];
+  const row = (c) => `<tr class="${c.preferred ? "pref" : ""}"><td><b>${esc(c.college)}</b>${c.preferred ? ' <span class="pill ok" title="Matches the location and college type you chose">fits your prefs</span>' : ""}<div class="muted">${esc(c.course)} · ${esc(c.city)}</div></td><td>${esc(c.route)}</td>
     <td class="muted">${c.metric === "holistic" ? "holistic" : c.closing_last_round == null ? "not published yet" :
-      `${n(c.closing_last_round)} <span title="year">(${c.last_year})</span>${c.your_value != null ? `<br>you: ${n(c.your_value)}` : ""}<br><a href="${esc(c.cutoff_source)}" target="_blank">source</a>`}</td>
-    <td>${c.fee_lakh_per_year != null ? `<span title="${esc(c.fee_note || "")}">₹${c.fee_lakh_per_year < 0.1 ? Math.round(c.fee_lakh_per_year * 100000).toLocaleString("en-IN") : c.fee_lakh_per_year + "L"}</span>${c.fee_source ? ` <a href="${esc(c.fee_source)}" target="_blank">ⓘ</a>` : ""}` : "–"}${c.over_budget ? ' <span class="pill warn">over budget</span>' : ""}</td></tr>`).join("")}</tbody></table>
-    <p class="muted">Closing ranks are the latest final-round figures (JoSAA, MCC, CLAT) as republished by education portals — each links to its source; confirm on the official site. Hover a fee for what it includes. A chance band is an estimate, never a guarantee.</p>` : "No matches yet — add your marks and scores in Profile or tell Ask Kite.";
+      `${n(c.closing_last_round)} <span title="year">(${c.last_year})</span>${c.vs_general_cutoff ? ' <span title="Your category cut-off was not available, so this compares your overall rank with the General cut-off. Your real chance is likely better.">GEN*</span>' : ""}<br><a href="${esc(c.cutoff_source)}" target="_blank">source</a>`}</td>
+    <td>${c.your_value == null ? "–" : `${n(c.your_value)}${c.your_range ? `<div class="muted">${n(Math.min(...c.your_range))}–${n(Math.max(...c.your_range))}</div>` : ""}<div class="muted">${c.basis === "result" ? "real" : c.basis === "mocks" ? "from mocks" : c.basis === "diagnostic" ? "rough" : ""}</div>`}</td>
+    <td>${c.fee_lakh_per_year != null ? `<span title="${esc(c.fee_note || "")}">₹${c.fee_lakh_per_year < 0.1 ? Math.round(c.fee_lakh_per_year * 100000).toLocaleString("en-IN") : c.fee_lakh_per_year + "L"}</span>${c.fee_source ? ` <a href="${esc(c.fee_source)}" target="_blank">ⓘ</a>` : ""}` : "–"}${c.over_budget ? ' <span class="pill warn">over budget</span>' : ""}</td></tr>`;
+  const html = groups.map(([k, title, why]) => {
+    const rs = rows.filter((r) => r.chance === k); if (!rs.length) return "";
+    const table = `<div class="tbl-wrap"><table><thead><tr><th>College / course</th><th>Route</th><th>Closing (latest)</th><th>You</th><th>Fee/yr</th></tr></thead><tbody>${rs.map(row).join("")}</tbody></table></div>`;
+    return k === "unlikely" || k === "unknown"
+      ? `<details class="fit-group"><summary><span class="band-${k}">${title}</span> <span class="muted">(${rs.length}) · ${why}</span></summary>${table}</details>`
+      : `<div class="fit-group"><h3><span class="band-${k}">${title}</span> <span class="count">${rs.length}</span></h3><p class="muted">${why}</p>${table}</div>`;
+  }).join("");
+  const any = rows.some((r) => ["safe", "target", "reach"].includes(r.chance));
+  $("#collegeBody").innerHTML = (any ? "" : `<div class="empty-fit">Kite's cut-off data covers the most competitive colleges, and none are in range at your current level. Open <a href="#" data-go="colleges">Colleges</a> and filter by your home state to see every institution, and keep logging mocks.</div>`) + html +
+    `<p class="muted">Closing ranks are the latest final-round figures (JoSAA, MCC, CLAT, CET Cell) as republished by education portals; each links to its source, so confirm on the official site. "You" is your real result, or a range estimated from your mocks or the basic test. A chance band is an estimate, never a guarantee.</p>`;
 }
+loaders.fit = async () => { await loadLevel(); await loadColleges(); };
+
 $("#loadColleges").addEventListener("click", () => loadColleges().catch((e) => toast(e.message)));
 async function loadSchol() {
   const s = await api("/api/scholarships");
@@ -516,5 +536,173 @@ $("#mockLog").addEventListener("click", async () => {
   try { await api("/api/prep/mock", { method: "POST", json: { exam_id: $("#prepExam").value, score: +$("#mockScore").value, max_score: +$("#mockMax").value, subject_scores: parseSubj($("#mockSubj").value) } });
     toast("Mock logged 📈"); loaders.prep($("#prepExam").value); } catch (e) { toast(e.message); }
 });
+// ---------- your level (calibre) ----------
+const fmtN = (v) => (v == null ? "–" : Math.round(v).toLocaleString("en-IN"));
+const BASIS = { result: ["Real result", "ok"], mocks: ["From your mocks", ""], diagnostic: ["From the basic test", "warn"] };
+let CAL = null;
+function levelRow(e) {
+  if (!e.basis) return `<div class="lvl empty"><div><b>${esc(e.label || e.exam_id)}</b><div class="muted">${esc(e.note || "")}</div></div>
+    <button class="btn secondary sm" data-mockfor="${e.exam_id}">Add a mock score</button></div>`;
+  const [lab, cls] = BASIS[e.basis] || [e.basis, ""];
+  if (e.basis === "result") {
+    const r = e.result || {};
+    return `<div class="lvl"><div class="lvl-h"><b>${esc(e.label || e.exam_id)}</b><span class="pill ${cls}">${lab}</span></div>
+      <div class="lvl-v">${r.score != null ? `${r.score} marks · ` : ""}${r.percentile != null ? `${r.percentile} percentile · ` : ""}${r.rank != null ? `AIR ${fmtN(r.rank)}` : ""}${r.category_rank != null ? ` · category rank ${fmtN(r.category_rank)}` : ""}</div></div>`;
+  }
+  const max = CAL.models[e.exam_id].max, L = e.low, M = e.mid, H = e.high;
+  const pct = (v) => Math.max(0, Math.min(100, (v / max) * 100));
+  const rankTxt = (o) => o.category_rank ? `cat. rank ~${fmtN(o.category_rank)}` : o.rank ? `AIR ~${fmtN(o.rank)}` : "";
+  return `<div class="lvl"><div class="lvl-h"><b>${esc(e.label)}</b><span class="pill ${cls}">${lab}${e.basis === "mocks" ? ` · ${e.n}` : ""}</span><span class="conf conf-${e.confidence.replace(" ", "-")}">${esc(e.confidence)} estimate</span></div>
+    <div class="lvl-bar"><span class="rng" style="left:${pct(L.score)}%;width:${pct(H.score) - pct(L.score)}%"></span><span class="mid" style="left:${pct(M.score)}%"></span></div>
+    <div class="lvl-scale muted"><span>0</span><span>${max} marks</span></div>
+    <div class="lvl-v">Likely <b>${Math.round(L.score)}–${Math.round(H.score)}</b> marks${M.percentile != null ? ` · ${L.percentile}–${H.percentile} percentile` : ""}${rankTxt(M) ? ` · ${rankTxt(H)} to ${rankTxt(L).replace(/^\D+~/, "")}` : ""}</div>
+    <div class="muted">${esc(e.note)}</div></div>`;
+}
+async function loadLevel() {
+  CAL = await api("/api/calibre");
+  const examOpts = Object.entries(CAL.models).map(([k, v]) => `<option value="${k}">${esc(v.label)} (out of ${v.max})</option>`).join("");
+  $("#levelBox").innerHTML = `<div class="level-card ${CAL.has_signal ? "" : "nosignal"}">
+    <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Your level</h3>
+      <div class="row"><button class="btn ghost sm" id="lvlResult">I have my result</button><button class="btn secondary sm" id="lvlDiag">🧪 10-minute test</button></div></div>
+    ${CAL.has_signal ? "" : `<p class="lvl-intro">Kite doesn't know your level yet, so it won't guess. Add <b>one full mock score</b> (best) or take the <b>10-minute basic test</b>, and your matched colleges appear here.</p>`}
+    <div class="lvl-list">${CAL.estimates.map(levelRow).join("")}</div>
+    <form class="lvl-form hidden" id="lvlMockForm"><div class="grid">
+      <div><label>Exam</label><select name="exam_id">${examOpts}</select></div>
+      <div><label>Your score in a full mock</label><input name="score" type="number" step="any" required></div>
+      <div><label>Out of</label><input name="max_score" type="number" step="any" required></div></div>
+      <p class="muted">Use full-length mocks (all subjects, real timing). Kite combines your last 5, newer ones counting more.</p>
+      <button class="btn">Save mock</button></form>
+    <form class="lvl-form hidden" id="lvlResForm"><div class="grid">
+      <div><label>Exam</label><select name="exam_id">${examOpts}</select></div>
+      <div><label>Score / marks</label><input name="score" type="number" step="any"></div>
+      <div><label>Percentile</label><input name="percentile" type="number" step="any"></div>
+      <div><label>All-India rank</label><input name="rank" type="number"></div>
+      <div><label>Category rank (if any)</label><input name="category_rank" type="number"></div></div>
+      <p class="muted">Copy these exactly from your official scorecard. Real results replace every estimate.</p>
+      <button class="btn">Save result</button></form>
+  </div>`;
+}
+function showForm(id, exam) {
+  $$(".lvl-form").forEach((f) => f.classList.toggle("hidden", f.id !== id || !f.classList.contains("hidden")));
+  const f = $("#" + id); if (exam && f) { f.exam_id.value = exam; if (CAL.models[exam] && f.max_score) f.max_score.value = CAL.models[exam].max; }
+}
+document.addEventListener("click", (e) => {
+  const m = e.target.closest("[data-mockfor]"); if (m) { e.preventDefault(); showForm("lvlMockForm", m.dataset.mockfor); }
+  if (e.target.id === "lvlResult") showForm("lvlResForm");
+  if (e.target.id === "lvlDiag") startDiagnostic();
+  if (e.target.closest("[data-close]")) e.target.closest("dialog").close();
+});
+document.addEventListener("submit", async (e) => {
+  if (!["lvlMockForm", "lvlResForm"].includes(e.target.id)) return;
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target).entries());
+  try {
+    if (e.target.id === "lvlMockForm") await api("/api/prep/mock", { method: "POST", json: { exam_id: f.exam_id, score: +f.score, max_score: +f.max_score } });
+    else await api("/api/results", { method: "POST", json: f });
+    toast(e.target.id === "lvlMockForm" ? "Mock saved: matches updated 📈" : "Result saved: matches are now exact 🎯");
+    await loadLevel(); await loadColleges();
+  } catch (err) { toast(err.message); }
+});
+
+// diagnostic
+let DIAGQ = null, DIAGA = [], DIAGI = 0;
+async function startDiagnostic() {
+  DIAGQ = await api("/api/diagnostic"); DIAGA = []; DIAGI = 0;
+  $("#diagBody").innerHTML = `<div class="diag-intro"><div class="pill">${{ jee: "Engineering track", neet: "Medical track", clat: "Law & humanities track" }[DIAGQ.track]}</div>
+    <h2>10-minute basic test</h2><p class="muted">${DIAGQ.questions.length} questions, easy to tough. No negative marking, and no peeking at the answers. It gives Kite a <b>rough</b> idea of your level; one real mock score is far more accurate.</p>
+    <div class="row"><button class="btn ghost" data-close>Later</button><button class="btn" id="diagStart">Start</button></div></div>`;
+  $("#diagDlg").showModal();
+}
+function renderQ() {
+  const q = DIAGQ.questions[DIAGI], n = DIAGQ.questions.length;
+  $("#diagBody").innerHTML = `<div class="diag-top"><span class="muted">${esc(q.subject)}</span><span class="muted">${DIAGI + 1} / ${n}</span></div>
+    <div class="wsteps">${DIAGQ.questions.map((_, i) => `<span class="${i <= DIAGI ? "on" : ""}"></span>`).join("")}</div>
+    <h3 class="diag-q">${esc(q.q)}</h3><div class="diag-opts">${q.options.map((o, i) => `<button class="diag-opt ${DIAGA[DIAGI] === i ? "sel" : ""}" data-opt="${i}"><span>${"ABCD"[i]}</span>${esc(o)}</button>`).join("")}</div>
+    <div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn ghost" id="diagPrev" ${DIAGI ? "" : "disabled"}>Back</button>
+      <button class="btn ghost" id="diagSkip">Skip</button></div>`;
+}
+document.addEventListener("click", async (e) => {
+  if (e.target.id === "diagStart") return renderQ();
+  if (e.target.id === "diagPrev") { DIAGI = Math.max(0, DIAGI - 1); return renderQ(); }
+  const o = e.target.closest("[data-opt]");
+  if (o || e.target.id === "diagSkip") {
+    DIAGA[DIAGI] = o ? +o.dataset.opt : null;
+    if (o) o.classList.add("sel");
+    if (DIAGI < DIAGQ.questions.length - 1) { DIAGI++; setTimeout(renderQ, o ? 180 : 0); return; }
+    try {
+      const r = await api("/api/diagnostic", { method: "POST", json: { track: DIAGQ.track, answers: DIAGA } });
+      $("#diagBody").innerHTML = `<div class="diag-done"><div class="big">${r.correct}<span>/${DIAGQ.questions.length}</span></div>
+        <p class="muted">${Object.entries(r.subjects).map(([k, v]) => `${esc(k)} ${v}`).join(" · ")}</p>
+        <p>Kite now has a rough idea of your level and has matched colleges to it. <b>Log one full mock</b> to make it much more accurate.</p>
+        <details><summary>Check your answers</summary><ol class="diag-rev">${r.review.map((x) => `<li>${esc(x.q)}<br><span class="${x.your === x.answer ? "band-safe" : "band-unlikely"}">${x.your == null ? "skipped" : esc(x.your)}</span>${x.your === x.answer ? "" : ` · answer: <b>${esc(x.answer)}</b>`}</li>`).join("")}</ol></details>
+        <div class="row" style="justify-content:flex-end"><button class="btn" data-close>See my colleges</button></div></div>`;
+      await loadLevel(); await loadColleges();
+    } catch (err) { toast(err.message); }
+  }
+});
+
+// ---------- colleges directory ----------
+const DIR = { page: 1, cat: "", facets: null, cmp: new Map() };
+const CAT_ICON = { Overall: "🏆", University: "🎓", College: "📚", Research: "🔬", Engineering: "⚙️", Management: "📈", Pharmacy: "💊", Medical: "🩺",
+  Dental: "🦷", Law: "⚖️", Architecture: "📐", Agriculture: "🌾", Innovation: "💡", OPENUNIVERSITY: "🌐", SKILLUNIVERSITY: "🛠️", STATEPUBLICUNIVERSITY: "🏛️" };
+loaders.colleges = async () => {
+  if (!DIR.facets) {
+    DIR.facets = await api("/api/institutes/facets");
+    const f = DIR.facets;
+    $("#dirStats").textContent = `${f.total.toLocaleString("en-IN")} institutions · ${f.ranked.toLocaleString("en-IN")} ranked · ${f.linked} with Kite cut-offs & fees`;
+    $("#dirState").innerHTML = `<option value="">All states</option>` + f.states.map((s) => `<option>${esc(s.state)}</option>`).join("");
+    $("#dirCats").innerHTML = `<button class="dcat on" data-cat="">All</button>` + f.categories.map((c) => `<button class="dcat" data-cat="${c.id}">${CAT_ICON[c.id] || ""} ${esc(c.label)}</button>`).join("");
+  }
+  await dirSearch(true);
+};
+let dirTimer = null;
+async function dirSearch(reset) {
+  if (reset) DIR.page = 1;
+  const home = $("#dirHome").checked && ME && ME.domicile_state;
+  const qs = new URLSearchParams({ q: $("#dirQ").value.trim(), state: home ? ME.domicile_state : $("#dirState").value, category: DIR.cat, ranked: $("#dirRanked").checked ? 1 : 0, page: DIR.page });
+  const r = await api("/api/institutes?" + qs);
+  const cards = r.results.map(dirCard).join("");
+  $("#dirGrid").innerHTML = reset ? cards || `<div class="card muted">No institutions match. Try a shorter name or clear a filter.</div>` : $("#dirGrid").innerHTML + cards;
+  $("#dirCount").textContent = `${r.total.toLocaleString("en-IN")} result${r.total === 1 ? "" : "s"}${DIR.cat ? ` in ${DIR.facets.categories.find((c) => c.id === DIR.cat)?.label}` : ""}`;
+  $("#dirMore").classList.toggle("hidden", DIR.page * 24 >= r.total);
+}
+function dirCard(x) {
+  const ranks = Object.entries(x.ranks);
+  const main = DIR.cat && x.ranks[DIR.cat] != null ? [DIR.cat, x.ranks[DIR.cat]] : ranks.filter(([, v]) => typeof v === "number").sort((a, b) => a[1] - b[1])[0] || ranks[0];
+  const badge = main ? `<div class="rk ${typeof main[1] === "number" && main[1] <= 10 ? "top" : ""}"><small>${esc(x.labels[main[0]] || main[0])}</small><b>${typeof main[1] === "number" ? "#" + main[1] : esc(main[1])}</b></div>` : `<div class="rk none"><small>NIRF</small><b>Participated</b></div>`;
+  const other = ranks.filter(([k]) => !main || k !== main[0]).slice(0, 4).map(([k, v]) => `<span class="mini">${CAT_ICON[k] || ""} ${esc(x.labels[k] || k)} ${typeof v === "number" ? "#" + v : esc(v)}</span>`).join("");
+  const checked = DIR.cmp.has(x.id) ? "checked" : "";
+  return `<div class="dcard">${badge}<div class="dc-body"><b class="dc-name">${esc(x.name)}</b><div class="muted">📍 ${esc(x.city || "")}${x.city ? ", " : ""}${esc(x.state || "")}</div>
+    <div class="dc-tags">${other}${x.college_id ? '<span class="mini kite">🪁 Kite has cut-offs</span>' : ""}</div></div>
+    <label class="dc-cmp"><input type="checkbox" data-cmp="${x.id}" data-name="${esc(x.name)}" ${checked}> Compare</label></div>`;
+}
+$("#dirQ").addEventListener("input", () => { clearTimeout(dirTimer); dirTimer = setTimeout(() => dirSearch(true).catch((e) => toast(e.message)), 220); });
+["dirState", "dirRanked", "dirHome"].forEach((id) => $("#" + id).addEventListener("change", () => dirSearch(true)));
+$("#dirMore").addEventListener("click", () => { DIR.page++; dirSearch(false); });
+document.addEventListener("click", (e) => {
+  const c = e.target.closest(".dcat"); if (!c) return;
+  DIR.cat = c.dataset.cat; $$(".dcat").forEach((b) => b.classList.toggle("on", b === c)); dirSearch(true);
+});
+document.addEventListener("change", (e) => {
+  const c = e.target.closest("[data-cmp]"); if (!c) return;
+  const id = +c.dataset.cmp;
+  if (c.checked) { if (DIR.cmp.size >= 4) { c.checked = false; return toast("Compare up to 4"); } DIR.cmp.set(id, c.dataset.name); } else DIR.cmp.delete(id);
+  $("#cmpBar").classList.toggle("hidden", !DIR.cmp.size);
+  $("#cmpText").textContent = `${DIR.cmp.size} selected: ${[...DIR.cmp.values()].map((n) => n.split(",")[0]).join(" · ")}`;
+});
+$("#cmpClear").addEventListener("click", () => { DIR.cmp.clear(); $$("[data-cmp]").forEach((i) => (i.checked = false)); $("#cmpBar").classList.add("hidden"); });
+$("#cmpGo").addEventListener("click", async () => {
+  if (DIR.cmp.size < 2) return toast("Pick at least 2 to compare");
+  const r = await api("/api/institutes/compare?ids=" + [...DIR.cmp.keys()].join(","));
+  const I = r.institutes, cats = [...new Set(I.flatMap((x) => Object.keys(x.ranks)))];
+  const cell = (v) => (v == null ? '<span class="muted">–</span>' : typeof v === "number" ? `<b>#${v}</b>` : esc(v));
+  $("#cmpBody").innerHTML = `<div class="tbl-wrap"><table class="cmp"><thead><tr><th></th>${I.map((x) => `<th>${esc(x.name)}<div class="muted">${esc(x.city)}, ${esc(x.state)}</div></th>`).join("")}</tr></thead><tbody>
+    ${cats.map((c) => `<tr><td>${CAT_ICON[c] || ""} ${esc(I.find((x) => x.labels[c])?.labels[c] || c)}</td>${I.map((x) => `<td>${cell(x.ranks[c])}</td>`).join("")}</tr>`).join("")}
+    <tr><td>Courses Kite tracks</td>${I.map((x) => `<td>${x.kite && x.kite.length ? x.kite.slice(0, 5).map((k) => `<div>${esc(k.course)}${k.gen_close ? ` <span class="muted">· closed at ${fmtN(k.gen_close)}</span>` : ""}</div>`).join("") : '<span class="muted">Not yet</span>'}</td>`).join("")}</tr>
+    <tr><td>Fee / year</td>${I.map((x) => { const f = (x.kite || []).find((k) => k.fee_lakh_per_year); return `<td>${f ? (f.fee_lakh_per_year < 0.1 ? "₹" + Math.round(f.fee_lakh_per_year * 1e5).toLocaleString("en-IN") : "₹" + f.fee_lakh_per_year + " lakh") : '<span class="muted">–</span>'}</td>`; }).join("")}</tr>
+    </tbody></table></div><p class="muted">Ranks: NIRF 2025, Ministry of Education. Bands like 101–150 are NIRF rank bands. Cut-offs: latest General-category closing rank Kite has.</p>`;
+  $("#cmpDlg").showModal();
+});
+
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 boot();

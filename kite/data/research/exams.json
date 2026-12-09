@@ -1,0 +1,1666 @@
+[
+  {
+    "id": "jee-main",
+    "name": "Joint Entrance Examination (Main) 2027",
+    "body": "National Testing Agency (NTA)",
+    "official_url": "https://jeemain.nta.nic.in/",
+    "cycle": 2027,
+    "fee": {
+      "currency": "INR",
+      "per_session": true,
+      "note": "Per session, centres in India; one paper (B.E./B.Tech OR B.Arch OR B.Planning): General male 1000, General female 800, Gen-EWS/OBC-NCL male 900, female 800, SC/ST/PwD/PwBD and third gender 500. Two or more papers: General/Gen-EWS/OBC-NCL male 2000, female 1600; SC/ST/PwD/PwBD/third gender 1000. Centres outside India: 5000/4000/4500/4000/2500 (one paper). Late fee Rs 500 extra (uniform). Processing charges and GST extra.",
+      "general_male_one_paper": 1000,
+      "general_female_one_paper": 800,
+      "ews_obc_male_one_paper": 900,
+      "ews_obc_female_one_paper": 800,
+      "sc_st_pwd_third_gender_one_paper": 500,
+      "late_fee": 500,
+      "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+    },
+    "eligibility_summary": "No age limit for JEE (Main) 2027. Must have passed Class XII/equivalent in 2025 or 2026, or be appearing in 2027; those who passed in 2024 or earlier are not eligible. Passing year = year first declared pass (improvement attempts do not change it). Institutes may impose their own age/marks criteria (e.g. JoSAA 75% rule is set by admitting bodies, not NTA). Two sessions (Jan and Apr 2027); apply separately for each, same application number.",
+    "photo_spec": {
+      "photo": {
+        "min_kb": 10,
+        "max_kb": 200,
+        "width": null,
+        "height": null,
+        "format": "JPG/JPEG",
+        "notes": "Recent colour passport-size photo, 80% face incl. ears, no mask, white background. A live photograph via webcam/QR on mobile is also captured during form filling."
+      },
+      "signature": {
+        "min_kb": 10,
+        "max_kb": 100,
+        "width": null,
+        "height": null,
+        "format": "JPG/JPEG"
+      },
+      "other_uploads": [
+        {
+          "doc": "Class 10 or equivalent certificate/marksheet",
+          "format": "PDF",
+          "min_kb": 50,
+          "max_kb": 300
+        },
+        {
+          "doc": "Disability/UDID certificate (if applicable)",
+          "format": "PDF",
+          "min_kb": 50,
+          "max_kb": 300
+        },
+        {
+          "doc": "Certificate of physical limitation to write (if applicable)",
+          "format": "PDF",
+          "min_kb": 50,
+          "max_kb": 300
+        },
+        {
+          "doc": "Non-Indian passport (foreign nationals incl. OCI)",
+          "format": "PDF",
+          "min_kb": 50,
+          "max_kb": 300
+        }
+      ],
+      "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+    },
+    "documents": [
+      "MeriPehchaan / DigiLocker / JanParichay / e-Pramaan login (NTA advises using the candidate's own credentials and doing Re-KYC in DigiLocker first)",
+      "Class 10 certificate or marksheet (name and DOB must match form)",
+      "Class 12 roll/registration number (if appearing in 2027) or passed details",
+      "Recent passport photo (JPG) and signature (JPG)",
+      "Category certificate details (Gen-EWS/OBC-NCL/SC/ST) if claiming",
+      "UDID/disability certificate if PwD/PwBD",
+      "Own or parent's mobile number and email",
+      "Net banking/debit/credit card/UPI for fee"
+    ],
+    "events": [
+      {
+        "kind": "registration",
+        "title": "Session 1 online application (fee payment by same deadline)",
+        "date": "2026-10-24",
+        "end_date": "2026-11-22",
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+      },
+      {
+        "kind": "late_registration",
+        "title": "Session 1 application with late fee of Rs 500",
+        "date": "2026-11-23",
+        "end_date": "2026-11-26",
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+      },
+      {
+        "kind": "correction",
+        "title": "Session 1 correction window",
+        "date": "2026-11-27",
+        "end_date": "2026-11-29",
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+      },
+      {
+        "kind": "city_slip",
+        "title": "Session 1 city intimation slip",
+        "date": "2026-12-30",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+      },
+      {
+        "kind": "admit_card",
+        "title": "Session 1 admit card download",
+        "date": "2027-01-13",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+      },
+      {
+        "kind": "exam",
+        "title": "Session 1 exam (20, 21, 22, 23, 24 and 28 January 2027)",
+        "date": "2027-01-20",
+        "end_date": "2027-01-28",
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+      },
+      {
+        "kind": "registration",
+        "title": "Session 2 online application (fee payment by same deadline)",
+        "date": "2027-01-05",
+        "end_date": "2027-02-03",
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf",
+        "note": "Bulletin says Session 2 window will also be notified by a separate public notice."
+      },
+      {
+        "kind": "late_registration",
+        "title": "Session 2 application with late fee of Rs 500",
+        "date": "2027-02-04",
+        "end_date": "2027-02-07",
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+      },
+      {
+        "kind": "correction",
+        "title": "Session 2 correction window",
+        "date": "2027-02-08",
+        "end_date": "2027-02-10",
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+      },
+      {
+        "kind": "city_slip",
+        "title": "Session 2 city intimation slip",
+        "date": "2027-03-12",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+      },
+      {
+        "kind": "admit_card",
+        "title": "Session 2 admit card download",
+        "date": "2027-03-25",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+      },
+      {
+        "kind": "exam",
+        "title": "Session 2 exam (2 to 7 April 2027)",
+        "date": "2027-04-02",
+        "end_date": "2027-04-07",
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+      }
+    ],
+    "exam_pattern": "Paper 1 (B.E./B.Tech): Maths, Physics, Chemistry, 25 questions each (20 MCQ + 5 numerical), 75 total, 3 hours CBT, negative marking in both sections. Shifts 9:00-12:00 and 15:00-18:00 IST. 13 languages.",
+    "sources": [
+      "https://jeemain.nta.nic.in/",
+      "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/20261024390682350.pdf",
+      "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf",
+      "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610281658843201.pdf",
+      "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610302102025182.pdf"
+    ]
+  },
+  {
+    "id": "neet-ug",
+    "name": "National Eligibility cum Entrance Test (UG)",
+    "body": "National Testing Agency (NTA)",
+    "official_url": "https://neet.nta.nic.in/",
+    "cycle": 2026,
+    "cycle_note": "NEET (UG) 2027 information bulletin NOT released as of 2026-12-09. NTA's revised exam calendar (to April 2027) does not list NEET (UG) 2027. All facts below are from the 2026 bulletin and are for reference only.",
+    "fee": {
+      "currency": "INR",
+      "note": "2026 cycle: General 1700; Gen-EWS/OBC-NCL 1600; SC/ST/PwBD/third gender 1000; centres outside India 9500. Processing charges and GST extra.",
+      "general": 1700,
+      "ews_obc": 1600,
+      "sc_st_pwd_third_gender": 1000,
+      "outside_india": 9500,
+      "cycle": 2026,
+      "source_url": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf"
+    },
+    "eligibility_summary": "(2026 bulletin) Minimum age 17 years as on 31 December of the exam year (General/EWS born on or before 31.12.2009 for 2026); no upper age limit. Class 12/equivalent with Physics, Chemistry, Biology/Biotechnology and English (NMC permits these as additional subjects). Candidates appearing in Class 12 may apply but must pass before first round of counselling. Qualifying percentile for admission: 50th (General/EWS), 40th (SC/ST/OBC-NCL), 45th (UR/EWS PwBD), 40th (reserved PwBD). Class 12 minimum percentage could not be confirmed from the 2026 bulletin text extracted.",
+    "photo_spec": {
+      "photo": {
+        "min_kb": 10,
+        "max_kb": 200,
+        "width": null,
+        "height": null,
+        "format": "JPG/JPEG",
+        "notes": "Passport size, colour or B&W, 80% face incl. ears, no mask, white background; live photo also captured. Keep 4-6 identical passport and postcard size prints."
+      },
+      "signature": {
+        "min_kb": 10,
+        "max_kb": 100,
+        "width": null,
+        "height": null,
+        "format": "JPG/JPEG"
+      },
+      "other_uploads": [
+        {
+          "doc": "Left and right hand fingers and thumb impressions",
+          "format": "JPG/JPEG",
+          "min_kb": 10,
+          "max_kb": 200
+        },
+        {
+          "doc": "Category certificate (if applicable)",
+          "format": "PDF",
+          "min_kb": 50,
+          "max_kb": 300
+        },
+        {
+          "doc": "Class 10 certificate",
+          "format": "PDF",
+          "min_kb": 50,
+          "max_kb": 300
+        },
+        {
+          "doc": "Class 10 marksheet",
+          "format": "PDF",
+          "min_kb": 50,
+          "max_kb": 300
+        },
+        {
+          "doc": "PwD/PwBD/UDID certificate (if applicable)",
+          "format": "PDF",
+          "min_kb": 50,
+          "max_kb": 300
+        },
+        {
+          "doc": "Address proof (present and permanent)",
+          "format": "PDF",
+          "min_kb": 50,
+          "max_kb": 300
+        },
+        {
+          "doc": "NRI/OCI/foreigner proof (if applicable)",
+          "format": "PDF",
+          "min_kb": 50,
+          "max_kb": 300
+        }
+      ],
+      "cycle": 2026,
+      "source_url": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf"
+    },
+    "documents": [
+      "Aadhaar / DigiLocker for identity verification (or other ID proof)",
+      "APAAR ID (asked in 2026 form)",
+      "Class 10 certificate and marksheet",
+      "Category certificate (OBC-NCL central list / EWS / SC / ST) if claiming",
+      "Address proof",
+      "Passport and postcard size photos, signature, finger and thumb impressions",
+      "UDID/disability certificate if applicable",
+      "NRI/OCI embassy certificate if applicable"
+    ],
+    "events": [
+      {
+        "kind": "registration",
+        "title": "NEET (UG) 2026 online application (reference: 2026 cycle)",
+        "date": "2026-02-08",
+        "end_date": "2026-03-08",
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf",
+        "note": "2026 cycle dates; 2027 not announced."
+      },
+      {
+        "kind": "correction",
+        "title": "NEET (UG) 2026 correction window (2026 cycle)",
+        "date": "2026-03-10",
+        "end_date": "2026-03-12",
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf"
+      },
+      {
+        "kind": "exam",
+        "title": "NEET (UG) 2026 exam, 2-5 PM (2026 cycle; later re-conducted on 21 June 2026)",
+        "date": "2026-05-03",
+        "end_date": null,
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf"
+      },
+      {
+        "kind": "exam",
+        "title": "NEET (UG) 2026 re-examination (2026 cycle)",
+        "date": "2026-06-21",
+        "end_date": null,
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/07/20260716477215762.pdf"
+      },
+      {
+        "kind": "result",
+        "title": "NEET (UG) 2026 result declared (2026 cycle)",
+        "date": "2026-07-16",
+        "end_date": null,
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/07/20260716477215762.pdf"
+      }
+    ],
+    "exam_pattern": "(2026) Pen-and-paper, 180 MCQs (Physics 45, Chemistry 45, Biology 90), 720 marks, 3 hours, 2:00-5:00 PM IST, 13 languages. Pattern for 2027 not yet notified by NTA.",
+    "sources": [
+      "https://neet.nta.nic.in/",
+      "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf",
+      "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/07/20260716477215762.pdf",
+      "https://nta.ac.in/Download/Notice/Notice_20261026114247.pdf"
+    ]
+  },
+  {
+    "id": "nift",
+    "name": "NIFT Entrance Examination (NIFTEE) 2027",
+    "body": "National Testing Agency (NTA) on behalf of National Institute of Fashion Technology (NIFT)",
+    "official_url": "https://exams.nta.nic.in/niftee/",
+    "cycle": 2027,
+    "fee": {
+      "currency": "INR",
+      "note": "Open/Open-EWS/OBC-NCL: 2000 for one programme (B.Des or B.F.Tech), 3000 for both; SC/ST/PwD/PwBD: 500 for one, 750 for both; NRI/Foreign/OCI/PIO/SAARC 11,100. Late fee Rs 5000 extra. Bank charges extra.",
+      "open_one": 2000,
+      "open_two": 3000,
+      "sc_st_pwd_one": 500,
+      "sc_st_pwd_two": 750,
+      "nri": 11100,
+      "late_fee": 5000,
+      "source_url": "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/10/202610161124929715.pdf"
+    },
+    "eligibility_summary": "B.Des: passed/appearing 10+2 from recognised board (any stream). B.F.Tech: 10+2 with Mathematics (or 3-4 yr AICTE engineering diploma). Upper age limit for B.Des/B.F.Tech: below 24 years as on 1 August 2027 (5-year relaxation for SC/ST/PwD/PwBD). See NIFT Admission Guidelines 2027 for full criteria.",
+    "photo_spec": {
+      "photo": {
+        "min_kb": 10,
+        "max_kb": 200,
+        "width": null,
+        "height": null,
+        "format": "JPG/JPEG",
+        "notes": "Colour, 80% face incl. ears, no mask, white background; live photo also captured."
+      },
+      "signature": {
+        "min_kb": 10,
+        "max_kb": 50,
+        "width": null,
+        "height": null,
+        "format": "JPG/JPEG"
+      },
+      "other_uploads": [
+        {
+          "doc": "Disability/UDID certificate",
+          "format": "PDF",
+          "min_kb": 50,
+          "max_kb": 300
+        },
+        {
+          "doc": "Identity proof (if not using Aadhaar/DigiLocker)",
+          "format": "JPG/JPEG",
+          "min_kb": 10,
+          "max_kb": 200
+        }
+      ],
+      "source_url": "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/10/202610161124929715.pdf"
+    },
+    "documents": [
+      "MeriPehchaan / Aadhaar e-KYC",
+      "Class 10 and 12 details",
+      "Category certificate (EWS/OBC-NCL/SC/ST) if claiming",
+      "UDID card if PwD/PwBD",
+      "Photo and signature"
+    ],
+    "events": [
+      {
+        "kind": "registration",
+        "title": "NIFTEE 2027 online application (UG/PG regular), extended",
+        "date": "2026-10-16",
+        "end_date": "2026-11-24",
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/11/20261114479976305.pdf",
+        "note": "Originally 16 Nov; extended to 24 Nov 2026 by notice of 14 Nov 2026."
+      },
+      {
+        "kind": "late_registration",
+        "title": "Application with late fee Rs 5000 (extended)",
+        "date": "2026-11-25",
+        "end_date": "2026-11-29",
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/11/20261114479976305.pdf"
+      },
+      {
+        "kind": "correction",
+        "title": "Correction window (extended)",
+        "date": "2026-11-30",
+        "end_date": "2026-12-02",
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/11/20261114479976305.pdf"
+      },
+      {
+        "kind": "city_slip",
+        "title": "Advance city intimation slip",
+        "date": "2026-12-21",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/10/20261016429881227.pdf",
+        "note": "As per original schedule; check for revision after date extension."
+      },
+      {
+        "kind": "admit_card",
+        "title": "Admit card download",
+        "date": "2027-01-04",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/10/20261016429881227.pdf"
+      },
+      {
+        "kind": "exam",
+        "title": "NIFTEE 2027 (GAT in CBT, CAT pen-and-paper)",
+        "date": "2027-01-10",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://nta.ac.in/Download/Notice/Notice_20261026114247.pdf"
+      },
+      {
+        "kind": "result",
+        "title": "Stage 1 result (tentative Feb/Mar 2027)",
+        "date": "2027-02-15",
+        "end_date": "2027-03-31",
+        "confirmed": false,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/10/202610161124929715.pdf",
+        "note": "Bulletin says only February/March 2027; date shown is a placeholder range."
+      },
+      {
+        "kind": "interview",
+        "title": "Situation Test (B.Des) / NLEA studio test & interview (Mar/Apr 2027, tentative)",
+        "date": "2027-03-01",
+        "end_date": "2027-04-30",
+        "confirmed": false,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/10/202610161124929715.pdf"
+      },
+      {
+        "kind": "result",
+        "title": "Final result (1st week May 2027, tentative)",
+        "date": "2027-05-01",
+        "end_date": "2027-05-07",
+        "confirmed": false,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/10/202610161124929715.pdf"
+      }
+    ],
+    "exam_pattern": "B.Des: GAT (CBT) + CAT (pen-paper), shortlisted for Situation Test. B.F.Tech: GAT only. Candidates with Maths may apply for both.",
+    "sources": [
+      "https://exams.nta.nic.in/niftee/",
+      "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/10/202610161124929715.pdf",
+      "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/10/20261016429881227.pdf",
+      "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/11/20261114479976305.pdf",
+      "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/11/202611301540088775.pdf",
+      "https://nta.ac.in/Download/Notice/Notice_20261026114247.pdf",
+      "https://www.nift.ac.in/"
+    ]
+  },
+  {
+    "id": "cuet-ug",
+    "name": "Common University Entrance Test (UG)",
+    "body": "National Testing Agency (NTA)",
+    "official_url": "https://cuet.nta.nic.in/",
+    "cycle": 2026,
+    "cycle_note": "CUET (UG) 2027 bulletin NOT released as of 2026-12-09 and not in NTA's revised calendar (to April 2027). Facts below are from the 2026 bulletin.",
+    "fee": {
+      "currency": "INR",
+      "note": "2026 cycle, up to 3 subjects / each additional subject: General 1000/400; OBC-NCL/EWS 900/375; SC/ST/PwD/PwBD/third gender 800/350; centres outside India 4500/1800. Max 5 subjects.",
+      "cycle": 2026,
+      "source_url": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf"
+    },
+    "eligibility_summary": "(2026) No age limit for CUET (UG). Class 12 passed or appearing. Year-of-passing and subject/marks rules are set by each university (e.g. DU via CSAS). Choose up to 5 subjects (languages, domain subjects, General Aptitude Test) irrespective of Class 12 subjects, but match the target programme's requirements. OBC must be central-list NCL; state-list-only OBC must choose General.",
+    "photo_spec": {
+      "photo": {
+        "min_kb": 10,
+        "max_kb": 200,
+        "width": null,
+        "height": null,
+        "format": "JPG/JPEG",
+        "notes": "Colour, 80% face incl. ears, no mask, white background; live photo also captured."
+      },
+      "signature": {
+        "min_kb": 10,
+        "max_kb": 50,
+        "width": null,
+        "height": null,
+        "format": "JPG/JPEG"
+      },
+      "other_uploads": [
+        {
+          "doc": "Disability/UDID certificate",
+          "format": "PDF",
+          "min_kb": 50,
+          "max_kb": 300
+        },
+        {
+          "doc": "Identity proof (if not using Aadhaar/DigiLocker)",
+          "format": "JPG/JPEG",
+          "min_kb": 10,
+          "max_kb": 200
+        }
+      ],
+      "cycle": 2026,
+      "source_url": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf"
+    },
+    "documents": [
+      "Aadhaar/DigiLocker for identity verification",
+      "Class 10 and 12 details",
+      "Category certificate (central OBC-NCL/EWS/SC/ST)",
+      "UDID if PwD",
+      "Photo and signature",
+      "List of target universities/programmes and their required CUET subjects"
+    ],
+    "events": [
+      {
+        "kind": "registration",
+        "title": "CUET (UG) 2026 online application (2026 cycle reference)",
+        "date": "2026-01-03",
+        "end_date": "2026-01-30",
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf",
+        "note": "Fee payment up to 31 Jan 2026."
+      },
+      {
+        "kind": "correction",
+        "title": "CUET (UG) 2026 correction window (2026 cycle)",
+        "date": "2026-02-02",
+        "end_date": "2026-02-04",
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf"
+      },
+      {
+        "kind": "exam",
+        "title": "CUET (UG) 2026 exam window (2026 cycle; tentative in bulletin)",
+        "date": "2026-05-11",
+        "end_date": "2026-05-31",
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf"
+      },
+      {
+        "kind": "result",
+        "title": "CUET (UG) 2026 result/NTA scores declared (2026 cycle)",
+        "date": "2026-06-23",
+        "end_date": null,
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/06/20260623716111016.pdf",
+        "note": "Date inferred from upload path of official NTA result notice (scanned PDF)."
+      }
+    ],
+    "exam_pattern": "(2026) CBT; 37 subjects (13 languages, 23 domain, General Aptitude Test); 50 compulsory questions per paper, 60 minutes; +5 / -1.",
+    "sources": [
+      "https://cuet.nta.nic.in/",
+      "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf",
+      "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/06/20260623716111016.pdf"
+    ]
+  },
+  {
+    "id": "jee-advanced",
+    "name": "Joint Entrance Examination (Advanced) 2027",
+    "body": "IITs (Organising Institute for 2027: IIT Delhi), under Joint Admission Board",
+    "official_url": "https://jeeadv.ac.in/",
+    "cycle": 2027,
+    "fee": {
+      "currency": "INR",
+      "note": "Not yet announced for 2027 as of 2026-12-09.",
+      "confirmed": false
+    },
+    "eligibility_summary": "(Official 2027 criteria, posted 13 Nov 2026) Must satisfy all of: A1 be among top 2,50,000 in JEE (Main) 2027 B.E./B.Tech paper (category split OPEN 40.5%, GEN-EWS 10%, OBC-NCL 27%, SC 15%, ST 7.5%, 5% PwD horizontal); A2 born on or after 1 Oct 2002 (SC/ST/PwD: on or after 1 Oct 1997); A3 max two attempts in two consecutive years; A4 first appeared in Class XII (PCM compulsory) in 2026 or 2027 (2025 allowed only if board declared 2024-25 results on/after 12 June 2025); A5 not previously admitted to an IIT/IISc via JoSAA (rules apply for preparatory course and withdrawn seats). Foreign nationals/OCI-PIO(F) register directly without JEE Main.",
+    "photo_spec": {
+      "photo": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": null
+      },
+      "signature": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": null
+      },
+      "note": "2027 upload specifications not yet published."
+    },
+    "documents": [
+      "JEE (Main) 2027 roll number / qualification",
+      "Class 10 certificate (DOB proof)",
+      "Class 12 marksheet or admit card",
+      "Category certificates (GEN-EWS, OBC-NCL, SC, ST), PwD certificate as applicable",
+      "(Exact 2027 list not yet published)"
+    ],
+    "events": [
+      {
+        "kind": "exam",
+        "title": "JEE (Advanced) 2027 exam (Sunday)",
+        "date": "2027-05-23",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://jeeadv.ac.in/"
+      },
+      {
+        "kind": "registration",
+        "title": "JEE (Advanced) 2027 registration (dates not announced; follows JEE Main Session 2 result)",
+        "date": null,
+        "end_date": null,
+        "confirmed": false,
+        "source_url": "https://jeeadv.ac.in/"
+      }
+    ],
+    "sources": [
+      "https://jeeadv.ac.in/",
+      "https://jeeadv.ac.in/eligibility.html"
+    ]
+  },
+  {
+    "id": "clat",
+    "name": "Common Law Admission Test (CLAT) 2027 - UG",
+    "body": "Consortium of National Law Universities",
+    "official_url": "https://consortiumofnlus.ac.in/",
+    "cycle": 2027,
+    "fee": {
+      "currency": "INR",
+      "general_obc": 4000,
+      "sc_st_bpl_pwd": 3500,
+      "note": "Previous years' papers Rs 500 extra (optional). Bank charges extra. Non-refundable.",
+      "source_url": "https://consortiumofnlus.ac.in/clat-2027/ug-instructions.html"
+    },
+    "eligibility_summary": "No upper age limit. 10+2 or equivalent with at least 45% marks (40% for SC/ST/PwD). Candidates appearing in March/April 2027 may apply but must show pass evidence at admission. Indian nationals, NRIs, PIO and OCI may appear; foreign nationals not eligible. Exam is offline (pen and paper), 2 hours (2:40 for eligible PwD).",
+    "photo_spec": {
+      "photo": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": null,
+        "notes": "Front-facing recent passport photo with plain background; no attestation needed. Exact size limits not found on official instructions page."
+      },
+      "signature": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": null
+      },
+      "documents_format": "All certificates in PDF only",
+      "source_url": "https://consortiumofnlus.ac.in/clat-2027/ug-instructions.html"
+    },
+    "documents": [
+      "Personal mobile number and email (OTP verification)",
+      "Passport-size photograph (plain background)",
+      "Signature",
+      "Category certificate if SC/ST/OBC",
+      "PwD certificate from competent authority if applicable",
+      "BPL certificate from competent authority if applicable",
+      "Class 12 result at admission time"
+    ],
+    "events": [
+      {
+        "kind": "registration",
+        "title": "CLAT 2027 online application (closed)",
+        "date": "2026-08-03",
+        "end_date": "2026-10-31",
+        "confirmed": true,
+        "source_url": "https://consortiumofnlus.ac.in/clat-2027/ug-instructions.html"
+      },
+      {
+        "kind": "exam",
+        "title": "CLAT 2027 exam, 2:00-4:00 PM, offline",
+        "date": "2026-12-06",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://consortiumofnlus.ac.in/clat-2027/notifications/Press_Release_CLAT_2027.pdf"
+      },
+      {
+        "kind": "answer_key",
+        "title": "Provisional answer key (UG and PG) at 10 AM; objections till 10 AM 11 Dec 2026",
+        "date": "2026-12-09",
+        "end_date": "2026-12-11",
+        "confirmed": true,
+        "source_url": "https://images.assettype.com/barandbench/2026-12-07/3mfk6ua6/Consortium_of_NLUs_Notification_dated_December_6.pdf",
+        "note": "Consortium notification dated 6 Dec 2026, as hosted by Bar & Bench; not fetched from consortiumofnlus.ac.in directly (site is JS-rendered)."
+      },
+      {
+        "kind": "result",
+        "title": "CLAT 2027 result (date not officially confirmed; media report mid-December 2026)",
+        "date": null,
+        "end_date": null,
+        "confirmed": false,
+        "source_url": "https://consortiumofnlus.ac.in/"
+      },
+      {
+        "kind": "counselling",
+        "title": "CLAT 2027 counselling for 26 NLUs (schedule not yet confirmed)",
+        "date": null,
+        "end_date": null,
+        "confirmed": false,
+        "source_url": "https://consortiumofnlus.ac.in/"
+      }
+    ],
+    "exam_pattern": "Offline, 2 hours. Tie-break (UG): higher Legal Aptitude marks, then higher age, then draw of lots.",
+    "sources": [
+      "https://consortiumofnlus.ac.in/",
+      "https://consortiumofnlus.ac.in/clat-2027/ug-instructions.html",
+      "https://consortiumofnlus.ac.in/clat-2027/ug-eligibility.html",
+      "https://consortiumofnlus.ac.in/clat-2027/notifications/Press_Release_CLAT_2027.pdf",
+      "https://images.assettype.com/barandbench/2026-12-07/3mfk6ua6/Consortium_of_NLUs_Notification_dated_December_6.pdf"
+    ]
+  },
+  {
+    "id": "uceed",
+    "name": "Undergraduate Common Entrance Examination for Design (UCEED) 2027",
+    "body": "IIT Bombay (UCEED-CEED Office)",
+    "official_url": "https://www.uceed.iitb.ac.in/2027/",
+    "cycle": 2027,
+    "fee": {
+      "currency": "INR",
+      "female_all_categories": 2000,
+      "sc_st_pwd": 2000,
+      "rest": 4000,
+      "late_fee": 500,
+      "foreign_saarc_usd": 200,
+      "foreign_non_saarc_usd": 250,
+      "note": "Bank charges extra; late fee Rs 500 for registration after 5 Nov to 10 Nov 2026 5 PM. Non-refundable.",
+      "source_url": "https://www.uceed.iitb.ac.in/2027/registration.html"
+    },
+    "eligibility_summary": "All three: (1) born on or after 1 Oct 2002 (SC/ST/PwD: on or after 1 Oct 1997); (2) max two attempts in consecutive years; (3) first appeared in Class XII in 2026 or 2027 (any stream: Science, Commerce, Arts). Score valid one year. B.Des admission at IIT Bombay, Delhi, Guwahati, Hyderabad, Indore, Roorkee and IIITDM Jabalpur via joint process.",
+    "photo_spec": {
+      "photo": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": "JPEG (.jpg)",
+        "notes": "Recent colour full-frontal photo, head centred covering 70-80% of photo, taken within last 6 months. KB/pixel limits not stated in brochure."
+      },
+      "signature": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": "JPEG (.jpg)",
+        "notes": "Full signature on white paper"
+      },
+      "documents_format": "All certificates PDF only",
+      "source_url": "https://www.uceed.iitb.ac.in/2027/assets/downloads/docs/UCEED2027_Information_Brochure.pdf"
+    },
+    "documents": [
+      "Photo (.jpg) and signature (.jpg)",
+      "Proof of age: SSC certificate/passport/birth certificate (PDF)",
+      "2026 passouts: qualifying exam certificate (PDF)",
+      "2027 appearing: certificate from Principal/board official in Appendix 1 format (PDF)",
+      "Gazette notification if name differs from Class XII certificate",
+      "Category certificate in Central Govt format: OBC-NCL (App. 2), SC/ST (App. 3), EWS (App. 4), PwD UDID/Apps 5-9",
+      "Scribe/compensatory time request (App. 11) if needed",
+      "Passport/OCI/PIO card for foreign candidates"
+    ],
+    "events": [
+      {
+        "kind": "registration",
+        "title": "UCEED 2027 online registration with regular fee (extended)",
+        "date": "2026-10-01",
+        "end_date": "2026-11-05",
+        "confirmed": true,
+        "source_url": "https://www.uceed.iitb.ac.in/2027/important-dates.html"
+      },
+      {
+        "kind": "late_registration",
+        "title": "Registration with late fee (till 5 PM)",
+        "date": "2026-11-06",
+        "end_date": "2026-11-10",
+        "confirmed": true,
+        "source_url": "https://www.uceed.iitb.ac.in/2027/important-dates.html"
+      },
+      {
+        "kind": "admit_card",
+        "title": "Admit card download starts (1 PM)",
+        "date": "2027-01-01",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.uceed.iitb.ac.in/2027/important-dates.html"
+      },
+      {
+        "kind": "correction",
+        "title": "Last date to report admit card discrepancies (5 PM)",
+        "date": "2027-01-08",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.uceed.iitb.ac.in/2027/important-dates.html"
+      },
+      {
+        "kind": "exam",
+        "title": "UCEED 2027 exam, 9 AM-12 noon",
+        "date": "2027-01-17",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.uceed.iitb.ac.in/2027/important-dates.html"
+      },
+      {
+        "kind": "answer_key",
+        "title": "Draft answer key Part-A; comments till 21 Jan 5 PM",
+        "date": "2027-01-19",
+        "end_date": "2027-01-21",
+        "confirmed": true,
+        "source_url": "https://www.uceed.iitb.ac.in/2027/important-dates.html"
+      },
+      {
+        "kind": "answer_key",
+        "title": "Final answer key Part-A",
+        "date": "2027-01-26",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.uceed.iitb.ac.in/2027/important-dates.html"
+      },
+      {
+        "kind": "shortlist",
+        "title": "Shortlisting based on Part-A",
+        "date": "2027-02-04",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.uceed.iitb.ac.in/2027/important-dates.html"
+      },
+      {
+        "kind": "result",
+        "title": "UCEED 2027 results",
+        "date": "2027-03-06",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.uceed.iitb.ac.in/2027/important-dates.html"
+      },
+      {
+        "kind": "scorecard",
+        "title": "Score card download (till 31 Jul 2027)",
+        "date": "2027-03-10",
+        "end_date": "2027-07-31",
+        "confirmed": true,
+        "source_url": "https://www.uceed.iitb.ac.in/2027/important-dates.html"
+      },
+      {
+        "kind": "counselling",
+        "title": "B.Des application opens (per home page timeline)",
+        "date": "2027-03-15",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.uceed.iitb.ac.in/2027/"
+      },
+      {
+        "kind": "counselling",
+        "title": "Admission/seat allotment rounds begin (tentative)",
+        "date": "2027-04-21",
+        "end_date": null,
+        "confirmed": false,
+        "source_url": "https://www.uceed.iitb.ac.in/2027/",
+        "note": "Site says seat allotment dates are tentative."
+      }
+    ],
+    "exam_pattern": "3-hour centre-based exam; Part-A (computer-based) and Part-B (sketching/drawing, done by candidate). 30 exam cities; choose 3 in order of preference.",
+    "sources": [
+      "https://www.uceed.iitb.ac.in/2027/",
+      "https://www.uceed.iitb.ac.in/2027/important-dates.html",
+      "https://www.uceed.iitb.ac.in/2027/registration.html",
+      "https://www.uceed.iitb.ac.in/2027/eligibility-exam.html",
+      "https://www.uceed.iitb.ac.in/2027/assets/downloads/docs/UCEED2027_Information_Brochure.pdf"
+    ]
+  },
+  {
+    "id": "nid-dat",
+    "name": "NID Design Aptitude Test (DAT) 2027-28 - B.Des / 5.5-year M.Des (Integrated Pathway)",
+    "body": "National Institute of Design, Ahmedabad (common DAT for all NIDs)",
+    "official_url": "https://admissions.nid.edu/",
+    "cycle": 2027,
+    "fee": {
+      "currency": "INR",
+      "general_ews_obc": 3000,
+      "female_except_sc_st_pwd": 2000,
+      "sc_st": 1500,
+      "pwd": 500,
+      "third_gender": 500,
+      "overseas_usd": 125,
+      "note": "Common for all NIDs; bank charges extra; non-refundable. Card/net banking only.",
+      "source_url": "https://admissions.nid.edu/NIDA2027/download/BDES_IntegratedPathway_AdmissionsHandbook2027_28.pdf"
+    },
+    "eligibility_summary": "Age: General/Gen-EWS born on or after 1 July 2006; OBC-NCL/SC/ST on or after 1 July 2003; PwD on or after 1 July 2001; overseas on or after 1 July 2006. Education: passed or appearing in 10+2 in 2026-27, any stream; must pass in first attempt (no backlog/compartment) and submit marksheet by 15 July 2027. Programme: 5.5-year Professional Education M.Des (Integrated Pathway)/B.Des at NID Ahmedabad, Gandhinagar, Bengaluru, plus B.Des/integrated at NID Andhra Pradesh, Assam, Haryana, Madhya Pradesh.",
+    "photo_spec": {
+      "photo": {
+        "min_kb": 50,
+        "max_kb": 200,
+        "width": null,
+        "height": null,
+        "format": "JPG/JPEG",
+        "notes": "Colour passport-size photo taken at a professional studio; selfies/self-composed portraits not accepted."
+      },
+      "signature": {
+        "min_kb": 50,
+        "max_kb": 200,
+        "width": null,
+        "height": null,
+        "format": "JPG/JPEG"
+      },
+      "other_uploads": [
+        {
+          "doc": "Category certificate (EWS/OBC-NCL in central format, issued on/after 1 Apr 2026; SC/ST in candidate's name)",
+          "format": "PDF",
+          "min_kb": null,
+          "max_kb": 1024
+        },
+        {
+          "doc": "PwD certificate / UDID",
+          "format": "PDF",
+          "min_kb": null,
+          "max_kb": 1024
+        },
+        {
+          "doc": "Overseas: passport first and last page",
+          "format": "JPG/JPEG or PDF",
+          "min_kb": null,
+          "max_kb": 1024
+        }
+      ],
+      "source_url": "https://admissions.nid.edu/NIDA2027/download/BDES_IntegratedPathway_AdmissionsHandbook2027_28.pdf"
+    },
+    "documents": [
+      "Valid email and mobile (active till 31 Aug 2027)",
+      "Studio passport photo and signature (JPG, 50-200 kB)",
+      "EWS certificate (central format, issued on/after 1 Apr 2026, FY 2025-26 income, in candidate's name)",
+      "OBC-NCL certificate (central format, issued on/after 1 Apr 2026)",
+      "SC/ST certificate in candidate's name",
+      "Disability certificate/UDID if PwD",
+      "Third gender certificate/ID from transgender.dosje.gov.in if applicable",
+      "Class XII marksheet by 15 July 2027"
+    ],
+    "events": [
+      {
+        "kind": "registration",
+        "title": "Online application for DAT (B.Des/integrated); originally to 30 Nov, extended to 2 PM 1 Dec 2026 (closed)",
+        "date": "2026-09-10",
+        "end_date": "2026-12-01",
+        "confirmed": true,
+        "source_url": "https://admissions.nid.edu/NIDA2027/Default.aspx"
+      },
+      {
+        "kind": "correction",
+        "title": "Window to edit application form (closed)",
+        "date": "2026-12-01",
+        "end_date": "2026-12-03",
+        "confirmed": true,
+        "source_url": "https://admissions.nid.edu/NIDA2027/download/BDES_IntegratedPathway_AdmissionsHandbook2027_28.pdf"
+      },
+      {
+        "kind": "admit_card",
+        "title": "DAT Prelims admit card (4 PM)",
+        "date": "2026-12-10",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://admissions.nid.edu/NIDA2027/download/BDES_IntegratedPathway_AdmissionsHandbook2027_28.pdf"
+      },
+      {
+        "kind": "exam",
+        "title": "DAT Prelims exam (Sunday)",
+        "date": "2026-12-20",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://admissions.nid.edu/NIDA2027/download/BDES_IntegratedPathway_AdmissionsHandbook2027_28.pdf"
+      },
+      {
+        "kind": "correction",
+        "title": "One-time window to edit category certificate",
+        "date": "2027-02-16",
+        "end_date": "2027-02-28",
+        "confirmed": true,
+        "source_url": "https://admissions.nid.edu/NIDA2027/download/BDES_IntegratedPathway_AdmissionsHandbook2027_28.pdf"
+      },
+      {
+        "kind": "result",
+        "title": "DAT Prelims result (4 PM)",
+        "date": "2027-03-16",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://admissions.nid.edu/NIDA2027/download/BDES_IntegratedPathway_AdmissionsHandbook2027_28.pdf"
+      },
+      {
+        "kind": "other",
+        "title": "Re-totalling request for DAT Prelims",
+        "date": "2027-03-16",
+        "end_date": "2027-03-17",
+        "confirmed": true,
+        "source_url": "https://admissions.nid.edu/NIDA2027/download/BDES_IntegratedPathway_AdmissionsHandbook2027_28.pdf"
+      },
+      {
+        "kind": "exam",
+        "title": "DAT Mains (studio and in-person sensitivity tests) - dates to be announced",
+        "date": null,
+        "end_date": null,
+        "confirmed": false,
+        "source_url": "https://admissions.nid.edu/NIDA2027/download/BDES_IntegratedPathway_AdmissionsHandbook2027_28.pdf"
+      }
+    ],
+    "sources": [
+      "https://admissions.nid.edu/NIDA2027/Default.aspx",
+      "https://admissions.nid.edu/NIDA2027/download/BDES_IntegratedPathway_AdmissionsHandbook2027_28.pdf"
+    ]
+  },
+  {
+    "id": "ipmat-indore",
+    "name": "IPM Aptitude Test (IPMAT) - IIM Indore Five-Year Integrated Programme in Management",
+    "body": "Indian Institute of Management Indore",
+    "official_url": "https://iimidr.ac.in/programmes/academic-programmes/five-year-integrated-programme-in-management-ipm/ipm-admissions-details/",
+    "cycle": 2026,
+    "cycle_note": "IPM 2027-32 admission procedure NOT released as of 2026-12-09 (official page still shows 2026-31 documents). Facts are from the 2026-31 procedure.",
+    "fee": {
+      "currency": "INR",
+      "general_ews_obc": 4130,
+      "sc_st_pwd": 2065,
+      "note": "2026 cycle, inclusive of 18% GST; non-refundable.",
+      "cycle": 2026,
+      "source_url": "https://iimidr.ac.in/wp-content/uploads/2026/01/AdmissionProcedure_IPM-2026-31_-Domestic-Applicants.pdf"
+    },
+    "eligibility_summary": "(2026-31 batch) Born on or after 1 Aug 2006 (SC/ST/PwD on or after 1 Aug 2001); Class XII passed in 2024 or 2025 or appearing in 2026 (i.e. up to 2 previous years); Class X passed. Percentages computed on aggregate of all subjects. Selection: Aptitude Test (QA-MCQ, QA-Short Answer, VA; 40 min each) and Personal Interview; composite = 65% ATS + 35% PI. No category change after submission.",
+    "photo_spec": {
+      "photo": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": null
+      },
+      "signature": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": null
+      },
+      "note": "Upload specifications not stated in official 2026-31 admission procedure."
+    },
+    "documents": [
+      "Class X and XII marksheets (or appearing status)",
+      "NC-OBC / SC/ST certificate in IIM Indore formats",
+      "EWS certificate (format on site)",
+      "PwD certificate (Form V/VI/VII)",
+      "IB Indian Percentage Transcript for IB candidates",
+      "Scribe affidavit if needed"
+    ],
+    "events": [
+      {
+        "kind": "registration",
+        "title": "IPM 2026-31 online application (2026 cycle reference)",
+        "date": "2026-02-02",
+        "end_date": "2026-03-14",
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://iimidr.ac.in/wp-content/uploads/2026/01/AdmissionProcedure_IPM-2026-31_-Domestic-Applicants.pdf"
+      },
+      {
+        "kind": "exam",
+        "title": "IPM AT 2026, 2-4 PM (2026 cycle reference)",
+        "date": "2026-05-04",
+        "end_date": null,
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://iimidr.ac.in/wp-content/uploads/2026/01/AdmissionProcedure_IPM-2026-31_-Domestic-Applicants.pdf"
+      }
+    ],
+    "exam_pattern": "(2026) Three 40-minute sections in fixed order: QA (MCQ), QA (Short Answer, no negative), VA (MCQ); +4/-1. 39 test cities. Domestic intake 150.",
+    "sources": [
+      "https://iimidr.ac.in/programmes/academic-programmes/five-year-integrated-programme-in-management-ipm/ipm-admissions-details/",
+      "https://iimidr.ac.in/wp-content/uploads/2026/01/AdmissionProcedure_IPM-2026-31_-Domestic-Applicants.pdf"
+    ]
+  },
+  {
+    "id": "bitsat",
+    "name": "BITS Admission Test (BITSAT)",
+    "body": "Birla Institute of Technology and Science (BITS) Pilani",
+    "official_url": "https://admissions.bits-pilani.ac.in/",
+    "cycle": 2026,
+    "cycle_note": "BITSAT-2027 brochure NOT released as of 2026-12-09 (official site shows 2026 cycle closed). For reference, the 2026 application opened 15 Dec 2025.",
+    "fee": {
+      "currency": "INR",
+      "note": "2026 cycle (Indian/Nepal centres): one session male 3600, female/transgender 3100; both sessions male 5600, female/transgender 4600; adding Session 2 later male 2000, female/transgender 1500. Dubai centre 7250 (one) / 9250 (both).",
+      "cycle": 2026,
+      "source_url": "https://admissions.bits-pilani.ac.in/FD/downloads/BITSAT-2026_Brochure.pdf"
+    },
+    "eligibility_summary": "(2026 brochure) Class 12 (10+2) with Physics, Chemistry, Mathematics (Biology for B.Pharm/Env. Engg/M.Sc Bio), English proficiency, five subjects; aggregate at least 75% in PCM (or PCB) and at least 60% in each of P, C, M/B. Only students appearing in 12th in the current year or passed in the previous year are eligible (2026 cycle: 2026 or 2025; 2024 or earlier not eligible). Max two BITSAT attempts per cycle (Session 1 and 2; best score counts). Direct admission for state/central board toppers.",
+    "photo_spec": {
+      "photo": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": null
+      },
+      "signature": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": null
+      },
+      "note": "Not specified in 2026 brochure text extracted; photo and fingerprint captured at test centre."
+    },
+    "documents": [
+      "Class 10 and 12 details/marksheets (12th marks submitted later via admission application)",
+      "Photo and signature for online form (specs per portal)",
+      "Hall ticket and photo ID on test day"
+    ],
+    "events": [
+      {
+        "kind": "registration",
+        "title": "BITSAT-2026 application (2026 cycle reference)",
+        "date": "2025-12-15",
+        "end_date": "2026-03-19",
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://admissions.bits-pilani.ac.in/FD/downloads/BITSAT-2026_Brochure.pdf"
+      },
+      {
+        "kind": "exam",
+        "title": "BITSAT-2026 Session 1 (2026 cycle)",
+        "date": "2026-04-15",
+        "end_date": "2026-04-16",
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://admissions.bits-pilani.ac.in/FD/downloads/BITSAT-2026_Brochure.pdf"
+      },
+      {
+        "kind": "exam",
+        "title": "BITSAT-2026 Session 2 (2026 cycle)",
+        "date": "2026-05-25",
+        "end_date": "2026-05-27",
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://admissions.bits-pilani.ac.in/FD/downloads/BITSAT-2026_Brochure.pdf"
+      },
+      {
+        "kind": "counselling",
+        "title": "Apply for admission with 12th marks and programme preferences (2026 cycle)",
+        "date": "2026-04-29",
+        "end_date": "2026-06-03",
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://admissions.bits-pilani.ac.in/FD/downloads/BITSAT-2026_Brochure.pdf"
+      },
+      {
+        "kind": "counselling",
+        "title": "Admit/waitlist after Iteration I (2026 cycle)",
+        "date": "2026-06-20",
+        "end_date": null,
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://admissions.bits-pilani.ac.in/FD/downloads/BITSAT-2026_Brochure.pdf"
+      }
+    ],
+    "exam_pattern": "Online computer-based test; candidate books centre, date and slot.",
+    "sources": [
+      "https://www.bitsadmission.com/",
+      "https://admissions.bits-pilani.ac.in/",
+      "https://admissions.bits-pilani.ac.in/FD/downloads/BITSAT-2026_Brochure.pdf"
+    ]
+  },
+  {
+    "id": "mht-cet",
+    "name": "MHT-CET 2027 (PCM / PCB groups)",
+    "body": "State Common Entrance Test Cell, Maharashtra",
+    "official_url": "https://cetcell.mahacet.org/",
+    "cycle": 2027,
+    "cycle_note": "Only the tentative 2027 exam dates are officially out (press note 16 Nov 2026). Registration dates, fee and brochure for 2027 not yet released; fee/eligibility/photo specs below are from the MHT-CET 2026 brochure.",
+    "fee": {
+      "currency": "INR",
+      "note": "2026 cycle: General/OMS/J&K migrant 1300 per group per attempt (2600 for both attempts); Maharashtra reserved categories/PwD/orphan/transgender 1000 (2000 both attempts). Service charges extra.",
+      "cycle": 2026,
+      "source_url": "https://cetcell.mahacet.org/wp-content/uploads/2023/12/MHT-CET-2026-Information-Brochure-Updated-on-11.04.2026.pdf"
+    },
+    "eligibility_summary": "(2026 brochure) For B.E./B.Tech and B.Pharm/Pharm.D in Maharashtra: MHT-CET mandatory for Maharashtra State candidature (Types A-E) and minority candidature; All India candidates may use JEE (Main) (engineering) or NEET (pharmacy) scores instead. Category certificates, caste validity and NCL/EWS (state format) needed at CAP stage. Minimum Class 12 marks for admission are given in brochure Appendix 5 (not extractable as text); not confirmed here. 2027: two attempts for PCM and PCB; first attempt compulsory, second optional; best percentile counts.",
+    "photo_spec": {
+      "photo": {
+        "min_kb": 100,
+        "max_kb": 5120,
+        "width": null,
+        "height": null,
+        "format": null,
+        "notes": "2026 brochure: 2 x 2 inch (50 x 50 mm), colour, face covers 80%, full face front view, plain light/white background, no shadows, no tinted glasses."
+      },
+      "signature": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": null
+      },
+      "cycle": 2026,
+      "source_url": "https://cetcell.mahacet.org/wp-content/uploads/2023/12/MHT-CET-2026-Information-Brochure-Updated-on-11.04.2026.pdf"
+    },
+    "documents": [
+      "Aadhaar (authenticated via DigiLocker) with up-to-date photo/name/DOB",
+      "APAAR ID (verified via DigiLocker)",
+      "Photo meeting 2x2 inch spec",
+      "At CAP stage: caste certificate, caste validity certificate, non-creamy layer certificate, EWS certificate (Maharashtra format), domicile as per candidature type"
+    ],
+    "events": [
+      {
+        "kind": "exam",
+        "title": "MHT-CET 2027 PCB group - first attempt (tentative)",
+        "date": "2027-04-08",
+        "end_date": "2027-04-13",
+        "confirmed": true,
+        "source_url": "https://cetcell.mahacet.org/wp-content/uploads/2026/11/DATES-OF-COMMENCEMENT-OF-MAHA-CET-2027-16-NOV-2026.pdf",
+        "note": "CET Cell press note calls dates probable/tentative. Pairing of PCB dates read from the press note table (garbled Marathi PDF text) and matches media reports."
+      },
+      {
+        "kind": "exam",
+        "title": "MHT-CET 2027 PCM group - first attempt (tentative)",
+        "date": "2027-04-16",
+        "end_date": "2027-04-26",
+        "confirmed": true,
+        "source_url": "https://cetcell.mahacet.org/wp-content/uploads/2026/11/DATES-OF-COMMENCEMENT-OF-MAHA-CET-2027-16-NOV-2026.pdf",
+        "note": "Stated in press note headline; tentative."
+      },
+      {
+        "kind": "exam",
+        "title": "MHT-CET 2027 PCB group - second attempt, optional (tentative)",
+        "date": "2027-05-06",
+        "end_date": "2027-05-08",
+        "confirmed": true,
+        "source_url": "https://cetcell.mahacet.org/wp-content/uploads/2026/11/DATES-OF-COMMENCEMENT-OF-MAHA-CET-2027-16-NOV-2026.pdf",
+        "note": "Tentative; read from press note table."
+      },
+      {
+        "kind": "exam",
+        "title": "MHT-CET 2027 PCM group - second attempt, optional (tentative)",
+        "date": "2027-05-10",
+        "end_date": "2027-05-15",
+        "confirmed": true,
+        "source_url": "https://cetcell.mahacet.org/wp-content/uploads/2026/11/DATES-OF-COMMENCEMENT-OF-MAHA-CET-2027-16-NOV-2026.pdf",
+        "note": "Tentative; read from press note table."
+      },
+      {
+        "kind": "registration",
+        "title": "MHT-CET 2027 registration (dates not yet announced; 2026 cycle ran 10 Jan to 12 Feb 2026)",
+        "date": null,
+        "end_date": null,
+        "confirmed": false,
+        "source_url": "https://cetcell.mahacet.org/wp-content/uploads/2023/12/MHT-CET-2026-Information-Brochure-Updated-on-11.04.2026.pdf"
+      },
+      {
+        "kind": "result",
+        "title": "MHT-CET 2026 PCM first attempt result (2026 cycle reference)",
+        "date": "2026-06-15",
+        "end_date": null,
+        "confirmed": false,
+        "cycle": 2026,
+        "source_url": "https://cetcell.mahacet.org/wp-content/uploads/2026/06/Press-Note-MHT-CET-PCM-Group-1st-Attempt_-2026.pdf"
+      }
+    ],
+    "exam_pattern": "(2026) Online CBT, 3 hours; shifts 9 AM-12 PM or 2-5 PM.",
+    "sources": [
+      "https://cetcell.mahacet.org/",
+      "https://cetcell.mahacet.org/wp-content/uploads/2026/11/DATES-OF-COMMENCEMENT-OF-MAHA-CET-2027-16-NOV-2026.pdf",
+      "https://cetcell.mahacet.org/wp-content/uploads/2023/12/MHT-CET-2026-Information-Brochure-Updated-on-11.04.2026.pdf",
+      "https://cetcell.mahacet.org/wp-content/uploads/2026/06/Press-Note-MHT-CET-PCM-Group-1st-Attempt_-2026.pdf"
+    ]
+  },
+  {
+    "id": "ashoka",
+    "name": "Ashoka University Undergraduate Admissions (2027 intake)",
+    "body": "Ashoka University, Sonipat",
+    "official_url": "https://www.ashoka.edu.in/admissions/undergraduate-students/",
+    "cycle": 2027,
+    "fee": {
+      "currency": "INR",
+      "note": "Application fee not stated on the official UG admissions/timeline pages checked.",
+      "confirmed": false
+    },
+    "eligibility_summary": "Holistic, no cut-offs. Submit Class X, XI and XII scores (predicted XII if results pending), non-academic engagement, personal essays. Mandatory in-person assessments in the same round: On-the-Spot Essay plus Ashoka Aptitude Assessment (or Ashoka Mathematics Challenge). Optional SAT/ACT/CUET/JEE Main scores. Shortlisted candidates interviewed. Need-based scholarship form enabled after firm offer.",
+    "photo_spec": {
+      "photo": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": null
+      },
+      "signature": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": null
+      },
+      "note": "Not specified on official pages checked."
+    },
+    "documents": [
+      "Class X transcript (mandatory)",
+      "Class XI scores (official or on school letterhead attested by principal/counsellor)",
+      "Class XII board result if available, else predicted scores",
+      "Certificates for non-academic activities",
+      "Personal email address (Gmail/Yahoo/personal domain)",
+      "Government photo ID and hall ticket on assessment day",
+      "Optional: SAT (DI code 7343), ACT, CUET, JEE Main scores"
+    ],
+    "events": [
+      {
+        "kind": "registration",
+        "title": "Round 1 application deadline (forms opened 7 Oct 2026)",
+        "date": "2026-10-07",
+        "end_date": "2026-11-23",
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "exam",
+        "title": "Round 1 mandatory assessments (in person)",
+        "date": "2026-12-06",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "result",
+        "title": "Round 1 decision notification",
+        "date": "2027-02-03",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "fee_deadline",
+        "title": "Round 1 offer confirmation fee deadline",
+        "date": "2027-03-03",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "registration",
+        "title": "Round 2 application deadline",
+        "date": null,
+        "end_date": "2027-01-20",
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "exam",
+        "title": "Round 2 mandatory assessments",
+        "date": "2027-01-31",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "result",
+        "title": "Round 2 decision notification",
+        "date": "2027-04-14",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "fee_deadline",
+        "title": "Round 2 offer confirmation fee deadline",
+        "date": "2027-05-10",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "registration",
+        "title": "Round 3 application deadline",
+        "date": null,
+        "end_date": "2027-04-14",
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "exam",
+        "title": "Round 3 mandatory assessments",
+        "date": "2027-04-25",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "result",
+        "title": "Round 3 decision notification",
+        "date": "2027-06-07",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "registration",
+        "title": "Round 4 application deadline (Round 4 dates subject to change)",
+        "date": null,
+        "end_date": "2027-05-23",
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "exam",
+        "title": "Round 4 mandatory assessments (subject to change)",
+        "date": "2027-05-30",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "result",
+        "title": "Round 4 decision notification (subject to change)",
+        "date": "2027-06-30",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "other",
+        "title": "Last date of admission",
+        "date": "2027-08-02",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      },
+      {
+        "kind": "other",
+        "title": "Semester commencement (subject to change)",
+        "date": "2027-08-18",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.ashoka.edu.in/undergraduate-admissions-timelines/"
+      }
+    ],
+    "notes": "An earlier Ashoka Mathematics Challenge (AMC) round had a 15 Sep 2026 deadline and 7 Oct 2026 decisions (already past).",
+    "sources": [
+      "https://www.ashoka.edu.in/admissions/undergraduate-students/",
+      "https://www.ashoka.edu.in/undergraduate-admissions-timelines/",
+      "https://www.ashoka.edu.in/undergraduate-programme-holistic-admissions-and-process/"
+    ]
+  },
+  {
+    "id": "flame",
+    "name": "FLAME University UG Admissions (FEAT) 2027 - B.A., B.Sc., BBA, BBA(CM) Hons.",
+    "body": "FLAME University, Pune",
+    "official_url": "https://www.flame.edu.in/admissions/ug",
+    "cycle": 2027,
+    "fee": {
+      "currency": "INR",
+      "application_fee": 2000,
+      "note": "Non-refundable; online, DD, or counsellor scratch card.",
+      "source_url": "https://www.flame.edu.in/admissions/ug/admission-procedure"
+    },
+    "eligibility_summary": "Passed Class 12 (or equivalent: IB Diploma, A-levels with conditions, accredited US high school diploma, or UGC equivalence). Current Class 12 students may apply but must show pass proof before 30 Sep 2027. Must be under 21 years of age as on 31 July 2027. Mathematics in Class 12 required for CS, Applied Maths, CS & Design, Data Science & Economics majors. Admission test mandatory: FEAT, or SAT/ACT/JEE (Main) Paper 1 (current year) scores. Selection also uses essay, online interview, academics, extracurriculars, SOP.",
+    "photo_spec": {
+      "photo": {
+        "min_kb": null,
+        "max_kb": 5120,
+        "width": null,
+        "height": null,
+        "format": "JPG or PNG",
+        "notes": "Recent passport-size photo, under 5 MB"
+      },
+      "signature": {
+        "min_kb": null,
+        "max_kb": null,
+        "width": null,
+        "height": null,
+        "format": null
+      },
+      "source_url": "https://www.flame.edu.in/admissions/ug/admission-procedure"
+    },
+    "documents": [
+      "Class 10 marksheet and passing certificate (self-attested scans)",
+      "Class 12 marksheet and passing certificate (if passed)",
+      "SAT (DI code 6784) / ACT (code 8974) / JEE Main Paper 1 scorecard if using instead of FEAT",
+      "Other certificates/testimonials (optional)",
+      "Original Aadhaar, PAN or passport during online assessment"
+    ],
+    "events": [
+      {
+        "kind": "registration",
+        "title": "Early Decision Online Cycle application deadline",
+        "date": null,
+        "end_date": "2026-11-29",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "exam",
+        "title": "Early Decision cycle FEAT (online)",
+        "date": "2026-12-04",
+        "end_date": "2026-12-06",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "interview",
+        "title": "Early Decision cycle personal interviews",
+        "date": "2026-12-11",
+        "end_date": "2026-12-13",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "result",
+        "title": "Early Decision cycle result",
+        "date": "2027-01-12",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "registration",
+        "title": "Online Cycle I application deadline",
+        "date": null,
+        "end_date": "2027-01-03",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "exam",
+        "title": "Cycle I FEAT",
+        "date": "2027-01-08",
+        "end_date": "2027-01-10",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "interview",
+        "title": "Cycle I interviews",
+        "date": "2027-01-15",
+        "end_date": "2027-01-17",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "result",
+        "title": "Cycle I result",
+        "date": "2027-02-10",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "registration",
+        "title": "Online Cycle II application deadline",
+        "date": null,
+        "end_date": "2027-02-01",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "exam",
+        "title": "Cycle II FEAT",
+        "date": "2027-02-05",
+        "end_date": "2027-02-07",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "interview",
+        "title": "Cycle II interviews",
+        "date": "2027-02-12",
+        "end_date": "2027-02-14",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "result",
+        "title": "Cycle II result",
+        "date": "2027-03-16",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "registration",
+        "title": "Online Cycle III application deadline",
+        "date": null,
+        "end_date": "2027-03-28",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "exam",
+        "title": "Cycle III FEAT",
+        "date": "2027-04-02",
+        "end_date": "2027-04-04",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "interview",
+        "title": "Cycle III interviews",
+        "date": "2027-04-09",
+        "end_date": "2027-04-11",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "result",
+        "title": "Cycle III result",
+        "date": "2027-05-04",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "registration",
+        "title": "Online Cycle IV application deadline (early FEAT option 16-18 Apr 2027 with decision by 25 May)",
+        "date": null,
+        "end_date": "2027-05-02",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "exam",
+        "title": "Cycle IV FEAT",
+        "date": "2027-05-04",
+        "end_date": "2027-05-07",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "interview",
+        "title": "Cycle IV interviews",
+        "date": "2027-05-10",
+        "end_date": "2027-05-13",
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      },
+      {
+        "kind": "result",
+        "title": "Cycle IV result",
+        "date": "2027-06-09",
+        "end_date": null,
+        "confirmed": true,
+        "source_url": "https://www.flame.edu.in/admissions/ug/admission-schedule"
+      }
+    ],
+    "exam_pattern": "FEAT: online MCQ, 120 min; Verbal 40 Q (50 marks), Reasoning 20 Q (40), Quant 20 Q (30), GK 20 Q (20). Plus 20-minute on-the-spot essay (200-250 words) and online interview. Site notes dates may change.",
+    "sources": [
+      "https://www.flame.edu.in/admissions/ug",
+      "https://www.flame.edu.in/admissions/ug/admission-schedule",
+      "https://www.flame.edu.in/admissions/ug/minimum-eligibility",
+      "https://www.flame.edu.in/admissions/ug/admission-procedure",
+      "https://www.flame.edu.in/admissions/ug/selection-process"
+    ]
+  }
+]

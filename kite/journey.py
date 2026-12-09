@@ -61,6 +61,12 @@ def compute(s):
         actions.append({"title": "Shortlist 2–3 paths you like", "why": "Kite turns them into exams, colleges and a plan", "tab": "explore"})
     if shortlist and not exams:
         actions.append({"title": "Track the entrance exams for your shortlist", "why": "So you never miss a registration date", "tab": "explore"})
+    # calibre first: college suggestions stay hidden until Kite knows the student's level
+    if s.get("stream") and (s.get("class_level") or 12) >= 12:
+        from . import calibre
+        if not calibre.summary(s)["has_signal"]:
+            actions.append({"title": "Find your level: log a full mock or take the 10-minute test",
+                            "why": "Kite suggests colleges only once it knows where you stand", "tab": "explore", "urgent": False})
     # dated actions from the calendar
     if exams:
         marks = ",".join("?" * len(exams))

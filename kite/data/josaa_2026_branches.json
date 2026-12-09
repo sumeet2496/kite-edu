@@ -1,0 +1,3994 @@
+{
+"about": "JoSAA 2026 final round (Round 5), OPEN gender-neutral closing ranks, as republished by jeeinfo.in (cites josaa.nic.in). Read 9 Dec 2026.",
+"year": 2026,
+"round": 5,
+"rows": [
+{
+"college_id": "nitt",
+"programme": "Electrical and Electronics Engineering",
+"quota": "OS",
+"closing": 5432,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitt",
+"programme": "Electrical and Electronics Engineering",
+"quota": "HS",
+"closing": 7904,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitk",
+"programme": "Electrical and Electronics Engineering",
+"quota": "OS",
+"closing": 6798,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitk",
+"programme": "Electrical and Electronics Engineering",
+"quota": "HS",
+"closing": 8253,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitw",
+"programme": "Electrical and Electronics Engineering",
+"quota": "OS",
+"closing": 8545,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitw",
+"programme": "Electrical and Electronics Engineering",
+"quota": "HS",
+"closing": 10906,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitw",
+"programme": "Electrical and Electronics Engineering (Electric Mobility)",
+"quota": "OS",
+"closing": 8816,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitw",
+"programme": "Electrical and Electronics Engineering (Electric Mobility)",
+"quota": "HS",
+"closing": 11683,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitrkl",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 10108,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitrkl",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 19804,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "mnnit",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 11845,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "mnnit",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 13740,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitc",
+"programme": "Electrical and Electronics Engineering",
+"quota": "OS",
+"closing": 12016,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitc",
+"programme": "Electrical and Electronics Engineering",
+"quota": "HS",
+"closing": 17257,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "mnit",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 14833,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "mnit",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 15275,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitdelhi",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 15419,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitdelhi",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 24823,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "vnit",
+"programme": "Electrical and Electronics Engineering",
+"quota": "OS",
+"closing": 16433,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "vnit",
+"programme": "Electrical and Electronics Engineering",
+"quota": "HS",
+"closing": 16975,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitjsr",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 19619,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitjsr",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 23346,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 19840,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 25560,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Electrical Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "OS",
+"closing": 19995,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Electrical Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "HS",
+"closing": 27461,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "svnit",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 20241,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "svnit",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 24595,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "manit",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 21581,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "manit",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 22147,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitdgp",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 21927,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitdgp",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 25812,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "manit",
+"programme": "Electrical Engineering with E Mobility",
+"quota": "OS",
+"closing": 21998,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "manit",
+"programme": "Electrical Engineering with E Mobility",
+"quota": "HS",
+"closing": 26834,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitj",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 22194,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitj",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 31967,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitgoa",
+"programme": "Electrical and Electronics Engineering",
+"quota": "OS",
+"closing": 25142,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitgoa",
+"programme": "Electrical and Electronics Engineering",
+"quota": "HS",
+"closing": 78646,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nith",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 26772,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nith",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 59319,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nits",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 27014,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nits",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 54567,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitp",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 27263,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitp",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 34646,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitrr",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 28264,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitrr",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 55851,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "manit",
+"programme": "Energy and Electrical Vehicle Engineering",
+"quota": "OS",
+"closing": 28857,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "manit",
+"programme": "Energy and Electrical Vehicle Engineering",
+"quota": "HS",
+"closing": 33137,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitp",
+"programme": "Electrical Engineering with Specialization In Power System Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "OS",
+"closing": 30621,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitp",
+"programme": "Electrical Engineering with Specialization In Power System Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "HS",
+"closing": 36947,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitpy",
+"programme": "Electrical and Electronics Engineering",
+"quota": "OS",
+"closing": 34254,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitpy",
+"programme": "Electrical and Electronics Engineering",
+"quota": "HS",
+"closing": 127886,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nituk",
+"programme": "Electrical and Electronics Engineering",
+"quota": "OS",
+"closing": 35964,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nituk",
+"programme": "Electrical and Electronics Engineering",
+"quota": "HS",
+"closing": 51567,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitap",
+"programme": "Electrical and Electronics Engineering",
+"quota": "OS",
+"closing": 36963,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitap",
+"programme": "Electrical and Electronics Engineering",
+"quota": "HS",
+"closing": 37029,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitagartala",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 37813,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitagartala",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 172617,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitsri",
+"programme": "Electrical Engineering",
+"quota": "OS",
+"closing": 43664,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitmeghalaya",
+"programme": "Electrical and Electronics Engineering",
+"quota": "OS",
+"closing": 44300,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitmeghalaya",
+"programme": "Electrical and Electronics Engineering",
+"quota": "HS",
+"closing": 151607,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iiitg",
+"programme": "Electrical and Electronics Engineering",
+"quota": "AI",
+"closing": 17551,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "pec",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 29737,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "pec",
+"programme": "Electrical Engineering",
+"quota": "HS",
+"closing": 62167,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitb",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 411,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitd",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 612,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitm",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 749,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitd",
+"programme": "Electrical Engineering (Power and Automation)",
+"quota": "AI",
+"closing": 823,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitb",
+"programme": "Electrical Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "AI",
+"closing": 844,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitk",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 1171,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iith",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 1714,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iith",
+"programme": "Electrical Engineering (IC Design and Technology)",
+"quota": "AI",
+"closing": 1896,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitkgp",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 2190,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitg",
+"programme": "Electronics and Electrical Engineering",
+"quota": "AI",
+"closing": 2247,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitr",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 2269,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iiti",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 3350,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitd",
+"programme": "Abu Dhabi Campus - Electrical Engineering",
+"quota": "AI",
+"closing": 3436,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitbhu",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 3879,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitgn",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 4007,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitrpr",
+"programme": "Electrical Engineering (Integrated Circuit Design and Technology)",
+"quota": "AI",
+"closing": 5083,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitrpr",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 6599,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitj",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 7713,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitp",
+"programme": "Electrical and Electronics Engineering",
+"quota": "AI",
+"closing": 7827,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitmandi",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 7947,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitism",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 8319,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitbbs",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 8668,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitp",
+"programme": "B.Tech (Electrical and Electronics Engineering) - MBA (IIM Bodh Gaya) \u00b7 5 yr \u00b7 Bachelor of Technology and MBA (Dual Degree)",
+"quota": "AI",
+"closing": 9366,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iittp",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 9677,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitpkd",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 10926,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitgoa",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 11097,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitdh",
+"programme": "Electrical and Electronics Engineering",
+"quota": "AI",
+"closing": 11099,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitjammu",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 11188,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "iitbhilai",
+"programme": "Electrical Engineering",
+"quota": "AI",
+"closing": 11934,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electrical/"
+},
+{
+"college_id": "nitt",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 8754,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitt",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 14015,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitk",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 12307,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitk",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 14997,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitw",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 14049,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitw",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 17462,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitrkl",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 14593,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitrkl",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 24497,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitkkr",
+"programme": "ROBOTICS & AUTOMATION",
+"quota": "OS",
+"closing": 16848,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitkkr",
+"programme": "ROBOTICS & AUTOMATION",
+"quota": "HS",
+"closing": 25611,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitc",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 18652,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitc",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 23354,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "mnit",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 18965,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "mnit",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 20624,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitdelhi",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 20132,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitdelhi",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 33057,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "mnnit",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 22289,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "mnnit",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 23943,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "vnit",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 23449,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "vnit",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 22724,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Mechanical Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "OS",
+"closing": 23765,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Mechanical Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "HS",
+"closing": 34708,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 25943,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 32592,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitp",
+"programme": "Mechatronics and Automation Engineering",
+"quota": "OS",
+"closing": 28690,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitp",
+"programme": "Mechatronics and Automation Engineering",
+"quota": "HS",
+"closing": 38586,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "svnit",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 28905,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "svnit",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 32673,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitjsr",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 28909,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitjsr",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 33960,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitgoa",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 31138,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitgoa",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 77482,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "manit",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 31290,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "manit",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 33267,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitdgp",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 31451,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitdgp",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 33194,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitj",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 32242,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitj",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 43921,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nith",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 33766,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nith",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 71912,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nits",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 35897,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nits",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 67751,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitrr",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 37644,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitrr",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 66385,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitp",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 37779,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitp",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 42495,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitpy",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 40048,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitpy",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 169669,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitp",
+"programme": "Mechanical Engineering with Specialization in Manufacturing and Industrial Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "OS",
+"closing": 41809,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitp",
+"programme": "Mechanical Engineering with Specialization in Manufacturing and Industrial Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "HS",
+"closing": 49637,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nituk",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 42525,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nituk",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 62180,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitap",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 44088,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitap",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 43413,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitagartala",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 44427,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitagartala",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 253448,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitsri",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 47917,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitmeghalaya",
+"programme": "Mechanical Engineering",
+"quota": "OS",
+"closing": 50947,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitmeghalaya",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 226660,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iiitdmj",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 41275,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iiitdmk",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 45984,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "pec",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 41505,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "pec",
+"programme": "Mechanical Engineering",
+"quota": "HS",
+"closing": 85261,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitb",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 1900,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitd",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 2205,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitm",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 2619,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitk",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 3178,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitr",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 4453,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitkgp",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 4588,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iith",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 4767,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitg",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 5642,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitgn",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 7236,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iiti",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 7561,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitbhu",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 8010,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitp",
+"programme": "B.Tech (Mechanical Engineering) - MBA (IIM Mumbai) \u00b7 5 yr \u00b7 Bachelor of Technology and MBA (Dual Degree)",
+"quota": "AI",
+"closing": 9006,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitrpr",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 10069,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitp",
+"programme": "B. Tech. (ME) - M. Tech. in Mechatronics \u00b7 5 yr \u00b7 B.Tech. + M.Tech./MS (Dual Degree)",
+"quota": "AI",
+"closing": 10711,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitj",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 10844,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitmandi",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 11085,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitism",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 11303,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitbbs",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 12064,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitp",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 12088,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitbhilai",
+"programme": "Mechatronics Engineering",
+"quota": "AI",
+"closing": 12519,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iittp",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 12618,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitjammu",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 14123,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitgoa",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 14290,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitpkd",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 14360,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitbhilai",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 15260,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "iitdh",
+"programme": "Mechanical Engineering",
+"quota": "AI",
+"closing": 15332,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/mechanical/"
+},
+{
+"college_id": "nitt",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 20111,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitt",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 29391,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitk",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 23975,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitk",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 33461,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitrkl",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 26464,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitrkl",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 29440,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitw",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 26626,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitw",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 32717,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitdelhi",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 32027,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitdelhi",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 44487,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "mnit",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 34145,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "mnit",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 29378,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "mnnit",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 34311,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "mnnit",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 33895,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitc",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 34315,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitc",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 36432,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "vnit",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 37933,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "vnit",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 41858,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 40050,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 48756,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Civil Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "OS",
+"closing": 40535,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Civil Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "HS",
+"closing": 46081,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitjsr",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 43238,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitjsr",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 49950,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitdgp",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 43724,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitdgp",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 47820,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "manit",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 44428,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "manit",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 47889,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "svnit",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 44740,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "svnit",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 47595,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitj",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 46085,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitj",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 62072,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitgoa",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 46260,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitgoa",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 78113,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nith",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 48638,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nith",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 104617,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitrr",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 49598,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitrr",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 86929,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nits",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 50179,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nits",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 78700,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitp",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 50873,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitp",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 50880,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nituk",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 51417,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nituk",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 68634,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitp",
+"programme": "Civil Engineering with Specialization in Construction Technology and Management \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "OS",
+"closing": 51933,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitp",
+"programme": "Civil Engineering with Specialization in Construction Technology and Management \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "HS",
+"closing": 54546,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitpy",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 52613,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitpy",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 248297,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitap",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 53408,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitap",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 55593,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitagartala",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 57920,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitagartala",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 291086,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitmeghalaya",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 58913,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitmeghalaya",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 230791,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitsri",
+"programme": "Civil Engineering",
+"quota": "OS",
+"closing": 59039,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "pec",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 58279,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "pec",
+"programme": "Civil Engineering",
+"quota": "HS",
+"closing": 124344,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitb",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 4417,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitd",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 4901,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitm",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 6225,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitk",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 7177,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitr",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 7765,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitkgp",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 8816,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iith",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 8928,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitg",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 9883,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iiti",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 11604,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitbhu",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 12331,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitgn",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 12508,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitrpr",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 14538,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitp",
+"programme": "B.Tech (Civil Engineering) - MBA (IIM Bodh Gaya) \u00b7 5 yr \u00b7 Bachelor of Technology and MBA (Dual Degree)",
+"quota": "AI",
+"closing": 15115,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitism",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 15329,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitj",
+"programme": "Civil and Infrastructure Engineering",
+"quota": "AI",
+"closing": 15583,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitmandi",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 15702,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitp",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 16097,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitbbs",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 16868,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iittp",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 17682,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitdh",
+"programme": "Civil and Infrastructure Engineering",
+"quota": "AI",
+"closing": 17968,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitpkd",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 18196,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "iitjammu",
+"programme": "Civil Engineering",
+"quota": "AI",
+"closing": 18245,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/civil/"
+},
+{
+"college_id": "nitt",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 3285,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitt",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 5142,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitk",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 3947,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitk",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 5652,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitw",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 4623,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitw",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 6867,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitw",
+"programme": "Electronics and Communication Engineering (VLSI Design and Technology)",
+"quota": "OS",
+"closing": 5127,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitw",
+"programme": "Electronics and Communication Engineering (VLSI Design and Technology)",
+"quota": "HS",
+"closing": 7636,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitrkl",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 5456,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitrkl",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 12295,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitc",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 8179,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitc",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 11625,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "mnnit",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 8904,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "mnnit",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 10605,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "mnit",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 9309,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "mnit",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 10646,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "vnit",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 11029,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "vnit",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 12731,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitdelhi",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 11803,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitdelhi",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 14303,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitjsr",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 13322,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitjsr",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 17395,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitdelhi",
+"programme": "VLSI Design and Technology",
+"quota": "OS",
+"closing": 13355,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitdelhi",
+"programme": "VLSI Design and Technology",
+"quota": "HS",
+"closing": 17215,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "vnit",
+"programme": "Electronics Engineering (VLSI Design and Technology)",
+"quota": "OS",
+"closing": 13465,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "vnit",
+"programme": "Electronics Engineering (VLSI Design and Technology)",
+"quota": "HS",
+"closing": 15766,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 13924,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 18218,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Electronics and Communication Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "OS",
+"closing": 14420,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Electronics and Communication Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "HS",
+"closing": 18681,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "svnit",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 14985,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "svnit",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 15896,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "manit",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 15284,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "manit",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 18263,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "svnit",
+"programme": "Electronics and VLSI Engineering",
+"quota": "OS",
+"closing": 16256,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "svnit",
+"programme": "Electronics and VLSI Engineering",
+"quota": "HS",
+"closing": 20653,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitdgp",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 16370,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitdgp",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 19376,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Microelectronics & VLSI Engineering",
+"quota": "OS",
+"closing": 16501,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Microelectronics & VLSI Engineering",
+"quota": "HS",
+"closing": 21904,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitj",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 17389,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitj",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 26029,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitj",
+"programme": "Electronics and VLSI Engineering",
+"quota": "OS",
+"closing": 17649,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitj",
+"programme": "Electronics and VLSI Engineering",
+"quota": "HS",
+"closing": 27414,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nith",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 19290,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nith",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 41614,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nits",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 20008,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nits",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 38785,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitgoa",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 20060,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitgoa",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 43967,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitrr",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 21605,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitrr",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 45393,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitp",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 21828,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitp",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 25462,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nith",
+"programme": "Electronics and Communication Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "OS",
+"closing": 21979,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nith",
+"programme": "Electronics and Communication Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "HS",
+"closing": 47535,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitp",
+"programme": "Electronics Engineering (VLSI Design and Technology)",
+"quota": "OS",
+"closing": 23540,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitp",
+"programme": "Electronics Engineering (VLSI Design and Technology)",
+"quota": "HS",
+"closing": 30276,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitp",
+"programme": "Electronics and Communication Engineering with Specialization in Microelectronics and VLSI System Design \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "OS",
+"closing": 24120,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitp",
+"programme": "Electronics and Communication Engineering with Specialization in Microelectronics and VLSI System Design \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "HS",
+"closing": 29953,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitpy",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 26110,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitpy",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 87306,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nituk",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 28521,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nituk",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 39350,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitap",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 29569,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitap",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 29157,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitagartala",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 30204,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitagartala",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 115963,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitmeghalaya",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 34994,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitmeghalaya",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 149045,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitsri",
+"programme": "Electronics and Communication Engineering",
+"quota": "OS",
+"closing": 35590,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iiita",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 7804,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iiita",
+"programme": "Electronics and Communication Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "AI",
+"closing": 8540,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iiitdmj",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 19578,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iiitdmk",
+"programme": "B.Tech. in Electronics and Communication Engineering and M.Tech. in Microelectronics and VLSI Systems \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "AI",
+"closing": 26909,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iiitp",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 27027,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iiitdmk",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 27102,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iiitsri",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 29473,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iiitdmk",
+"programme": "B.Tech. in Electronics and Communication Engineering and M.Tech. in Communication Systems \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "AI",
+"closing": 30449,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iiitp",
+"programme": "Microelectronics and VLSI Design",
+"quota": "AI",
+"closing": 30683,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iiitn",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 37473,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iiitn",
+"programme": "Electronics and Communication Engineering (Internet of Things)",
+"quota": "AI",
+"closing": 37995,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iiitkota",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 39667,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iiitv",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 40423,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "pec",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 21759,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "pec",
+"programme": "Electronics and Communication Engineering",
+"quota": "HS",
+"closing": 46637,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "pec",
+"programme": "Electronics Engineering (VLSI Design and Technology)",
+"quota": "AI",
+"closing": 22965,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "pec",
+"programme": "Electronics Engineering (VLSI Design and Technology)",
+"quota": "HS",
+"closing": 49932,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitr",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 1541,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitkgp",
+"programme": "Electronics and Electrical Communication Engineering",
+"quota": "AI",
+"closing": 1660,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitg",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 1988,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitbhu",
+"programme": "Electronics Engineering",
+"quota": "AI",
+"closing": 2809,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitism",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 5925,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitp",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 6026,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitj",
+"programme": "Electronics Engineering",
+"quota": "AI",
+"closing": 6110,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitbbs",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 6314,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitmandi",
+"programme": "B.Tech in Microelectronics & VLSI",
+"quota": "AI",
+"closing": 6316,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitp",
+"programme": "B. Tech. (ECE) -M. Tech. in VLSI \u00b7 5 yr \u00b7 B.Tech. + M.Tech./MS (Dual Degree)",
+"quota": "AI",
+"closing": 6809,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitp",
+"programme": "B.Tech. in Electronics and Communication Engineering and M.Tech. in Communication Systems \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "AI",
+"closing": 6950,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitp",
+"programme": "B.Tech (Electronics and Communication Engineering) - MBA in Hospital and Healthcare Management (IIM Bodh Gaya) \u00b7 5 yr \u00b7 Bachelor of Technology and MBA (Dual Degree)",
+"quota": "AI",
+"closing": 8829,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitdh",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 9848,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "iitbhilai",
+"programme": "Electronics and Communication Engineering",
+"quota": "AI",
+"closing": 9962,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/electronics-communication/"
+},
+{
+"college_id": "nitt",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 13406,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitt",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 18241,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitk",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 15093,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitk",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 18335,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitw",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 18989,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitw",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 25160,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitrkl",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 19887,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitrkl",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 28354,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitrkl",
+"programme": "Chemical Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "OS",
+"closing": 22467,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitrkl",
+"programme": "Chemical Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "HS",
+"closing": 33506,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitw",
+"programme": "Chemical Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "OS",
+"closing": 23645,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitw",
+"programme": "Chemical Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "HS",
+"closing": 30016,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "mnnit",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 25089,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "mnnit",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 22948,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitc",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 25183,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitc",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 27410,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "mnit",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 26818,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "mnit",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 28463,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "vnit",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 32291,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "vnit",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 34180,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "svnit",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 36226,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "svnit",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 40586,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "manit",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 36844,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "manit",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 43215,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitdgp",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 37141,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitdgp",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 36302,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitj",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 38712,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitj",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 51138,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitdgp",
+"programme": "Chemical Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "OS",
+"closing": 40589,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitdgp",
+"programme": "Chemical Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "HS",
+"closing": 39793,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nith",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 42699,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nith",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 89585,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitrr",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 43044,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitrr",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 72168,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitap",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 44755,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitap",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 52740,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitp",
+"programme": "Chemical Technology \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "OS",
+"closing": 50691,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitp",
+"programme": "Chemical Technology \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "HS",
+"closing": 55248,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitagartala",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 54037,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitagartala",
+"programme": "Chemical Engineering",
+"quota": "HS",
+"closing": 311535,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitsri",
+"programme": "Chemical Engineering",
+"quota": "OS",
+"closing": 54059,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitd",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 2724,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitb",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 2833,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitd",
+"programme": "Chemical Engineering \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "AI",
+"closing": 3968,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitm",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 4162,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitk",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 4436,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitr",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 5572,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitkgp",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 5803,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iith",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 5988,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitd",
+"programme": "Abu Dhabi Campus - Chemical Engineering",
+"quota": "AI",
+"closing": 6145,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitg",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 6915,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iiti",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 9168,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitg",
+"programme": "Chemical Science and Technology",
+"quota": "AI",
+"closing": 9262,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitbhu",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 9512,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitgn",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 9842,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitrpr",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 11670,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitmandi",
+"programme": "Chemical Engineering with Data Analytics",
+"quota": "AI",
+"closing": 12307,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitism",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 13029,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitj",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 13579,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitp",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 14174,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitp",
+"programme": "B.Tech (Chemical Engineering) - MBA in Hospital and Health Care Management (IIM Bodh Gaya) \u00b7 5 yr \u00b7 Bachelor of Technology and MBA (Dual Degree)",
+"quota": "AI",
+"closing": 15090,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitp",
+"programme": "Chemical Science and Technology",
+"quota": "AI",
+"closing": 15919,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iittp",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 15969,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitp",
+"programme": "B.Tech (Chemical Science and Technology) - MBA in Hospital and Health Care Management (IIM Bodh Gaya) \u00b7 5 yr \u00b7 Bachelor of Technology and MBA (Dual Degree)",
+"quota": "AI",
+"closing": 17079,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "iitjammu",
+"programme": "Chemical Engineering",
+"quota": "AI",
+"closing": 17411,
+"exam": "jee-advanced",
+"route": "JoSAA-IIT",
+"source": "https://www.jeeinfo.in/branches/chemical/"
+},
+{
+"college_id": "nitk",
+"programme": "Information Technology",
+"quota": "OS",
+"closing": 3088,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "nitk",
+"programme": "Information Technology",
+"quota": "HS",
+"closing": 5743,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Information Technology",
+"quota": "OS",
+"closing": 11668,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "nitkkr",
+"programme": "Information Technology",
+"quota": "HS",
+"closing": 12585,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "nitj",
+"programme": "Information Technology",
+"quota": "OS",
+"closing": 16570,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "nitj",
+"programme": "Information Technology",
+"quota": "HS",
+"closing": 23613,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "nitrr",
+"programme": "Information Technology",
+"quota": "OS",
+"closing": 18583,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "nitrr",
+"programme": "Information Technology",
+"quota": "HS",
+"closing": 35474,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "nitsri",
+"programme": "Information Technology",
+"quota": "OS",
+"closing": 33624,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "iiita",
+"programme": "Information Technology-Business Informatics",
+"quota": "AI",
+"closing": 4969,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "iiita",
+"programme": "Information Technology",
+"quota": "AI",
+"closing": 5420,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "iiita",
+"programme": "Information Technology \u00b7 5 yr \u00b7 Bachelor and Master of Technology (Dual Degree)",
+"quota": "AI",
+"closing": 6101,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "iiita",
+"programme": "B. Tech. Information Technology-Business Informatics (IT- BIn) - Master of Business Administration (MBA) \u00b7 5 yr \u00b7 Bachelor of Technology and MBA (Dual Degree)",
+"quota": "AI",
+"closing": 8842,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "iiitl",
+"programme": "Information Technology",
+"quota": "AI",
+"closing": 11235,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+},
+{
+"college_id": "iiitv",
+"programme": "Information Technology",
+"quota": "AI",
+"closing": 36314,
+"exam": "jee-main",
+"route": "JoSAA",
+"source": "https://www.jeeinfo.in/branches/information-technology/"
+}
+]
+}

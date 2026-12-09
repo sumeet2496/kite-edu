@@ -11,12 +11,13 @@ os.environ.update({"KITE_DB": os.path.join(_tmp, "test.db"), "KITE_LLM": "off", 
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from kite import agent, autofill, catalog, db, journey, prep, rules, seed, students  # noqa: E402
+from kite import agent, autofill, calibre, catalog, db, institutes, journey, prep, rules, seed, students  # noqa: E402
 from kite.agent import nlu  # noqa: E402
 from kite.app import app  # noqa: E402
 
 db.init()
 seed.seed()
+institutes.load()
 
 
 def make_student(**kw):
@@ -194,10 +195,58 @@ class API(unittest.TestCase):
         self.assertEqual(sorted(me["my_exams"]), ["jee-main", "mht-cet"])
         # home-state + government preference floats matching colleges up within a chance band
         s = db.q1("SELECT * FROM students WHERE token=?", (h["x-kite-token"],))
+        self.assertEqual([m for m in rules.college_matches(s, goal="engineering", limit=500) if m["metric"] != "holistic"], [])
+        self.c.post("/api/prep/mock", headers=h, json={"exam_id": "jee-main", "score": 200, "max_score": 300})
         top = rules.college_matches(s, goal="engineering", limit=500)
         self.assertTrue(any(m["preferred"] for m in top))
         self.assertTrue(all(m["preferred"] for m in top if m["preferred"]) and
                         all(m["state"] == "Maharashtra" and m["type"] not in ("Private", "Deemed University") for m in top if m["preferred"]))
+
+    def test_calibre_drives_matches(self):
+        r = self.c.post("/api/signup", json={"name": "Cal Kid", "dob": "2008-05-05", "stream": "PCM", "class_level": 12, "category": "GEN",
+                                              "domicile_state": "Karnataka", "goals": ["engineering"], "exams": ["jee-main"]})
+        h = {"x-kite-token": r.json()["token"]}
+        self.assertFalse(self.c.get("/api/calibre", headers=h).json()["has_signal"])
+        self.assertFalse([m for m in self.c.get("/api/colleges", headers=h).json() if m["metric"] != "holistic"])  # no guessing
+        q = self.c.get("/api/diagnostic", headers=h).json()
+        self.assertEqual(q["track"], "jee")
+        d = self.c.post("/api/diagnostic", headers=h, json={"track": "jee", "answers": [x[-1] for x in calibre.DIAG["jee"]]}).json()
+        self.assertEqual(d["correct"], 12)
+        self.assertEqual(d["calibre"]["estimates"][0]["basis"], "diagnostic")
+        # even a perfect basic test must not make IITs (JEE Advanced) a target
+        iit = [m for m in self.c.get("/api/colleges?goal=engineering", headers=h).json() if m["exam_id"] == "jee-advanced"]
+        self.assertFalse([m for m in iit if m["chance"] in ("safe", "target", "reach")])
+        sid = db.q1("SELECT id FROM students WHERE token=?", (h["x-kite-token"],))["id"]
+
+        def chances():
+            return {(m["college"], m["course"]): m["chance"] for m in self.c.get("/api/colleges?goal=engineering", headers=h).json()}
+        self.c.post("/api/prep/mock", headers=h, json={"exam_id": "jee-main", "score": 60, "max_score": 300})
+        weak = chances()
+        self.assertNotIn(weak.get(("NIT Tiruchirappalli", "B.Tech Computer Science and Engineering")), ("safe", "target"))
+        db.ex("DELETE FROM mock_tests WHERE student_id=?", (sid,))
+        for sc in (255, 262, 270):
+            self.c.post("/api/prep/mock", headers=h, json={"exam_id": "jee-main", "score": sc, "max_score": 300})
+        est = self.c.get("/api/calibre", headers=h).json()["estimates"][0]
+        self.assertEqual((est["basis"], est["n"]), ("mocks", 3))
+        strong = chances()
+        self.assertGreater(sum(v in ("safe", "target") for v in strong.values()), sum(v in ("safe", "target") for v in weak.values()))
+        # a real result replaces estimates and is exact
+        res = self.c.post("/api/results", headers=h, json={"exam_id": "jee-main", "percentile": 99.1, "rank": 13000}).json()
+        self.assertEqual(res["estimates"][0]["basis"], "result")
+        m = [x for x in self.c.get("/api/colleges?goal=engineering", headers=h).json() if x["exam_id"] == "jee-main" and x["metric"] == "rank"]
+        self.assertTrue(m and all(x["your_value"] == 13000 and x["basis"] == "result" for x in m))
+        self.assertEqual(self.c.post("/api/results", headers=h, json={"exam_id": "jee-main", "percentile": 140}).status_code, 400)
+
+    def test_institute_directory(self):
+        f = self.c.get("/api/institutes/facets").json()
+        self.assertGreater(f["total"], 7000)
+        r = self.c.get("/api/institutes", params={"q": "iit bombay"}).json()
+        self.assertEqual(r["results"][0]["college_id"], "iitb")
+        law = self.c.get("/api/institutes", params={"category": "Law"}).json()["results"]
+        self.assertEqual(law[0]["ranks"]["Law"], 1)
+        self.assertGreater(self.c.get("/api/institutes", params={"q": "nit trichy"}).json()["total"], 0)
+        ids = ",".join(str(x["id"]) for x in law[:2])
+        self.assertEqual(len(self.c.get("/api/institutes/compare", params={"ids": ids}).json()["institutes"]), 2)
 
     def test_admin_requires_token(self):
         self.assertIn(self.c.get("/api/admin/metrics").status_code, (401, 403))

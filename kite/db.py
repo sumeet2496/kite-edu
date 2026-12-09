@@ -219,6 +219,11 @@ CREATE TABLE IF NOT EXISTS study_plans (
     hours_per_day REAL, plan TEXT, progress TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS diagnostics (       -- Kite's short placement test (rough calibre signal)
+    id INTEGER PRIMARY KEY AUTOINCREMENT, student_id INTEGER, track TEXT, score REAL, max_score REAL,
+    answers TEXT, taken_on TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS mock_tests (
     id INTEGER PRIMARY KEY AUTOINCREMENT, student_id INTEGER, exam_id TEXT, taken_on TEXT,
     score REAL, max_score REAL, subject_scores TEXT, notes TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP

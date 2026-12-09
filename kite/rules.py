@@ -218,7 +218,10 @@ def last_year_cutoffs(course_id, category, year=None, home_state=None):
     return year, rows
 
 
-def college_matches(student, goal=None, max_fee=None, limit=60):
+def college_matches(student, goal=None, max_fee=None, limit=60, include_unrated=False):
+    """Courses that fit the student's level. Rank-based courses appear only when Kite has evidence of
+    the student's calibre (real result, logged full mocks, or the diagnostic); see calibre.py."""
+    from . import calibre
     p = _profile(student)
     year = admission_year(student)
     goals = [goal] if goal else (p["goals"] or list(GOAL_EXAMS))
@@ -250,16 +253,34 @@ def college_matches(student, goal=None, max_fee=None, limit=60):
         rstatus, rmsgs = route_eligibility(p, r["route"], year)
         if rstatus == "not_eligible":
             continue
-        cy, cuts = last_year_cutoffs(r["id"], cat, home_state=(p.get("domicile_state") == r["state"]))
-        val = student_metric(p, r["exam_id"], r["metric"])
+        home = p.get("domicile_state") == r["state"]
+        cy, cuts = last_year_cutoffs(r["id"], cat, home_state=home)
+        vs_general = False
+        if not cuts and cat != "GEN":  # no cut-off published for the category: compare overall rank with the General cut-off
+            cy, cuts = last_year_cutoffs(r["id"], "GEN", home_state=home)
+            vs_general = bool(cuts)
+        val = student_metric(dict(p, category="GEN") if vs_general else p, r["exam_id"], r["metric"])
+        basis, rng = ("result" if val is not None else None), None
+        if val is None and r["metric"] != "holistic" and student.get("id"):
+            est = calibre.value_for(student, r["exam_id"], r["metric"], crl=vs_general)
+            if est:
+                lo, val, hi, basis = est
+                rng = [lo, hi]
+        if val is None and r["metric"] != "holistic" and not include_unrated:
+            continue  # no evidence of the student's level: don't guess (and don't show IIT Bombay to everyone)
         band = "holistic" if r["metric"] == "holistic" else (
             chance_band(r["metric"], val, cuts[-1]["closing_rank"], cuts[0]["closing_rank"]) if cuts else "unknown")
+        if rng and cuts and band in ("safe", "target"):  # only call it safe if even the pessimistic end holds
+            worst = chance_band(r["metric"], rng[0], cuts[-1]["closing_rank"], cuts[0]["closing_rank"])
+            if band == "safe" and worst not in ("safe",):
+                band = "target"
         over_budget = bool(budget and r["fee_lakh_per_year"] and r["fee_lakh_per_year"] > budget)
         out.append({
             "course_id": r["id"], "college": r["college"], "course": r["name"], "city": r["city"], "state": r["state"],
             "type": r["type"], "nirf_rank": r["nirf_rank"], "route": r["route"], "exam_id": r["exam_id"], "metric": r["metric"],
             "fee_lakh_per_year": r["fee_lakh_per_year"], "fee_note": r.get("fee_note"), "fee_source": r.get("fee_source"), "over_budget": over_budget,
-            "your_value": val, "last_year": cy,
+            "your_value": round(val, 2) if isinstance(val, float) else val, "your_range": rng, "basis": basis, "last_year": cy,
+            "vs_general_cutoff": vs_general,
             "closing_round1": cuts[0]["closing_rank"] if cuts else None,
             "closing_last_round": cuts[-1]["closing_rank"] if cuts else None,
             "chance": band, "route_notes": rmsgs, "website": r["website"],

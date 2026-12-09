@@ -145,13 +145,24 @@ class Planner:
             return
         if intent == "colleges":
             goal = u["goals"][0] if u["goals"] else None
-            out = r.use("find_colleges", sid, goal=goal, limit=10)
-            cols = out["colleges"]
+            out = r.use("find_colleges", sid, goal=goal, limit=80)
+            from .. import calibre
+            cal = calibre.summary(s)
+            if not cal["has_signal"]:
+                r.say("I don't know your level yet, so I won't guess colleges (that's how everyone ends up being shown IIT Bombay). "
+                      "Tell me one full mock score, like 'I got 160/300 in a JEE Main mock', or take the 10-minute test in Explore → Colleges that fit you.")
+                r.quick = ["I got 150/300 in a JEE Main mock", "What is my level?"]
+                return
+            cols = [c for c in out["colleges"] if c["chance"] != "unlikely"][:10]
             if not cols:
                 miss = _missing_profile(s)
                 r.say("I couldn't match colleges yet." + (" Tell me " + ", ".join(miss[:2]) + "." if miss else ""))
                 return
-            r.say("Colleges that fit your profile:")
+            est = next((e for e in cal["estimates"] if e.get("basis")), None)
+            if est and est["basis"] != "result":
+                r.say(f"Based on your {'mocks' if est['basis'] == 'mocks' else 'basic test'} ({est['confidence']} estimate: "
+                      f"{round(est['low']['score'])}–{round(est['high']['score'])} marks in {est['label']}). Real results will make this exact.")
+            r.say("Colleges that fit your level:")
             for c in cols:
                 val = f"your {c['metric']} {_n(c['your_value'])} vs last-year close {_n(c['closing_last_round'])}" if c["your_value"] is not None else (
                     "holistic admission" if c["chance"] == "holistic" else f"last-year close {_n(c['closing_last_round'])} — add your {c['exam_id']} {c['metric']}")
@@ -448,6 +459,14 @@ class Prep:
             r.say(f"📈 Logged: {_exam_name(eid)} mock {m.group(1)}/{m.group(2)} ({out['latest_percent']}%). Best so far {out['best_percent']}%."
                   + (f" Trend: {out['trend']}." if out["trend"] else ""))
             r.say(out["advice"])
+            from .. import calibre
+            e = calibre.estimate(db.q1("SELECT * FROM students WHERE id=?", (sid,)), eid)
+            if e.get("basis") == "mocks":
+                mid = e["mid"]
+                where = (f"{mid['percentile']} percentile" if mid.get("percentile") is not None else "") + (
+                    f"{', ' if mid.get('percentile') is not None else ''}AIR ~{mid['rank']:,}" if mid.get("rank") else "")
+                r.say(f"🎯 Your level ({e['confidence']} estimate from {e['n']} mock{'s' if e['n'] > 1 else ''}): about {where}. "
+                      "Ask 'colleges for me' to see the ones that fit.")
             r.compose = False
             return
         if not eid or eid not in prep.SYLLABUS:

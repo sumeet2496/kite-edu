@@ -169,6 +169,7 @@
 <nav class="tabs" id="tabs">
   <button data-tab="home" class="active"><span class="i">🏠</span>Home</button>
   <button data-tab="explore"><span class="i">🧭</span>Explore</button>
+  <button data-tab="colleges"><span class="i">🏛️</span>Colleges</button>
   <button data-tab="prep"><span class="i">📚</span>Prep</button>
   <button data-tab="chat"><span class="i">💬</span>Ask Kite</button>
   <button data-tab="apply"><span class="i">📝</span>Apply</button>
@@ -195,11 +196,38 @@
       <div id="quizBox" class="hidden" style="margin-top:12px"></div>
       <div id="exBody" style="margin-top:6px"></div></div>
     <div class="card"><h2>Your eligibility and route map</h2><div id="planBody" class="muted">Loading…</div></div>
-    <div class="card"><h2>Colleges that fit</h2>
-      <div class="row"><select id="goalFilter"><option value="">All my goals</option></select><button class="btn secondary" id="loadColleges">Show</button></div>
+    <div class="card" id="fitCard"><h2>Colleges that fit you</h2>
+      <p class="muted" style="margin-top:0">Kite matches colleges to <b>your</b> level, not the famous names. The more you tell it (mocks, then real results), the sharper it gets.</p>
+      <div id="levelBox"></div>
+      <div class="row" style="margin-top:14px"><select id="goalFilter" style="max-width:240px"><option value="">All my goals</option></select><button class="btn secondary" id="loadColleges">Refresh matches</button></div>
       <div id="collegeBody" class="muted" style="margin-top:10px"></div></div>
     <div class="card"><h2>Scholarships</h2><div id="scholBody" class="muted">Loading…</div></div>
   </section>
+
+  <section id="tab-colleges" class="tab hidden">
+    <div class="card dir-hero">
+      <div class="row" style="align-items:flex-end;justify-content:space-between">
+        <div><h2 style="margin-bottom:2px">Every college in India's rankings</h2>
+          <p class="muted" id="dirStats" style="margin:0">Loading the directory…</p></div>
+        <a class="muted" id="dirSource" target="_blank" href="https://www.nirfindia.org/Rankings/2025/Ranking.html">Source: NIRF 2025, Ministry of Education ↗</a>
+      </div>
+      <div class="dir-search"><span>🔎</span><input id="dirQ" placeholder="Search a college, city or short name: IIT Bombay, VJTI, SRCC, Trichy…" autocomplete="off"></div>
+      <div class="dir-cats" id="dirCats"></div>
+      <div class="row" style="margin-top:10px">
+        <select id="dirState" style="max-width:220px"><option value="">All states</option></select>
+        <label class="chip" style="margin:0"><input type="checkbox" id="dirRanked"><span>Ranked only</span></label>
+        <label class="chip" style="margin:0"><input type="checkbox" id="dirHome"><span>My home state</span></label>
+      </div>
+    </div>
+    <div id="dirCount" class="muted" style="margin:0 4px 10px"></div>
+    <div class="dir-grid" id="dirGrid"></div>
+    <div style="text-align:center;margin:14px 0"><button class="btn ghost hidden" id="dirMore">Show more</button></div>
+    <div class="compare-bar hidden" id="cmpBar"><span id="cmpText"></span><div class="spacer" style="flex:1"></div>
+      <button class="btn ghost" id="cmpClear">Clear</button><button class="btn" id="cmpGo">Compare</button></div>
+  </section>
+
+  <dialog id="cmpDlg" class="kdlg"><div class="kdlg-in"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Side by side</h2><button class="btn ghost" data-close>✕</button></div><div id="cmpBody"></div></div></dialog>
+  <dialog id="diagDlg" class="kdlg"><div class="kdlg-in"><div id="diagBody"></div></div></dialog>
 
   <section id="tab-prep" class="tab hidden">
     <div class="card"><h2>Study plan</h2>

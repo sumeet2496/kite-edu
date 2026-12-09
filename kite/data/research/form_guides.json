@@ -1,0 +1,950 @@
+[
+  {
+    "exam_id": "jee-main",
+    "portal_url": "https://jeemain.nta.nic.in/",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Registration via MeriPehchaan single sign-on",
+        "fields": [
+          "Login with DigiLocker / JanParichay / e-Pramaan (MeriPehchaan)",
+          "Name, date of birth, gender (fetched/verified)",
+          "Mobile number and email (own or parent's)",
+          "Create password",
+          "System-generated Application Number (used for both sessions)"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Use the candidate's own DigiLocker account and do Re-KYC first so latest Aadhaar details are fetched",
+          "Name and DOB must exactly match Class 10 certificate",
+          "Note the Application Number and password; the same number is used for Session 2",
+          "OTP verification must be done by the candidate"
+        ]
+      },
+      {
+        "step": 2,
+        "title": "Application form: personal details, paper choice, exam cities, education",
+        "fields": [
+          "Personal and family details, category (General/Gen-EWS/OBC-NCL/SC/ST), PwD status",
+          "Permanent and present address",
+          "Paper choice: Paper 1 (B.E./B.Tech), Paper 2A (B.Arch), Paper 2B (B.Planning)",
+          "Question paper medium",
+          "Four exam city choices in order of priority (limited to state of permanent/present address)",
+          "Class 10 details; Class 12 details or roll number if appearing in 2027; state code of eligibility"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "State code of eligibility is the state where Class 12 was passed, not native place",
+          "City choices are restricted to states of permanent/present address",
+          "Choose category carefully; claims must be supported by valid certificates at admission"
+        ]
+      },
+      {
+        "step": 3,
+        "title": "Uploads",
+        "fields": [
+          "Live photograph (webcam, or QR scan with phone)",
+          "Scanned photo JPG 10-200 kB",
+          "Signature JPG 10-100 kB",
+          "Class 10 certificate/marksheet PDF 50-300 kB",
+          "UDID/disability certificate PDF 50-300 kB (if applicable)"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "White background, good lighting, 80% face incl. ears, no mask",
+          "Upload only the candidate's own photo/signature; using someone else's is unfair means"
+        ]
+      },
+      {
+        "step": 4,
+        "title": "Fee payment",
+        "fields": [
+          "Net Banking / Debit Card / Credit Card / UPI"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Keep payment proof",
+          "If confirmation page does not appear, check with bank first; pay again only if the bank says the payment failed"
+        ]
+      },
+      {
+        "step": 5,
+        "title": "Confirmation page",
+        "fields": [
+          "Download and print confirmation page"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Candidature is confirmed only after successful fee payment and confirmation page generation"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      "Name or DOB not matching Class 10 certificate",
+      "Logging in with a parent's DigiLocker account, causing identity/biometric mismatch",
+      "Filling more than one application form (treated as unfair means if used to appear more than once)",
+      "Wrong category or PwD claim without valid certificate",
+      "Photo without white background, face less than 80%, ears hidden, or wearing mask",
+      "Wrong file format/size (photo/signature must be JPG; certificates PDF)",
+      "Wrong state code of eligibility (based on Class 12 board state, not residence)",
+      "Not applying separately for Session 2 (fee is per session)",
+      "Waiting for the last day and missing the fee deadline (11:50 PM)"
+    ],
+    "source_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf"
+  },
+  {
+    "exam_id": "neet-ug",
+    "cycle": 2026,
+    "portal_url": "https://neet.nta.nic.in/",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Login / new registration (MeriPehchaan-style login page)",
+        "fields": [
+          "New or existing candidate login"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Use candidate's own credentials"
+        ]
+      },
+      {
+        "step": 2,
+        "title": "Personal details and review",
+        "fields": [
+          "Name, mother's and father's name, DOB, gender, nationality",
+          "Category, PwD status",
+          "Mobile and email"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Name/DOB exactly as in Class 10 certificate",
+          "Mention OBC-NCL only if caste is in the Central OBC list; otherwise General"
+        ]
+      },
+      {
+        "step": 3,
+        "title": "SMS authentication and password creation",
+        "fields": [
+          "OTP on mobile",
+          "Password / personal credentials"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "OTP must be entered by the candidate"
+        ]
+      },
+      {
+        "step": 4,
+        "title": "Identity verification",
+        "fields": [
+          "Aadhaar / DigiLocker verification, or other ID proof upload",
+          "APAAR ID"
+        ],
+        "student_must_do_themselves": true,
+        "tips": []
+      },
+      {
+        "step": 5,
+        "title": "Exam centre and medium",
+        "fields": [
+          "Exam city choices (2026 bulletin: three cities, limited to state of permanent/present address)",
+          "Question paper medium"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "English medium gets English booklet only; regional language gets bilingual",
+          "Choose nearby cities in own state"
+        ]
+      },
+      {
+        "step": 6,
+        "title": "Qualification and additional details",
+        "fields": [
+          "Class 10 and 12 details, qualifying exam code",
+          "Twin status, previous NEET attempts",
+          "Emergency contact of parent/guardian"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Pick the correct qualifying exam code (01 if appearing in Class 12)"
+        ]
+      },
+      {
+        "step": 7,
+        "title": "Live photograph and uploads",
+        "fields": [
+          "Live photo capture",
+          "Passport photo, postcard photo, signature, left/right finger and thumb impressions",
+          "Class 10 certificate/marksheet, category, address proof, UDID (PDF 50-300 kB)"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Photo JPG 10-200 kB, signature JPG 10-100 kB",
+          "Keep 4-6 prints of the same photos for exam day and counselling"
+        ]
+      },
+      {
+        "step": 8,
+        "title": "Review, email authentication, fee payment, confirmation page",
+        "fields": [
+          "Review all entries",
+          "Email OTP/authentication",
+          "Pay fee (card/net banking/UPI)",
+          "Download confirmation page"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Declaration and payment must be done by candidate/parent",
+          "Print confirmation page and keep payment proof"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      "Name/DOB/parents' names not matching Class 10 certificate",
+      "Choosing OBC-NCL when caste is only in state list (NEET uses central list)",
+      "Wrong qualifying exam code",
+      "Uploading postcard photo where passport photo is needed or vice versa",
+      "Using different photos in form and on exam day",
+      "Wrong medium of question paper",
+      "Not keeping copies of identical photos for exam day and counselling"
+    ],
+    "source_url": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf",
+    "note": "Steps from 2026 bulletin replica (Appendix IX); NEET (UG) 2027 form not yet released."
+  },
+  {
+    "exam_id": "nift",
+    "portal_url": "https://exams.nta.nic.in/niftee/",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Online registration (MeriPehchaan single sign-on)",
+        "fields": [
+          "Personal details",
+          "Create password and security question",
+          "Application number generated"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Separate application forms exist for UG/PG, NLEA, Artisan, NRI and PhD; choose the right one"
+        ]
+      },
+      {
+        "step": 2,
+        "title": "Application form",
+        "fields": [
+          "Personal details, category",
+          "Programme choice (B.Des, B.F.Tech or both)",
+          "Exam city choices",
+          "Educational qualifications",
+          "Live photo, photo upload (JPG 10-200 kB), signature (JPG 10-50 kB), UDID (PDF 50-300 kB)"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "B.F.Tech needs Maths in Class 12; Maths students can take both B.Des and B.F.Tech",
+          "Signature limit is 50 kB (lower than JEE/NEET)"
+        ]
+      },
+      {
+        "step": 3,
+        "title": "Fee payment",
+        "fields": [
+          "Debit/credit card, UPI or net banking"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Late fee is Rs 5000 so pay within normal window"
+        ]
+      },
+      {
+        "step": 4,
+        "title": "Confirmation page",
+        "fields": [
+          "Download/print confirmation page"
+        ],
+        "student_must_do_themselves": false,
+        "tips": []
+      }
+    ],
+    "common_mistakes": [
+      "Applying for B.F.Tech without Mathematics in Class 12",
+      "Exceeding the upper age limit (must be under 24 on 1 Aug 2027, relaxations for SC/ST/PwD)",
+      "Signature file larger than 50 kB",
+      "Choosing wrong application form type (regular vs NRI vs NLEA)",
+      "Missing correction window (no further corrections allowed)"
+    ],
+    "source_url": "https://cdnbbsr.s3waas.gov.in/s388a839f2f6f1427879fc33ee4acf4f66/uploads/2026/10/202610161124929715.pdf"
+  },
+  {
+    "exam_id": "cuet-ug",
+    "cycle": 2026,
+    "portal_url": "https://cuet.nta.nic.in/",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Registration",
+        "fields": [
+          "Personal details, mobile, email",
+          "Create password and security question",
+          "Application number generated"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "OTP verification by candidate",
+          "Name/DOB as per Class 10"
+        ]
+      },
+      {
+        "step": 2,
+        "title": "Application form",
+        "fields": [
+          "Personal details, category, PwD",
+          "Educational qualification",
+          "University and programme selection",
+          "Test paper (subject) choice, up to 5 including languages and GAT",
+          "Medium of each paper",
+          "Exam city choices"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Check each target university's programme-wise subject requirements before picking subjects",
+          "Fee increases per subject beyond 3"
+        ]
+      },
+      {
+        "step": 3,
+        "title": "Uploads",
+        "fields": [
+          "Live photo",
+          "Photo JPG 10-200 kB",
+          "Signature JPG 10-50 kB",
+          "UDID PDF 50-300 kB (if applicable)"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Signature max 50 kB"
+        ]
+      },
+      {
+        "step": 4,
+        "title": "Fee payment",
+        "fields": [
+          "Card / net banking / UPI"
+        ],
+        "student_must_do_themselves": true,
+        "tips": []
+      },
+      {
+        "step": 5,
+        "title": "Confirmation page",
+        "fields": [
+          "Download and print"
+        ],
+        "student_must_do_themselves": false,
+        "tips": []
+      }
+    ],
+    "common_mistakes": [
+      "Choosing subjects that do not match the desired programme's eligibility (e.g. DU programme-specific subject combinations)",
+      "Choosing state-list OBC instead of General",
+      "Not selecting the target universities/programmes",
+      "Signature file over 50 kB",
+      "Submitting multiple forms (leads to cancellation)",
+      "Applying to CUET but forgetting separate university/CSAS registration after the exam"
+    ],
+    "source_url": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf",
+    "note": "From 2026 bulletin; 2027 form not yet released."
+  },
+  {
+    "exam_id": "jee-advanced",
+    "portal_url": "https://jeeadv.ac.in/",
+    "steps": [],
+    "common_mistakes": [
+      "Assuming eligibility without checking all five criteria (rank in top 2.5 lakh, DOB on/after 1 Oct 2002, attempts, Class XII year, no earlier IIT admission)",
+      "Missing the short registration window that opens after JEE Main Session 2 results"
+    ],
+    "source_url": "https://jeeadv.ac.in/eligibility.html",
+    "note": "JEE (Advanced) 2027 registration portal, form sections, fee and upload specs are not yet published (as of 2026-12-09). Steps intentionally left empty rather than guessed."
+  },
+  {
+    "exam_id": "clat",
+    "portal_url": "https://consortiumofnlus.ac.in/",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Registration",
+        "fields": [
+          "Personal mobile number",
+          "Email ID",
+          "Password"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "OTP sent to mobile must be validated by the candidate"
+        ]
+      },
+      {
+        "step": 2,
+        "title": "Application form",
+        "fields": [
+          "Candidate and parents' names (as in certificates)",
+          "Programme (UG/PG)",
+          "Category (General/OBC/SC/ST), PwD, BPL",
+          "Qualifying exam details",
+          "Test centre preferences",
+          "NLU preference order"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Programme, category and BPL cannot be changed after payment",
+          "Spell names exactly as in marksheets/ID"
+        ]
+      },
+      {
+        "step": 3,
+        "title": "Uploads",
+        "fields": [
+          "Photograph (front facing, plain background)",
+          "Signature",
+          "Category / PwD / BPL certificate (PDF only)"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Certificates must be PDF"
+        ]
+      },
+      {
+        "step": 4,
+        "title": "Fee payment and final submission",
+        "fields": [
+          "Online payment: Rs 4000 General/OBC, Rs 3500 SC/ST/BPL/PwD"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Form counts only after payment; deadline 11:59 PM on last day"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      "Name spelling differing from certificates (may disqualify)",
+      "Choosing wrong category/BPL (locked after payment)",
+      "Submitting multiple forms (only the last is considered, earlier fee forfeited)",
+      "Not having 45%/40% in Class 12 at admission",
+      "Assuming NRI seats are allotted via the Consortium (apply to NLUs directly)"
+    ],
+    "source_url": "https://consortiumofnlus.ac.in/clat-2027/ug-instructions.html"
+  },
+  {
+    "exam_id": "uceed",
+    "portal_url": "https://uceedapp.iitb.ac.in/UCEED/home.jsp",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Account creation on UCEED candidate portal",
+        "fields": [
+          "Name",
+          "Email",
+          "Mobile",
+          "Password"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Use an email you will check; all communication is by email to uceed@iitb.ac.in"
+        ]
+      },
+      {
+        "step": 2,
+        "title": "Personal, category and qualifying exam details",
+        "fields": [
+          "Date of birth",
+          "Category (OPEN/EWS/OBC-NCL/SC/ST), PwD, scribe/compensatory time request",
+          "Class XII year and board",
+          "Nationality"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Category certificates must be in Central Government format (appendices)",
+          "2027 appearing candidates need Appendix 1 certificate from Principal"
+        ]
+      },
+      {
+        "step": 3,
+        "title": "Exam city choice",
+        "fields": [
+          "Three cities in order of preference from 30 listed cities"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "City cannot be changed after registration"
+        ]
+      },
+      {
+        "step": 4,
+        "title": "Uploads",
+        "fields": [
+          "Photo .jpg (face 70-80%)",
+          "Signature .jpg on white paper",
+          "Age proof PDF",
+          "Qualifying exam certificate / Appendix 1 PDF",
+          "Category/PwD certificates PDF"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Name mismatch with Class XII needs gazette notification"
+        ]
+      },
+      {
+        "step": 5,
+        "title": "Fee payment and submission",
+        "fields": [
+          "Online payment"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Incomplete forms are rejected"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      "Category certificate not in Central Government format",
+      "Missing Appendix 1 certificate for 2027 Class XII candidates",
+      "Name differs from Class XII certificate without gazette notification",
+      "Assuming city can be changed later",
+      "Not checking admit card by 8 Jan 2027 for discrepancies",
+      "Assuming Commerce/Arts students are ineligible (all streams are eligible)"
+    ],
+    "source_url": "https://www.uceed.iitb.ac.in/2027/assets/downloads/docs/UCEED2027_Information_Brochure.pdf",
+    "note": "Step order is a summary of brochure sections 12 and 4 and the registration page; the portal's exact screen order was not verified."
+  },
+  {
+    "exam_id": "nid-dat",
+    "portal_url": "https://admissions.nid.edu/",
+    "steps": [
+      {
+        "step": 0,
+        "title": "Read Admissions Handbook and accept",
+        "fields": [
+          "Confirm reading of eligibility, seats, centres, reservation"
+        ],
+        "student_must_do_themselves": true,
+        "tips": []
+      },
+      {
+        "step": 1,
+        "title": "Signup/registration",
+        "fields": [
+          "Programme of study",
+          "Nationality",
+          "Category",
+          "Email and mobile (OTP on both)",
+          "Name, date of birth"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Name, programme, DOB, email and mobile can NEVER be changed later",
+          "Login uses email + DOB + password sent by email (check spam)"
+        ]
+      },
+      {
+        "step": 2,
+        "title": "Online application form",
+        "fields": [
+          "Personal, academic and contact details",
+          "Test centre choices",
+          "Scribe/compensatory time option (PwD)"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Use Save & Exit to finish later"
+        ]
+      },
+      {
+        "step": 3,
+        "title": "Upload documents and signature",
+        "fields": [
+          "Studio photo JPG 50-200 kB",
+          "Signature JPG 50-200 kB",
+          "Category/PwD certificates PDF up to 1 MB"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Category certificates must be in candidate's own name and issued on/after 1 Apr 2026 for EWS/OBC-NCL"
+        ]
+      },
+      {
+        "step": 4,
+        "title": "Pay fee and print",
+        "fields": [
+          "Verify details",
+          "Debit/credit card or net banking"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Application is complete only when the auto-generated form can be printed"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      "Typo in name/DOB/email/mobile at signup (cannot be changed)",
+      "Selfie or non-studio photo (rejected)",
+      "Photo or signature under 50 kB",
+      "EWS/OBC certificate issued before 1 Apr 2026 or in parent's name",
+      "Not in central format",
+      "Having a compartment/backlog in Class XII (admission cancelled)",
+      "Not submitting Class XII marksheet by 15 July 2027"
+    ],
+    "source_url": "https://admissions.nid.edu/NIDA2027/download/BDES_IntegratedPathway_AdmissionsHandbook2027_28.pdf"
+  },
+  {
+    "exam_id": "ipmat-indore",
+    "cycle": 2026,
+    "portal_url": "https://iimidr.ac.in/programmes/academic-programmes/five-year-integrated-programme-in-management-ipm/ipm-admissions-details/",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Online application on iimidr.ac.in",
+        "fields": [
+          "Personal details, DOB, category",
+          "Class X and XII details",
+          "Test city preference"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Category cannot be changed after submission",
+          "Do not submit multiple applications (rejection and debarment)"
+        ]
+      },
+      {
+        "step": 2,
+        "title": "Fee payment",
+        "fields": [
+          "Rs 4130 (Rs 2065 SC/ST/PwD), online"
+        ],
+        "student_must_do_themselves": true,
+        "tips": []
+      }
+    ],
+    "common_mistakes": [
+      "Submitting more than one application",
+      "Wrong category (locked after submission)",
+      "Missing age cut-off (born on/after 1 Aug 2006 for 2026 cycle)",
+      "Not using IIM Indore certificate formats for OBC/SC/ST/PwD"
+    ],
+    "source_url": "https://iimidr.ac.in/wp-content/uploads/2026/01/AdmissionProcedure_IPM-2026-31_-Domestic-Applicants.pdf",
+    "note": "Official procedure does not describe the portal's screens; only confirmed requirements listed."
+  },
+  {
+    "exam_id": "bitsat",
+    "cycle": 2026,
+    "portal_url": "https://admissions.bits-pilani.ac.in/",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Online application",
+        "fields": [
+          "Personal details",
+          "Class 10/12 board and year",
+          "Session choice: Session-1 or BOTH",
+          "Test city preferences"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Choosing BOTH up front is cheaper than adding Session 2 later"
+        ]
+      },
+      {
+        "step": 2,
+        "title": "Fee payment",
+        "fields": [
+          "Online payment"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Non-refundable"
+        ]
+      },
+      {
+        "step": 3,
+        "title": "Edit window, city allotment and slot booking",
+        "fields": [
+          "Revise application (short window)",
+          "Reserve test date and slot after city allotment"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Slot booking is a separate step; missing it can lose preferred dates"
+        ]
+      },
+      {
+        "step": 4,
+        "title": "Hall ticket download",
+        "fields": [
+          "Download hall ticket"
+        ],
+        "student_must_do_themselves": false,
+        "tips": []
+      },
+      {
+        "step": 5,
+        "title": "Admission application after exam",
+        "fields": [
+          "Enter 12th marks",
+          "Programme preferences"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Separate step from BITSAT registration; required for admission"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      "Applying without meeting 75% PCM aggregate / 60% each rule",
+      "Not booking a test slot after city allotment",
+      "Forgetting the separate post-exam admission application with 12th marks and preferences",
+      "Passed Class 12 two or more years ago (ineligible)"
+    ],
+    "source_url": "https://admissions.bits-pilani.ac.in/FD/downloads/BITSAT-2026_Brochure.pdf",
+    "note": "From BITSAT-2026 brochure schedule; portal screen details not verified."
+  },
+  {
+    "exam_id": "mht-cet",
+    "cycle": 2026,
+    "portal_url": "https://cetcell.mahacet.org/",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Registration with Aadhaar/APAAR verification via DigiLocker",
+        "fields": [
+          "Aadhaar number (DigiLocker authentication)",
+          "APAAR ID",
+          "Mobile, email, password"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Update Aadhaar photo/name/DOB before registering; mismatches can delay or reject the application"
+        ]
+      },
+      {
+        "step": 2,
+        "title": "Application form",
+        "fields": [
+          "Personal details",
+          "Candidature type (Maharashtra State Type A-E / All India / Minority)",
+          "Category",
+          "Group (PCM/PCB/both) and attempts (first or both)",
+          "Exam centre district preferences",
+          "Class 10/12 details"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Choose both attempts at registration if you want the second chance (fee doubles)",
+          "All India candidates seeking only engineering can rely on JEE Main score"
+        ]
+      },
+      {
+        "step": 3,
+        "title": "Photo upload",
+        "fields": [
+          "Photo 2x2 inch, 100 KB-5 MB, colour, 80% face"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Plain light background, no shadows, eyes open"
+        ]
+      },
+      {
+        "step": 4,
+        "title": "Fee payment and print",
+        "fields": [
+          "Online/UPI/wallet payment",
+          "Print receipt and application form"
+        ],
+        "student_must_do_themselves": true,
+        "tips": []
+      }
+    ],
+    "common_mistakes": [
+      "Aadhaar details outdated or not matching certificates",
+      "Wrong candidature type (affects state quota eligibility at CAP)",
+      "Not having caste validity / NCL / EWS certificates in Maharashtra format ready for CAP",
+      "Photo not meeting 2x2 inch / face-coverage rules",
+      "Assuming MHT-CET registration also registers you for CAP (CAP is a separate registration)"
+    ],
+    "source_url": "https://cetcell.mahacet.org/wp-content/uploads/2023/12/MHT-CET-2026-Information-Brochure-Updated-on-11.04.2026.pdf",
+    "note": "Based on 2026 brochure; 2027 user manual not yet published."
+  },
+  {
+    "exam_id": "ashoka",
+    "portal_url": "https://application.ashoka.edu.in/",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Register on application portal",
+        "fields": [
+          "Personal email (Gmail/Yahoo/personal domain preferred)",
+          "Credentials sent to email"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Avoid school email addresses that may expire"
+        ]
+      },
+      {
+        "step": 2,
+        "title": "Student and family details",
+        "fields": [
+          "Personal details",
+          "Family details",
+          "Support section (disability/mobility needs)",
+          "Preferred assessment city (or 'not a resident of India')"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Assessments are in person in India; pick a city you can reach on the round's assessment date"
+        ]
+      },
+      {
+        "step": 3,
+        "title": "Academic scores X to XII",
+        "fields": [
+          "Class X transcript (mandatory)",
+          "Class XI scores",
+          "Class XII results or predicted scores",
+          "Optional SAT/ACT/CUET/JEE Main"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "IB/Cambridge predicted grades must be submitted by school counsellor"
+        ]
+      },
+      {
+        "step": 4,
+        "title": "Non-academic engagement",
+        "fields": [
+          "Activities with certificates"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Attach relevant certificates"
+        ]
+      },
+      {
+        "step": 5,
+        "title": "Personal essays",
+        "fields": [
+          "Essays"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Must be the applicant's own writing; an on-the-spot essay is also written at the assessment"
+        ]
+      },
+      {
+        "step": 6,
+        "title": "Submit and take mandatory assessments in the same round",
+        "fields": [
+          "On-the-Spot Essay",
+          "Ashoka Aptitude Assessment or Ashoka Mathematics Challenge",
+          "Hall ticket + government photo ID"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Skipping assessments makes the application ineligible"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      "Submitting the form but missing the assessment date of that round",
+      "Using a school email that becomes inaccessible",
+      "Not attaching Class X transcript",
+      "Leaving essays to the last day",
+      "Missing the offer confirmation fee deadline after an offer"
+    ],
+    "source_url": "https://www.ashoka.edu.in/undergraduate-programme-holistic-admissions-and-process/",
+    "note": "Section list from official 'Holistic Admissions Process' page; application fee and upload specs not published there."
+  },
+  {
+    "exam_id": "flame",
+    "portal_url": "https://apply.flame.edu.in/",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Register at apply.flame.edu.in",
+        "fields": [
+          "Name, email, mobile",
+          "Login credentials emailed"
+        ],
+        "student_must_do_themselves": true,
+        "tips": []
+      },
+      {
+        "step": 2,
+        "title": "Application details",
+        "fields": [
+          "Personal contact details",
+          "Educational qualifications",
+          "Test choice: FEAT or SAT/ACT/JEE Main Paper 1 scores",
+          "Preferred admission cycle for FEAT/essay/interview",
+          "Achievements / extracurricular activities"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Can save and return before paying"
+        ]
+      },
+      {
+        "step": 3,
+        "title": "Pay application fee (Rs 2000)",
+        "fields": [
+          "Card/netbanking/wallet/UPI, DD, or scratch card"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "Non-refundable"
+        ]
+      },
+      {
+        "step": 4,
+        "title": "Complete application: SOP and photo",
+        "fields": [
+          "Statement of purpose",
+          "Passport photo JPG/PNG under 5 MB"
+        ],
+        "student_must_do_themselves": true,
+        "tips": [
+          "SOP should be the student's own work"
+        ]
+      },
+      {
+        "step": 5,
+        "title": "Document upload",
+        "fields": [
+          "Class 10 marksheet and certificate",
+          "Class 12 documents if available",
+          "Test scorecards"
+        ],
+        "student_must_do_themselves": false,
+        "tips": [
+          "Can be uploaded after completing the application"
+        ]
+      },
+      {
+        "step": 6,
+        "title": "Online FEAT, essay and interview",
+        "fields": [
+          "Keep original Aadhaar/PAN/passport ready"
+        ],
+        "student_must_do_themselves": true,
+        "tips": []
+      }
+    ],
+    "common_mistakes": [
+      "Being 21 or older on 31 July 2027",
+      "Choosing a CS/Data Science major without Class 12 Maths",
+      "Using an old JEE Main score (must be current year)",
+      "Not uploading official SAT/ACT transcript when skipping FEAT",
+      "Applying late in a cycle and getting scheduled in a later cycle"
+    ],
+    "source_url": "https://www.flame.edu.in/admissions/ug/admission-procedure"
+  }
+]

@@ -23,7 +23,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from . import agent, autofill, catalog, cms, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
+from . import agent, autofill, calibre, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
 
 app = FastAPI(title="Kite", version="0.1")
 WEB = ROOT / "web"
@@ -33,6 +33,7 @@ WEB = ROOT / "web"
 def startup():
     db.init()
     seed.seed()
+    institutes.load()
     students.grant_all_pending()
     if os.environ.get("KITE_SCHEDULER", "on") != "off":
         reminders.start_scheduler(int(os.environ.get("KITE_SCHEDULER_INTERVAL", "60")))
@@ -88,6 +89,25 @@ def onboarding_meta():
     names = {e["id"]: e["name"] for e in db.q("SELECT id, name FROM exams WHERE status='approved'")}
     return {"interests": catalog.INTEREST_LABELS,
             "goal_exams": {g: [{"id": e, "name": names[e]} for e in ex if e in names] for g, ex in rules.GOAL_EXAMS.items()}}
+
+
+@app.get("/api/institutes")
+def list_institutes(q: str = None, state: str = None, category: str = None, ranked: int = 0, sort: str = "rank", page: int = 1):
+    """All-India directory from NIRF 2025: ranked lists, rank bands and every participating institution."""
+    page = max(1, min(page, 400))
+    out = institutes.search(q=q, state=state, category=category, ranked=bool(ranked), sort=sort, limit=24, offset=(page - 1) * 24)
+    out["page"] = page
+    return out
+
+
+@app.get("/api/institutes/facets")
+def institute_facets():
+    return institutes.facets()
+
+
+@app.get("/api/institutes/compare")
+def compare_institutes(ids: str = ""):
+    return {"institutes": institutes.get(ids.split(","))}
 
 
 @app.get("/api/me")
@@ -273,7 +293,57 @@ def plan(s=Depends(consented)):
 
 @app.get("/api/colleges")
 def colleges(goal: str = None, max_fee: float = None, s=Depends(consented)):
-    return rules.college_matches(s, goal, max_fee, limit=100)
+    rows = rules.college_matches(s, goal, max_fee, limit=3000)
+    cap = {"target": 40, "reach": 30, "safe": 40, "holistic": 20, "unknown": 20, "unlikely": 30}
+    seen, out = {}, []
+    for r in rows:  # cap each band so safe bets don't crowd out targets and reaches
+        seen[r["chance"]] = seen.get(r["chance"], 0) + 1
+        if seen[r["chance"]] <= cap.get(r["chance"], 20):
+            out.append(r)
+    return out
+
+
+# ---------------- calibre: where the student stands ----------------
+
+@app.get("/api/calibre")
+def get_calibre(s=Depends(consented)):
+    return calibre.summary(s)
+
+
+@app.get("/api/diagnostic")
+def get_diagnostic(track: str = None, s=Depends(consented)):
+    track = track if track in calibre.DIAG else calibre.diagnostic_track(s)
+    return {"track": track, "questions": calibre.diagnostic_questions(track), "minutes": 10}
+
+
+@app.post("/api/diagnostic")
+async def post_diagnostic(req: Request, s=Depends(consented)):
+    b = await req.json()
+    track = b.get("track") if b.get("track") in calibre.DIAG else calibre.diagnostic_track(s)
+    answers = [a if isinstance(a, int) else None for a in (b.get("answers") or [])][:len(calibre.DIAG[track])]
+    out = calibre.grade_diagnostic(s["id"], track, answers)
+    out["calibre"] = calibre.summary(students.student_by_token(s["token"]))
+    return out
+
+
+@app.post("/api/results")
+async def post_result(req: Request, s=Depends(consented)):
+    """The student's real exam result: the strongest evidence, replaces mock-based estimates."""
+    b = await req.json()
+    ex = b.get("exam_id")
+    if not db.q1("SELECT id FROM exams WHERE id=?", (ex,)):
+        raise HTTPException(404, "Unknown exam")
+    vals = {}
+    for k, lo, hi in (("score", 0, 1000), ("percentile", 0, 100), ("rank", 1, 3_000_000), ("category_rank", 1, 3_000_000)):
+        if b.get(k) not in (None, ""):
+            v = float(b[k])
+            if not lo <= v <= hi:
+                raise HTTPException(400, f"{k} looks wrong")
+            vals[k] = int(v) if k.endswith("rank") else v
+    if not vals:
+        raise HTTPException(400, "Enter a score, percentile or rank")
+    tools.update_profile_fields(s["id"], {"scores": {ex: vals}})
+    return calibre.summary(students.student_by_token(s["token"]))
 
 
 @app.get("/api/calendar")
