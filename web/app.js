@@ -288,6 +288,7 @@ document.addEventListener("click", async (e) => {
 async function loadColleges() {
   const g = $("#goalFilter").value;
   const rows = await api("/api/colleges" + (g ? `?goal=${g}` : ""));
+  SAVED = new Set((await api("/api/saved-colleges")).colleges.map((c) => c.course_id));
   const n = (v) => (v == null ? "–" : Math.round(v).toLocaleString("en-IN"));
   if (CAL && !CAL.has_signal && !rows.some((r) => r.metric !== "holistic")) {
     const hol = rows.filter((r) => r.metric === "holistic");
@@ -303,10 +304,11 @@ async function loadColleges() {
     <td class="muted">${c.metric === "holistic" ? "holistic" : c.closing_last_round == null ? "not published yet" :
       `${c.metric === "percentile" ? (+c.closing_last_round).toFixed(2) + " %ile" : n(c.closing_last_round)} <span title="year">(${c.last_year}${c.last_round ? `, R${c.last_round}` : ""})</span>${c.quota && c.quota !== "AI" ? ` <span class="mini" title="${{ HS: "Home-state quota", OS: "Other-state quota" }[c.quota] || c.quota}">${c.quota}</span>` : ""}${c.pool === "Female-only" ? ' <span class="mini" title="Female-only pool (supernumerary seats) closed later than gender-neutral">♀ pool</span>' : ""}${c.vs_general_cutoff ? ' <span title="Your category cut-off was not available, so this compares your overall rank with the General cut-off. Your real chance is likely better.">GEN*</span>' : ""}<br><a href="${esc(c.cutoff_source)}" target="_blank">source</a>`}</td>
     <td>${c.your_value == null ? "–" : `${n(c.your_value)}${c.your_range ? `<div class="muted">${n(Math.min(...c.your_range))}–${n(Math.max(...c.your_range))}</div>` : ""}<div class="muted">${c.basis === "result" ? "real" : c.basis === "mocks" ? "from mocks" : c.basis === "diagnostic" ? "rough" : ""}</div>`}</td>
-    <td>${c.fee_lakh_per_year != null ? `<span title="${esc(c.fee_note || "")}">₹${c.fee_lakh_per_year < 0.1 ? Math.round(c.fee_lakh_per_year * 100000).toLocaleString("en-IN") : c.fee_lakh_per_year + "L"}</span>${c.fee_source ? ` <a href="${esc(c.fee_source)}" target="_blank">ⓘ</a>` : ""}` : "–"}${c.over_budget ? ' <span class="pill warn">over budget</span>' : ""}</td></tr>`;
+    <td>${c.fee_lakh_per_year != null ? `<span title="${esc(c.fee_note || "")}">₹${c.fee_lakh_per_year < 0.1 ? Math.round(c.fee_lakh_per_year * 100000).toLocaleString("en-IN") : c.fee_lakh_per_year + "L"}</span>${c.fee_source ? ` <a href="${esc(c.fee_source)}" target="_blank">ⓘ</a>` : ""}` : "–"}${c.over_budget ? ' <span class="pill warn">over budget</span>' : ""}</td>
+    <td>${SAVED.has(c.course_id) ? '<span class="pill ok">Saved</span>' : `<button class="btn secondary sm" data-save="${c.course_id}" data-b="${{ reach: "dream", safe: "safe" }[c.chance] || "target"}">♡ Save</button>`}</td></tr>`;
   const html = groups.map(([k, title, why]) => {
     const rs = rows.filter((r) => r.chance === k); if (!rs.length) return "";
-    const table = `<div class="tbl-wrap"><table><thead><tr><th>College / course</th><th>Route</th><th>Closing (latest)</th><th>You</th><th>Fee/yr</th></tr></thead><tbody>${rs.map(row).join("")}</tbody></table></div>`;
+    const table = `<div class="tbl-wrap"><table><thead><tr><th>College / course</th><th>Route</th><th>Closing (latest)</th><th>You</th><th>Fee/yr</th><th></th></tr></thead><tbody>${rs.map(row).join("")}</tbody></table></div>`;
     return k === "unlikely" || k === "unknown"
       ? `<details class="fit-group"><summary><span class="band-${k}">${title}</span> <span class="muted">(${rs.length}) · ${why}</span></summary>${table}</details>`
       : `<div class="fit-group"><h3><span class="band-${k}">${title}</span> <span class="count">${rs.length}</span></h3><p class="muted">${why}</p>${table}</div>`;
@@ -517,8 +519,66 @@ async function boot() {
 
 // ---------- home (journey) ----------
 const TABMAP = { me: "me", explore: "explore", prep: "prep", apply: "apply", calendar: "calendar", counsel: "counsel" };
-loaders.home = async () => {
+const BUCKET = { dream: "🌟 Dream", target: "🎯 Target", safe: "🛟 Safe" };
+const ago = (t) => { const d = (Date.now() - new Date(t.replace(" ", "T") + (t.includes("Z") || t.includes("+") ? "" : "Z"))) / 6e4; return d < 1 ? "just now" : d < 60 ? `${Math.round(d)} min ago` : d < 1440 ? `${Math.round(d / 60)} h ago` : `${Math.round(d / 1440)} d ago`; };
+function ring(score, label, band) {
+  const c = 2 * Math.PI * 34, off = c * (1 - score / 100);
+  return `<div class="ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="trk"/><circle cx="40" cy="40" r="34" class="val" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg>
+    <div class="rv"><b>${score}</b><span>/100</span></div></div><div><div class="muted" style="font-weight:600">${label}</div><div class="band">${esc(band)}</div></div>`;
+}
+function scoreCard(s, label, key, hist) {
+  const pts = hist.map((h) => h[key]).filter((v) => v != null);
+  const spark = pts.length > 1 ? `<div class="spark mini-spark">${pts.slice(-14).map((v) => `<i style="height:${Math.max(4, v)}%" title="${v}"></i>`).join("")}</div>` : "";
+  return `<div class="card score-card"><div class="score-top">${ring(s.score, label, s.band)}</div>${spark}
+    <div class="parts">${s.parts.map((p) => `<div class="part" title="${esc(p.tip)}"><div class="pl"><span>${esc(p.name)}</span><span class="muted">${p.points}/${p.max}</span></div><div class="bar"><i style="width:${Math.round(100 * p.points / p.max)}%"></i></div><div class="muted ps">${esc(p.status)}</div></div>`).join("")}</div>
+    <div class="action" data-go="${s.tip.tab}"><span class="dot"></span><div><b>Biggest gain: +${s.tip.gain}</b><div class="muted">${esc(s.tip.text)}</div></div><span class="go">Go →</span></div></div>`;
+}
+async function loadScores() {
+  const sc = await api("/api/scores");
+  $("#scoresGrid").innerHTML = (sc.prep ? scoreCard(sc.prep, `Prep level${sc.prep.exam_id ? " · " + esc((EXAMS.find((x) => x.id === sc.prep.exam_id) || {}).name || sc.prep.exam_id) : ""}`, "prep", sc.history) : "")
+    + scoreCard(sc.readiness, sc.class10 ? "Class 10 readiness" : "Journey readiness", "readiness", sc.history);
+}
+function renderAutopilot(a) {
+  $("#apToggle").checked = !!a.enabled;
+  $("#apSub").textContent = a.last_run ? `Last run ${a.last_run.replace("T", " ")} · ${a.enabled ? "runs every day" : "daily runs are off"}` : "Kite checks your whole journey and takes the safe steps for you.";
+  $("#apBrief").textContent = a.brief || "";
+  $("#apDone").innerHTML = a.done && a.done.length ? a.done.map((d) => `<li>✅ <b>${esc(d.title)}</b><div class="muted">${esc(d.why)}</div></li>`).join("") : `<li class="muted">Nothing new this time. Press Run now after you change something.</li>`;
+  $("#apTodo").innerHTML = a.todo.length ? a.todo.slice(0, 4).map((t) => `<div class="action" data-go="${t.tab}"><span class="dot"></span><div><b>${esc(t.title)}</b>${t.auto ? ' <span class="pill">Kite can do this</span>' : ""}<div class="muted">${esc(t.why)}</div></div><span class="go">Go →</span></div>`).join("") : `<p class="muted">You're on track. 🎉</p>`;
+}
+async function loadMyColleges() {
+  const d = await api("/api/saved-colleges");
+  $("#myCollegesCount").textContent = d.colleges.length ? `${d.counts.dream} dream · ${d.counts.target} target · ${d.counts.safe} safe` : "";
+  const chanceTxt = { safe: "safe at your level", target: "target at your level", reach: "a reach", unlikely: "out of reach for now", holistic: "no rank cut-off", unknown: "no cut-off data" };
+  $("#myColleges").innerHTML = d.colleges.length ? `<div class="mc-grid">${["dream", "target", "safe"].map((b) => `<div class="mc-col"><div class="mc-h">${BUCKET[b]}</div>${d.colleges.filter((c) => c.bucket === b).map((c) => `<div class="mc">
+      <b>${esc(c.college)}</b><div class="muted">${esc(c.course)} · ${esc(c.city || "")}</div>
+      <div class="muted">${c.chance ? "Kite: " + esc(chanceTxt[c.chance] || c.chance) : ""}${c.closing != null ? ` · closed at ${c.metric === "percentile" ? (+c.closing).toFixed(2) + " %ile" : Math.round(c.closing).toLocaleString("en-IN")} (${c.last_year})` : ""}${c.added_by === "kite" ? ' · <span class="pill">added by Autopilot</span>' : ""}</div>
+      <div class="row mc-act"><select data-bucket="${c.course_id}">${Object.entries(BUCKET).map(([k, v]) => `<option value="${k}" ${k === c.bucket ? "selected" : ""}>${v}</option>`).join("")}</select><button class="btn ghost" data-unsave="${c.course_id}">Remove</button></div></div>`).join("") || '<p class="muted">None yet</p>'}</div>`).join("")}</div>`
+    : `No colleges saved yet. Save them from <a href="#" data-go="explore">Colleges that fit you</a>, or press <b>Run now</b> and Autopilot builds a balanced list once it knows your level.`;
+}
+async function loadFeed() {
+  const f = await api("/api/activity");
+  $("#feed").innerHTML = f.items.length ? f.items.map((a) => `<li class="${a.actor === "kite" ? "by-kite" : ""}"><span class="fi">${a.actor === "kite" ? "🧭" : "•"}</span><div>${esc(a.text)}<div class="muted">${a.actor === "kite" ? "Autopilot · " : ""}${ago(a.created_at)}</div></div></li>`).join("") : `<li class="muted">Your progress will show up here.</li>`;
+}
+$("#apRun").addEventListener("click", async () => {
+  const b = $("#apRun"); b.disabled = true; b.textContent = "Working…";
+  try { const a = await api("/api/autopilot/run", { method: "POST" }); a.last_run = "just now"; renderAutopilot(a); toast(a.done.length ? `Autopilot did ${a.done.length} thing(s) for you` : "Checked: nothing new to do"); await refreshMe(); loaders.home(true); }
+  catch (err) { toast(err.message); } finally { b.disabled = false; b.textContent = "Run now"; }
+});
+$("#apToggle").addEventListener("change", async (e) => { await api("/api/autopilot/toggle", { method: "POST", json: { on: e.target.checked } }); toast(e.target.checked ? "Autopilot will check your journey every day" : "Daily Autopilot is off"); loadFeed(); });
+document.addEventListener("change", async (e) => { const s = e.target.closest("[data-bucket]"); if (s) { await api(`/api/saved-colleges/${s.dataset.bucket}`, { method: "POST", json: { bucket: s.value } }); loadMyColleges(); } });
+document.addEventListener("click", async (e) => {
+  const u = e.target.closest("[data-unsave]"); if (u) { await api(`/api/saved-colleges/${u.dataset.unsave}`, { method: "DELETE" }); toast("Removed from your list"); loadMyColleges(); }
+  const s = e.target.closest("[data-save]");
+  if (s) { await api(`/api/saved-colleges/${s.dataset.save}`, { method: "POST", json: { bucket: s.dataset.b } }); SAVED.add(+s.dataset.save); s.outerHTML = '<span class="pill ok">Saved</span>'; toast(`Saved to your list as ${BUCKET[s.dataset.b]}`); }
+});
+let SAVED = new Set();
+loaders.home = async (skipAp) => {
   const j = await api("/api/journey");
+  if (!EXAMS.length) EXAMS = await api("/api/exams");
+  if (!skipAp) api("/api/autopilot").then(renderAutopilot).catch(() => {});
+  loadScores().catch(() => {}); loadFeed().catch(() => {});
+  $("#myCollegesCard").classList.toggle("hidden", !!j.class10);
+  if (!j.class10) loadMyColleges().catch(() => {});
   const h = new Date().getHours();
   $("#helloName").textContent = `${h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"}${ME.name ? ", " + ME.name.split(" ")[0] : ""} 👋`;
   const ten = !!j.class10;

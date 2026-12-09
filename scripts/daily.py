@@ -15,4 +15,6 @@ from kite import db, reminders  # noqa: E402
 db.init()
 sent = reminders.deliver_due()
 print("reminders delivered:", sent)
+from kite.agent import autopilot  # noqa: E402
+print("autopilot runs:", autopilot.daily())
 runpy.run_path(str(ROOT / "scripts" / "backup.py"), run_name="__main__")

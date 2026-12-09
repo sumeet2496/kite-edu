@@ -494,6 +494,15 @@ def seed_more():
         for (sid, name, prov, amt, rule, text, dl, url) in d.SCHOLARSHIPS_MORE:
             c.execute("""INSERT OR IGNORE INTO scholarships(id,name,provider,amount,eligibility,eligibility_text,deadline,confirmed,official_url)
                          VALUES (?,?,?,?,?,?,?,0,?)""", (sid, name, prov, amt, json.dumps(rule), text, dl, url))
+        from . import exams_more as em
+        for (eid, name, body, cat, url, fee, elig, docs) in em.EXAMS:
+            c.execute("""INSERT OR IGNORE INTO exams(id,name,body,category,official_url,fee,eligibility_summary,documents,photo_spec,verified_by,is_sample)
+                         VALUES (?,?,?,?,?,?,?,?,?,?,1)""",
+                      (eid, name, body, cat, url, fee, elig, json.dumps(docs), json.dumps(PHOTO_STD), "seed"))
+        for (tt, tid, rule, expl, src) in em.RULES:
+            if not c.execute("SELECT 1 FROM eligibility_rules WHERE target_type=? AND target_id=?", (tt, tid)).fetchone():
+                c.execute("INSERT INTO eligibility_rules(target_type,target_id,rule,explanation,source_url) VALUES (?,?,?,?,?)",
+                          (tt, tid, json.dumps(rule), expl, src))
     if added:
         db.audit("system", "seed_more", {"institutions": added})
     return added
@@ -670,6 +679,7 @@ def seed(force=False):
             c.execute("INSERT INTO portal_field_maps(portal_id,name,url_pattern,fields) VALUES (?,?,?,?)",
                       (pid, name, host, json.dumps(fields)))
     db.audit("system", "seed", {"exams": len(EXAMS), "colleges": len(COLLEGES)})
+    seed_more()
     seed_more()
     apply_real_data()
     return True

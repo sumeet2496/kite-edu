@@ -192,7 +192,8 @@ class API(unittest.TestCase):
         me = self.c.get("/api/me", headers=h).json()
         self.assertEqual(me["prefs"]["college_type"], "government")
         self.assertEqual(me["interests"], ["tech", "build"])
-        self.assertEqual(sorted(me["my_exams"]), ["jee-main", "mht-cet"])
+        self.assertTrue({"jee-main", "mht-cet"} <= set(me["my_exams"]))  # Autopilot may add another fitting exam
+        self.assertLessEqual(len(me["my_exams"]), 3)
         # home-state + government preference floats matching colleges up within a chance band
         s = accounts.student_for_session(h["x-kite-token"])
         self.assertEqual([m for m in rules.college_matches(s, goal="engineering", limit=500) if m["metric"] != "holistic"], [])
@@ -212,7 +213,7 @@ class API(unittest.TestCase):
         self.assertEqual(q["track"], "jee")
         d = self.c.post("/api/diagnostic", headers=h, json={"track": "jee", "answers": [x[-1] for x in calibre.DIAG["jee"]]}).json()
         self.assertEqual(d["correct"], 12)
-        self.assertEqual(d["calibre"]["estimates"][0]["basis"], "diagnostic")
+        self.assertEqual(next(e for e in d["calibre"]["estimates"] if e["exam_id"] == "jee-main")["basis"], "diagnostic")
         # even a perfect basic test must not make IITs (JEE Advanced) a target
         iit = [m for m in self.c.get("/api/colleges?goal=engineering", headers=h).json() if m["exam_id"] == "jee-advanced"]
         self.assertFalse([m for m in iit if m["chance"] in ("safe", "target", "reach")])
@@ -226,13 +227,13 @@ class API(unittest.TestCase):
         db.ex("DELETE FROM mock_tests WHERE student_id=?", (sid,))
         for sc in (255, 262, 270):
             self.c.post("/api/prep/mock", headers=h, json={"exam_id": "jee-main", "score": sc, "max_score": 300})
-        est = self.c.get("/api/calibre", headers=h).json()["estimates"][0]
+        est = next(e for e in self.c.get("/api/calibre", headers=h).json()["estimates"] if e["exam_id"] == "jee-main")
         self.assertEqual((est["basis"], est["n"]), ("mocks", 3))
         strong = chances()
         self.assertGreater(sum(v in ("safe", "target") for v in strong.values()), sum(v in ("safe", "target") for v in weak.values()))
         # a real result replaces estimates and is exact
         res = self.c.post("/api/results", headers=h, json={"exam_id": "jee-main", "percentile": 99.1, "rank": 13000}).json()
-        self.assertEqual(res["estimates"][0]["basis"], "result")
+        self.assertEqual(next(e for e in res["estimates"] if e["exam_id"] == "jee-main")["basis"], "result")
         m = [x for x in self.c.get("/api/colleges?goal=engineering", headers=h).json() if x["exam_id"] == "jee-main" and x["metric"] == "rank"]
         self.assertTrue(m and all(x["your_value"] == 13000 and x["basis"] == "result" for x in m))
         self.assertEqual(self.c.post("/api/results", headers=h, json={"exam_id": "jee-main", "percentile": 140}).status_code, 400)
@@ -348,6 +349,44 @@ class API(unittest.TestCase):
         st = self.c.get("/api/stats").json()
         self.assertGreater(st["careers"], 30)
         self.assertEqual(st["after10"], 9)
+
+    def test_autopilot_saved_colleges_and_scores(self):
+        r = self.c.post("/api/signup", json={"name": "Auto Pilot", "dob": "2008-02-02", "stream": "PCM", "class_level": 12, "category": "GEN",
+                                              "domicile_state": "Maharashtra", "goals": ["engineering"], "marks_10": 88, "prefs": {"study_hours": 5},
+                                              "login": "auto.pilot@example.com", "password": "autopilot-1"})
+        h = {"x-kite-token": r.json()["token"]}
+        me = self.c.get("/api/me", headers=h).json()
+        self.assertTrue(me["my_exams"])                                   # first run tracked fitting exams
+        self.assertLessEqual(len(me["my_exams"]), 3)
+        acts = self.c.get("/api/activity", headers=h).json()["items"]
+        self.assertTrue(any(a["actor"] == "kite" for a in acts))          # and logged what it did
+        p = self.c.get("/api/autopilot", headers=h).json()
+        self.assertTrue(p["enabled"])
+        self.assertTrue(any("level" in t["title"].lower() for t in p["todo"]))  # asks for a mock before picking colleges
+        # a mock gives Kite the student's level; the next run builds a balanced college list
+        self.c.post("/api/prep/mock", headers=h, json={"exam_id": "jee-main", "score": 150, "max_score": 300})
+        run = self.c.post("/api/autopilot/run", headers=h).json()
+        self.assertIn("Build your college list", [d["title"] for d in run["done"]])
+        saved = self.c.get("/api/saved-colleges", headers=h).json()
+        self.assertTrue(saved["colleges"])
+        self.assertTrue(all(c["added_by"] == "kite" for c in saved["colleges"]))
+        self.assertTrue(set(saved["counts"]) == {"dream", "target", "safe"})
+        cid = saved["colleges"][0]["course_id"]
+        self.c.post(f"/api/saved-colleges/{cid}", headers=h, json={"bucket": "dream"})
+        self.assertEqual(next(c for c in self.c.get("/api/saved-colleges", headers=h).json()["colleges"] if c["course_id"] == cid)["bucket"], "dream")
+        self.c.delete(f"/api/saved-colleges/{cid}", headers=h)
+        self.assertFalse(any(c["course_id"] == cid for c in self.c.get("/api/saved-colleges", headers=h).json()["colleges"]))
+        sc = self.c.get("/api/scores", headers=h).json()
+        self.assertGreater(sc["prep"]["score"], 0)
+        self.assertIn(sc["prep"]["band"], ["Getting started", "Building up", "On track", "Exam-ready"])
+        self.assertEqual(sum(p["max"] for p in sc["prep"]["parts"]), 100)
+        self.assertEqual(sum(p["max"] for p in sc["readiness"]["parts"]), 100)
+        self.assertTrue(sc["history"])
+        self.c.post("/api/autopilot/toggle", headers=h, json={"on": False})
+        self.assertFalse(self.c.get("/api/autopilot", headers=h).json()["enabled"])
+        # new exams are seeded and eligibility-checked
+        ids = {e["id"] for e in self.c.get("/api/exams").json()}
+        self.assertTrue({"keam", "gujcet", "navy-btech", "sat", "nsejs", "jeecup"} <= ids)
 
     def test_institute_directory(self):
         f = self.c.get("/api/institutes/facets").json()

@@ -20,7 +20,8 @@ GOAL_EXAMS = {
 }
 
 from .data_more import GOAL_EXAMS_MORE  # noqa: E402
-for _g, _ex in GOAL_EXAMS_MORE.items():
+from .exams_more import GOALS as _EXAM_GOALS  # noqa: E402
+for _g, _ex in list(GOAL_EXAMS_MORE.items()) + list(_EXAM_GOALS.items()):
     GOAL_EXAMS.setdefault(_g, []).extend(e for e in _ex if e not in GOAL_EXAMS[_g])
 
 STREAM_SUBJECTS = {

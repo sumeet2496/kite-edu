@@ -37,7 +37,7 @@ T = {  # fixed phrases in the three launch languages
 }
 
 QUICK = {
-    "start": ["What are my options after 12th?", "Make my study plan", "Which exams am I eligible for?", "Show my upcoming dates", "Colleges for me", "How do I fill the JEE Main form?"],
+    "start": ["Plan my week", "How ready am I?", "What are my options after 12th?", "Make my study plan", "Which exams am I eligible for?", "Show my upcoming dates", "Colleges for me", "How do I fill the JEE Main form?"],
     "after_plan": ["Add JEE Main to my exams", "Colleges for me", "Scholarships for me"],
     "form": ["next", "Check my documents", "Autofill this form"],
     "counselling": ["Explain freeze, float and slide", "Send my list to a counsellor"],
@@ -642,6 +642,26 @@ def respond(student_id, text, channel="web"):
         else:
             r.say("Kite plans: Free (plan, calendar, reminders, Ask Kite) · Pro ₹1,499 (documents, form autofill, essay coach) · "
                   "Counselling Pro ₹4,999 (choice lists + human counsellor review). Upgrade in the Plans tab.")
+        r.compose = False
+    elif u["intent"] in ("autopilot", "scores") and consent:
+        from . import autopilot
+        out = autopilot.run(student_id, act=u["intent"] == "autopilot")
+        sc = out["scores"]
+        if u["intent"] == "autopilot":
+            r.say("🧭 Autopilot checked your whole journey.")
+            for d in out["done"]:
+                r.say(f"✅ {d['title']}: {d['why']}")
+            for t in out["todo"][:3]:
+                r.say(f"👉 {t['title']}: {t['why']}")
+            for e in out["upcoming"][:2]:
+                r.say(f"📅 {e['title']} in {e['in_days']} days" + ("" if e["confirmed"] else f" ({tr('expected', lang)})"))
+                r.sources.append(e["source_url"])
+            if not out["done"] and not out["todo"]:
+                r.say("Everything's on track. I'll keep checking every day.")
+        if sc.get("prep"):
+            r.say(f"📈 Prep level: {sc['prep']['score']}/100 ({sc['prep']['band']}). Biggest gain: {sc['prep']['tip']['text']}.")
+        r.say(f"🗺️ Journey readiness: {sc['readiness']['score']}/100 ({sc['readiness']['band']}). Next: {sc['readiness']['tip']['text']}.")
+        r.quick = ["Run Autopilot", "Colleges for me", "Make my study plan"]
         r.compose = False
     elif u["intent"] == "profile":
         p = tools.public_profile(s)

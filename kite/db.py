@@ -244,6 +244,25 @@ CREATE TABLE IF NOT EXISTS mock_tests (
     score REAL, max_score REAL, subject_scores TEXT, notes TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS saved_colleges (   -- the student's own college list
+    student_id INTEGER NOT NULL, course_id INTEGER NOT NULL,
+    bucket TEXT DEFAULT 'target',          -- dream, target, safe
+    note TEXT, added_by TEXT DEFAULT 'student', added_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (student_id, course_id)
+);
+
+CREATE TABLE IF NOT EXISTS activity (         -- what changed in the student's journey, by them or by Kite's agent
+    id INTEGER PRIMARY KEY AUTOINCREMENT, student_id INTEGER NOT NULL,
+    kind TEXT, text TEXT NOT NULL, tab TEXT, actor TEXT DEFAULT 'student',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS activity_student ON activity(student_id, id);
+
+CREATE TABLE IF NOT EXISTS score_history (    -- one row per student per day
+    student_id INTEGER NOT NULL, day TEXT NOT NULL, prep INTEGER, readiness INTEGER,
+    PRIMARY KEY (student_id, day)
+);
+
 CREATE TABLE IF NOT EXISTS agent_state (      -- dialogue memory per student (form walk-through, mock interview, pending question)
     student_id INTEGER PRIMARY KEY, state TEXT, updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );

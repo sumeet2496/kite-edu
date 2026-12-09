@@ -23,7 +23,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from . import accounts, after10, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
+from . import accounts, after10, readiness, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
 
 import logging  # noqa: E402
 import time  # noqa: E402
@@ -150,6 +150,13 @@ async def signup(req: Request):
         tools.run("add_exam", s["id"], {"exam_id": ex})
     if ident:
         accounts.set_credentials(s["id"], ident, password)
+    readiness.activity(s["id"], "Joined Kite and set up your profile", "me", "milestone")
+    tools.update_profile_fields(s["id"], {"prefs": {"autopilot": body.get("autopilot", True) is not False}})
+    try:  # first Autopilot run: track fitting exams, make a plan, build a college list where Kite can
+        from .agent import autopilot
+        autopilot.run(s["id"])
+    except Exception:
+        log.exception("first autopilot run failed")
     s = db.q1("SELECT * FROM students WHERE id=?", (s["id"],))
     ip, ua = _client(req)
     return {"token": accounts.new_session(s["id"], ua), "consent": consent, "profile": tools.public_profile(s)}
@@ -305,7 +312,7 @@ def delete_me(s=Depends(me)):
             os.remove(os.path.join(documents.VAULT_DIR, d["storage_path"]))
         except OSError:
             pass
-    for t in ["documents", "applications", "reminders", "messages", "student_exams", "choice_lists", "expert_tickets", "agent_state", "payments",
+    for t in ["saved_colleges", "activity", "score_history", "documents", "applications", "reminders", "messages", "student_exams", "choice_lists", "expert_tickets", "agent_state", "payments",
               "sessions", "password_resets", "shortlist", "study_plans", "diagnostics", "mock_tests"]:
         db.ex(f"DELETE FROM {t} WHERE student_id=?", (s["id"],))
     db.ex("DELETE FROM students WHERE id=?", (s["id"],))
@@ -386,6 +393,81 @@ def done_after10(step: str, s=Depends(me)):
     return {"done": sorted(done)}
 
 
+def _exam_label(eid):
+    return (db.q1("SELECT name FROM exams WHERE id=?", (eid,)) or {}).get("name", eid)
+
+
+# ---------------- saved colleges, scores, activity, autopilot ----------------
+
+@app.get("/api/saved-colleges")
+def saved_colleges(s=Depends(me)):
+    rows = db.q("""SELECT sc.course_id, sc.bucket, sc.note, sc.added_by, sc.added_at, c.name AS course, c.exam_id, c.route, c.metric,
+                          co.id AS college_id, co.name AS college, co.city, co.state, co.type, co.nirf_rank, co.website
+                   FROM saved_colleges sc JOIN courses c ON c.id=sc.course_id JOIN colleges co ON co.id=c.college_id
+                   WHERE sc.student_id=? ORDER BY CASE sc.bucket WHEN 'dream' THEN 0 WHEN 'target' THEN 1 ELSE 2 END, sc.added_at""", (s["id"],))
+    if rows:
+        live = {m["course_id"]: m for m in rules.college_matches(s, limit=5000, include_unrated=True)}
+        for r in rows:
+            m = live.get(r["course_id"], {})
+            r.update(chance=m.get("chance"), closing=m.get("closing_last_round"), last_year=m.get("last_year"),
+                     your_value=m.get("your_value"), cutoff_source=m.get("cutoff_source"))
+    return {"colleges": rows, "counts": {b: sum(1 for r in rows if r["bucket"] == b) for b in ("dream", "target", "safe")}}
+
+
+@app.post("/api/saved-colleges/{course_id}")
+async def save_college(course_id: int, req: Request, s=Depends(me)):
+    b = await req.json() if (req.headers.get("content-length") or "0") != "0" else {}
+    c = db.q1("SELECT c.name, co.name AS college FROM courses c JOIN colleges co ON co.id=c.college_id WHERE c.id=?", (course_id,))
+    if not c:
+        raise HTTPException(404)
+    bucket = b.get("bucket") if b.get("bucket") in ("dream", "target", "safe") else "target"
+    new = not db.q1("SELECT 1 FROM saved_colleges WHERE student_id=? AND course_id=?", (s["id"], course_id))
+    db.ex("""INSERT INTO saved_colleges(student_id, course_id, bucket, note) VALUES (?,?,?,?)
+             ON CONFLICT(student_id, course_id) DO UPDATE SET bucket=excluded.bucket, note=COALESCE(excluded.note, saved_colleges.note)""",
+          (s["id"], course_id, bucket, (b.get("note") or None)))
+    if new:
+        readiness.activity(s["id"], f"Saved {c['college']} ({c['name']}) to your college list", "colleges", "college")
+    return {"ok": True, "bucket": bucket}
+
+
+@app.delete("/api/saved-colleges/{course_id}")
+def unsave_college(course_id: int, s=Depends(me)):
+    db.ex("DELETE FROM saved_colleges WHERE student_id=? AND course_id=?", (s["id"], course_id))
+    return {"ok": True}
+
+
+@app.get("/api/scores")
+def get_scores(s=Depends(me)):
+    return readiness.scores(s)
+
+
+@app.get("/api/activity")
+def get_activity(s=Depends(me)):
+    return {"items": readiness.recent_activity(s["id"], 20)}
+
+
+@app.get("/api/autopilot")
+def autopilot_preview(s=Depends(me)):
+    from .agent import autopilot
+    out = autopilot.run(s["id"], act=False)
+    out["last_run"] = (db.jload(s.get("prefs"), {}) or {}).get("autopilot_last_run")
+    return out
+
+
+@app.post("/api/autopilot/run")
+def autopilot_run(s=Depends(me)):
+    from .agent import autopilot
+    return autopilot.run(s["id"])
+
+
+@app.post("/api/autopilot/toggle")
+async def autopilot_toggle(req: Request, s=Depends(me)):
+    on = bool((await req.json()).get("on"))
+    tools.update_profile_fields(s["id"], {"prefs": {"autopilot": on}})
+    readiness.activity(s["id"], "Turned Autopilot " + ("on: Kite will check your journey every day" if on else "off"), "home", "autopilot")
+    return {"enabled": on}
+
+
 @app.get("/api/stats")
 def public_stats():
     """Headline numbers for the landing page, counted live from the database."""
@@ -409,6 +491,7 @@ def add_shortlist(path_id: str, s=Depends(me)):
     if path_id not in catalog.PATH_BY_ID:
         raise HTTPException(404)
     db.ex("INSERT OR IGNORE INTO shortlist(student_id, path_id) VALUES (?,?)", (s["id"], path_id))
+    readiness.activity(s["id"], f"Shortlisted {catalog.PATH_BY_ID[path_id]['name']}", "explore", "shortlist")
     return {"ok": True, "exams": catalog.PATH_BY_ID[path_id]["exams"]}
 
 
@@ -430,8 +513,10 @@ def prep_overview(exam_id: str = None, s=Depends(me)):
 async def prep_plan(req: Request, s=Depends(consented)):
     b = await req.json()
     try:
-        return prep.build_plan(s["id"], b["exam_id"], b.get("exam_date") or None, float(b.get("hours_per_day") or 4),
-                               b.get("strong"), b.get("weak"))
+        out = prep.build_plan(s["id"], b["exam_id"], b.get("exam_date") or None, float(b.get("hours_per_day") or 4),
+                              b.get("strong"), b.get("weak"))
+        readiness.activity(s["id"], f"Made a study plan for {_exam_label(b['exam_id'])}", "prep", "prep")
+        return out
     except (ValueError, KeyError) as e:
         raise HTTPException(400, str(e))
 
@@ -448,7 +533,9 @@ async def prep_topic(pid: int, req: Request, s=Depends(consented)):
 @app.post("/api/prep/mock")
 async def prep_mock(req: Request, s=Depends(consented)):
     b = await req.json()
-    return prep.log_mock(s["id"], b["exam_id"], float(b["score"]), float(b["max_score"]), b.get("subject_scores"), b.get("taken_on"), b.get("notes"))
+    out = prep.log_mock(s["id"], b["exam_id"], float(b["score"]), float(b["max_score"]), b.get("subject_scores"), b.get("taken_on"), b.get("notes"))
+    readiness.activity(s["id"], f"Logged a {_exam_label(b['exam_id'])} mock: {float(b['score']):g}/{float(b['max_score']):g}", "prep", "prep")
+    return out
 
 
 # ---------------- planner data ----------------
@@ -551,6 +638,7 @@ def add_my_exam(exam_id: str, s=Depends(consented)):
     out = tools.run("add_exam", s["id"], {"exam_id": exam_id})
     if out.get("error"):
         raise HTTPException(404, out["error"])
+    readiness.activity(s["id"], f"Started tracking {_exam_label(exam_id)} (dates and reminders on)", "calendar", "exam")
     return out
 
 

@@ -237,6 +237,14 @@
   <section id="tab-home" class="tab hidden">
     <div class="hello"><div><div class="muted" id="helloSub"></div><h1 id="helloName">Hi!</h1></div>
       <button class="btn" data-ask="What should I do next?" id="askNext">Ask Kite what's next</button></div>
+    <div class="card autopilot" id="apCard">
+      <div class="ap-head"><div><h2 style="margin:0">🧭 Kite Autopilot</h2><p class="muted" id="apSub" style="margin:2px 0 0">Kite checks your whole journey and takes the safe steps for you.</p></div>
+        <div class="row" style="margin:0"><label class="switch" title="Run every day"><input type="checkbox" id="apToggle"><span></span> Daily</label><button class="btn" id="apRun">Run now</button></div></div>
+      <p id="apBrief" class="ap-brief"></p>
+      <div class="grid"><div><h3>Kite did</h3><ul class="list" id="apDone"></ul></div><div><h3>Your move</h3><div id="apTodo"></div></div></div>
+      <p class="muted" style="margin-bottom:0;font-size:12.5px">Autopilot only changes your own Kite data (tracking exams, a study plan, a college list) and you can undo any of it. It never fills or submits forms, pays fees or chooses counselling options for you.</p>
+    </div>
+    <div class="grid scores-grid" id="scoresGrid"></div>
     <div class="card"><h2>Your journey</h2><div class="stepper" id="stepper"></div><p class="muted" id="stageDesc" style="margin-bottom:0"></p></div>
     <div class="card hidden" id="c10Card"><h2>Your Class 10 game plan</h2><div id="c10Top"></div><div id="c10List" class="c10-list"></div></div>
     <div class="card"><h2>Do this next</h2><div id="actions"></div></div>
@@ -244,6 +252,9 @@
       <div class="card"><h2>My shortlist</h2><div id="homeShortlist" class="muted"></div></div>
       <div class="card"><h2>Coming up</h2><ul class="list" id="homeDates"></ul></div>
     </div>
+    <div class="card" id="myCollegesCard"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">My college list</h2><span class="muted" id="myCollegesCount"></span></div>
+      <div id="myColleges" class="muted" style="margin-top:10px"></div></div>
+    <div class="card"><h2>Recent updates</h2><ul class="feed" id="feed"></ul></div>
   </section>
 
   <section id="tab-explore" class="tab hidden">

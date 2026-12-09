@@ -87,6 +87,20 @@ every option after 10th (PCM, PCB, PCMB, Commerce with and without Maths, Humani
 with plain reasons and cautions, and the home page shows a Class 10 game plan (know yourself → stream → boards → Class 11
 admission → head start). Each stream links to the paths it opens after 12th.
 
+## Autopilot, scores and saved lists
+
+- **Autopilot** (`kite/agent/autopilot.py`) manages the journey in an observe → plan → act → report loop. It takes only safe,
+  reversible steps inside Kite (tracking eligible exams, making a study plan, building a dream/target/safe college list once it
+  knows the student's level) and lists the rest as the student's next moves. It never fills or submits forms, pays, or picks
+  counselling choices. It runs at sign-up, from the Home page or chat ("plan my week"), and daily for students who leave it on
+  (scheduler thread, or `scripts/daily.py` on PythonAnywhere).
+- **Prep level and journey readiness** (`kite/readiness.py`): two 0–100 scores with a breakdown and the single biggest gain,
+  saved daily in `score_history` for a trend line.
+- **Saved data per account:** college list (`saved_colleges`), course shortlist, tracked exams, plans, mocks and an activity feed
+  (`activity`) of what the student and Autopilot changed.
+- **More exams** (`kite/exams_more.py`): state CETs (KEAM, GUJCET, OJEE, BCECE, TNEA), private universities, Navy/Army
+  JEE-based entries, SAT, polytechnic entrances after Class 10 and olympiads; 68 in all.
+
 ## Accounts
 
 Students sign up with an email or mobile number and a password (at the end of onboarding, or later from the Me tab for older accounts). Passwords are stored as salted scrypt hashes; login sessions last 60 days (`KITE_SESSION_DAYS`) and only their SHA-256 hash is stored. Password reset sends a 30-minute, single-use link by email (SMTP) or WhatsApp. Failed logins are throttled. Everything is free: paid plans are switched off (`KITE_PAYMENTS=off`).

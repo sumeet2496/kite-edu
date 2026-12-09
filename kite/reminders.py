@@ -121,6 +121,7 @@ def deliver_due(now=None):
 
 
 _last_weekly = {"week": None}
+_last_autopilot = {"day": None}
 
 
 def _loop(interval):
@@ -132,6 +133,10 @@ def _loop(interval):
             if today.weekday() == 6 and dt.datetime.now().hour >= 18 and _last_weekly["week"] != wk:  # Sunday evening
                 queue_weekly_parent_summaries()
                 _last_weekly["week"] = wk
+            if _last_autopilot["day"] != today and dt.datetime.now().hour >= 6:  # once a day: Autopilot for students who turned it on
+                from .agent import autopilot
+                autopilot.daily()
+                _last_autopilot["day"] = today
         except Exception as e:  # noqa: BLE001
             db.audit("scheduler", "error", str(e))
         time.sleep(interval)

@@ -47,7 +47,7 @@ OPTIONS = [
          subjects=["A branch such as Mechanical, Civil, Electrical, Computer or Electronics"],
          suits="You like hands-on, practical work and want a technical job sooner, with the option of a B.Tech later.",
          leads=["Junior engineer / technician jobs", "Direct second-year entry into B.Tech (lateral entry)", "Government technical posts"],
-         exams_after=[], tags=["build", "tech", "hands", "short"], needs_maths=False,
+         exams_after=["mh-poly", "ap-polycet", "ts-polycet", "jeecup", "dcece"], tags=["build", "tech", "hands", "short"], needs_maths=False,
          watch="Admission is through your state's polytechnic process after Class 10 results (for example DTE Maharashtra, AP/TS POLYCET, Bihar DCECE). Check that the institute is AICTE-approved."),
     dict(id="iti", name="ITI (Industrial Training Institute) trades", kind="vocational", stream=None, icon="⚙️", years="1–2 years",
          subjects=["A trade such as Electrician, Fitter, Welder, Computer Operator (COPA), Mechanic"],
@@ -69,7 +69,7 @@ CHECKLIST = [  # what to do in Class 9-10, in order
     ("stream", "Shortlist 1–2 streams", "Compare subjects, workload and careers. Talk to a teacher or someone working in that field.", "explore"),
     ("boards", "Plan for your board exams", "Class 10 marks decide school and stream admission (and some scholarships). Make a revision plan.", "prep"),
     ("admission", "Know your Class 11 admission process", "Your school's own process, or a state system such as Maharashtra's centralised FYJC admission. Keep marksheet, leaving certificate and caste/income certificates ready.", "apply"),
-    ("headstart", "Get a head start", "Olympiads (NSEJS, IMO/NSO), state scholarships and summer courses build skills and look good later. All optional.", "explore"),
+    ("headstart", "Get a head start", "Olympiads (NSEJS, IOQM), state scholarships and summer courses build skills and look good later. All optional.", "explore"),
 ]
 
 

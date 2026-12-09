@@ -101,6 +101,9 @@ INTENTS = {
              r"tips (for|to crack)", r"crack", r"तयारी", r"weak (in|at)"],
     "mock_log": [r"(i )?(scored|got) \d+\s*(/|out of)\s*\d+", r"mock (test )?(score|result)", r"\bmock\b.*\d+\s*(/|out of)"],
     "profile": [r"my profile", r"what do you know about me", r"मेरी जानकारी"],
+    "autopilot": [r"auto ?pilot", r"manage my (journey|admissions?|prep)", r"plan my week", r"(this|my) week'?s? plan", r"what did (you|kite) do",
+                  r"take care of (it|everything)", r"weekly brief"],
+    "scores": [r"prep(aration)? (level|score)", r"readiness", r"how (ready|prepared) am i", r"my score", r"am i ready"],
 }
 
 
@@ -249,6 +252,9 @@ def understand(text, today=None):
         scores["documents"] += 1
     if "add_exam" in scores:
         scores.pop("set_reminder", None)
+    for k in ("autopilot", "scores"):  # specific phrases beat the generic "plan" / "status" words
+        if k in scores:
+            scores[k] += 2
     if "colleges" in scores and "counselling" in scores:
         scores["counselling"] += 1
     if "calendar" in scores and "form_guide" in scores and re.search(r"last date|deadline|when", low):
