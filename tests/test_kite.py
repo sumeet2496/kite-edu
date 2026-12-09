@@ -237,6 +237,22 @@ class API(unittest.TestCase):
         self.assertTrue(m and all(x["your_value"] == 13000 and x["basis"] == "result" for x in m))
         self.assertEqual(self.c.post("/api/results", headers=h, json={"exam_id": "jee-main", "percentile": 140}).status_code, 400)
 
+    def test_official_cutoffs_give_every_level_targets(self):
+        from kite import official_cutoffs
+        official_cutoffs.load_all()
+        n = db.q1("SELECT COUNT(DISTINCT co.college_id) AS n FROM cutoffs cu JOIN courses co ON co.id=cu.course_id WHERE cu.source_url LIKE '%josaa.admissions%'")["n"]
+        self.assertGreater(n, 120)  # all JoSAA institutes, not just the famous ones
+        for name, marks, cet in (("Mid Kid", 120, 130), ("Modest Kid", 75, 95)):
+            r = self.c.post("/api/signup", json={"name": name, "dob": "2008-02-02", "stream": "PCM", "class_level": 12, "category": "GEN",
+                                                  "domicile_state": "Maharashtra", "goals": ["engineering"], "exams": ["jee-main", "mht-cet"]})
+            h = {"x-kite-token": r.json()["token"]}
+            self.c.post("/api/prep/mock", headers=h, json={"exam_id": "jee-main", "score": marks, "max_score": 300})
+            self.c.post("/api/prep/mock", headers=h, json={"exam_id": "mht-cet", "score": cet, "max_score": 200})
+            rows = self.c.get("/api/colleges?goal=engineering", headers=h).json()
+            fit = [x for x in rows if x["chance"] in ("safe", "target", "reach")]
+            self.assertGreater(len(fit), 10, name)
+            self.assertFalse([x for x in fit if x["college"] in ("IIT Bombay", "IIT Delhi", "IIT Madras")], name)
+
     def test_institute_directory(self):
         f = self.c.get("/api/institutes/facets").json()
         self.assertGreater(f["total"], 7000)

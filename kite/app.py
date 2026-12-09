@@ -23,7 +23,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from . import agent, autofill, calibre, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
+from . import agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
 
 app = FastAPI(title="Kite", version="0.1")
 WEB = ROOT / "web"
@@ -34,6 +34,7 @@ def startup():
     db.init()
     seed.seed()
     institutes.load()
+    official_cutoffs.load_all()
     students.grant_all_pending()
     if os.environ.get("KITE_SCHEDULER", "on") != "off":
         reminders.start_scheduler(int(os.environ.get("KITE_SCHEDULER_INTERVAL", "60")))

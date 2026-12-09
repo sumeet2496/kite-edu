@@ -40,13 +40,19 @@ NLU, routing and the tools are Kite's own deterministic code (`kite/agent/nlu.py
 
 `kite/seed.py` and `kite/data_more.py` hold 44 entrance exams with official links, 220+ institutions (IITs, NITs, IIITs, AIIMS, NLUs, IISERs, NIDs, NIFTs, IHMs, DU colleges, state and private universities) with their counselling routes, 470+ programmes, 23 scholarships and the career catalog (`kite/catalog.py`).
 
-Cut-offs and fees for most programmes are deliberately left empty. Import them from official sources with:
+Official data loaded on every start (idempotent):
 
-```bash
-python -m kite.importer
-```
+| File | What | Source |
+|---|---|---|
+| `kite/data/josaa_2026_orcr.json` | JoSAA 2026 final round (R5): every IIT, NIT, IIIT and GFTI programme, all categories, HS/OS/AI quotas, gender-neutral and female-only pools | josaa.admissions.nic.in (current ORCR) |
+| `kite/data/mhtcet_cap.json` | MHT-CET CAP 2026 rounds III and IV, Maharashtra seats, every engineering college, state-level percentiles by category (plus ladies' seats) | fe2026.mahacet.org cut-off PDFs |
+| `kite/data/nirf_2025.json` | NIRF 2025: ranked lists, rank bands and every participating institution (7,500+) for the Colleges directory | nirfindia.org |
 
-Then approve the changes in the admin console. The sample cut-offs for the original ~30 colleges are marked `is_sample`.
+`kite/official_cutoffs.py` loads the first two; it replaces secondary-portal copies of the same year and creates colleges that weren't in Kite yet. `kite/institutes.py` builds the directory and links it to Kite's colleges.
+
+**How matches work:** `kite/calibre.py` estimates the student's level from (best first) their real result, logged full mocks, or a 12-question diagnostic. Rank-based matches stay hidden until there is evidence; estimates are ranges, and the diagnostic can never make JEE Advanced/IIT seats a target. Not loaded yet: PwD and minority pools, MHT-CET all-India (JEE) seats, other states' counselling.
+
+Other cut-offs can still be imported with `python -m kite.importer` and approved in the admin console.
 
 ## Run it
 

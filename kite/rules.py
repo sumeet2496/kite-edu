@@ -206,7 +206,7 @@ def chance_band(metric, value, closing_last_round, closing_first_round):
     return "unlikely"
 
 
-def last_year_cutoffs(course_id, category, year=None, home_state=None):
+def last_year_cutoffs(course_id, category, year=None, home_state=None, female_ok=False):
     """Latest year's closing ranks for a category. For home/other-state quotas (NITs), pick the
     quota that applies to the student: home_state=True/False; None prefers other-state."""
     year = year or (db.q1("SELECT MAX(year) AS y FROM cutoffs WHERE course_id=?", (course_id,)) or {}).get("y")
@@ -215,6 +215,19 @@ def last_year_cutoffs(course_id, category, year=None, home_state=None):
     if quotas & {"HS", "OS"}:
         want = "HS" if (home_state and "HS" in quotas) else "OS"
         rows = [r for r in rows if r["quota"] in (want, "AI")]
+    # gender pools (JoSAA): everyone competes in Gender-Neutral; women may also use the Female-only pool,
+    # so for them take whichever closed later in each round
+    neutral = [r for r in rows if (r.get("gender_pool") or "Gender-Neutral") == "Gender-Neutral"]
+    female = [r for r in rows if r.get("gender_pool") == "Female-only"]
+    if female_ok and female:
+        best = {}
+        for r in neutral + female:
+            k = (r["round"], r["quota"])
+            if k not in best or (r["closing_rank"] or 0) > (best[k]["closing_rank"] or 0):
+                best[k] = r
+        rows = sorted(best.values(), key=lambda r: r["round"])
+    else:
+        rows = neutral
     return year, rows
 
 
@@ -254,10 +267,11 @@ def college_matches(student, goal=None, max_fee=None, limit=60, include_unrated=
         if rstatus == "not_eligible":
             continue
         home = p.get("domicile_state") == r["state"]
-        cy, cuts = last_year_cutoffs(r["id"], cat, home_state=home)
+        fem = p.get("gender") == "F"
+        cy, cuts = last_year_cutoffs(r["id"], cat, home_state=home, female_ok=fem)
         vs_general = False
         if not cuts and cat != "GEN":  # no cut-off published for the category: compare overall rank with the General cut-off
-            cy, cuts = last_year_cutoffs(r["id"], "GEN", home_state=home)
+            cy, cuts = last_year_cutoffs(r["id"], "GEN", home_state=home, female_ok=fem)
             vs_general = bool(cuts)
         val = student_metric(dict(p, category="GEN") if vs_general else p, r["exam_id"], r["metric"])
         basis, rng = ("result" if val is not None else None), None
@@ -281,6 +295,9 @@ def college_matches(student, goal=None, max_fee=None, limit=60, include_unrated=
             "fee_lakh_per_year": r["fee_lakh_per_year"], "fee_note": r.get("fee_note"), "fee_source": r.get("fee_source"), "over_budget": over_budget,
             "your_value": round(val, 2) if isinstance(val, float) else val, "your_range": rng, "basis": basis, "last_year": cy,
             "vs_general_cutoff": vs_general,
+            "quota": cuts[-1]["quota"] if cuts else None,
+            "pool": cuts[-1].get("gender_pool") if cuts else None,
+            "last_round": cuts[-1]["round"] if cuts else None,
             "closing_round1": cuts[0]["closing_rank"] if cuts else None,
             "closing_last_round": cuts[-1]["closing_rank"] if cuts else None,
             "chance": band, "route_notes": rmsgs, "website": r["website"],
