@@ -197,3 +197,32 @@ th { font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: u
 .week input { width: auto; margin-top: 4px; }
 .spark { display: flex; align-items: flex-end; gap: 5px; height: 80px; padding: 6px 0; }
 .spark i { flex: 1; background: linear-gradient(180deg, var(--brand-2), var(--brand)); border-radius: 6px 6px 2px 2px; min-height: 4px; }
+
+/* ---------- onboarding polish ---------- */
+.wizard .card { position: relative; overflow: hidden; border-radius: 28px; box-shadow: var(--shadow-lg); }
+.wizard .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 120px; pointer-events: none;
+  background: radial-gradient(420px 120px at 85% -20%, #fde3d8 0, transparent 70%), radial-gradient(360px 120px at 0% -30%, #eceffd 0, transparent 70%); }
+.wizard .card > * { position: relative; }
+.wcount { margin: -6px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
+.wsteps span.cur { box-shadow: 0 0 0 3px rgba(239,111,83,.14); }
+.wizard h2 + .muted { font-size: 14.5px; margin-top: 0; max-width: 56ch; }
+.choice { display: flex; flex-direction: column; gap: 2px; padding: 16px; }
+.choice .ci { font-size: 24px; line-height: 1; margin-bottom: 6px; }
+.choice b { font-size: 16px; }
+.choice:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.chip { display: inline-flex; margin: 0; cursor: pointer; font-weight: 500; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span { display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border: 1px solid var(--line-2); border-radius: 999px;
+  background: #fff; color: var(--ink-2); font-size: 14px; transition: all .15s; user-select: none; }
+.chip:hover span { border-color: var(--brand-2); }
+.chip input:checked + span { background: var(--brand-soft); border-color: var(--brand); color: #b6452f; box-shadow: 0 0 0 3px rgba(239,111,83,.1); }
+.chip input:checked + span::before { content: "✓"; font-weight: 800; }
+.chip input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
+.chip.dim span { opacity: .55; }
+#goalChecks { display: flex; flex-wrap: wrap; gap: 8px; }
+#goalChecks .chip span { text-transform: capitalize; }
+@media (max-width: 560px) {
+  .wizard { margin: 18px auto; } .wizard .card { padding: 22px 18px; border-radius: 22px; } .wizard h2 { font-size: 25px; }
+  .chip span { font-size: 13.5px; padding: 8px 13px; }
+}

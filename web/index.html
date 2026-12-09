@@ -72,52 +72,92 @@
   <header class="top"><a class="brand" href="/"><svg><use href="#kite"/></svg>Kite</a></header>
   <div class="wizard">
     <div class="card">
-      <div class="wsteps"><span class="on"></span><span></span><span></span><span></span></div>
+      <div class="wsteps"><span class="on"></span><span></span><span></span><span></span><span></span><span></span></div>
+      <p class="muted wcount" id="wCount">Question 1 of 6</p>
       <form id="onboardForm">
         <input type="hidden" name="stream" id="wStream">
+
+        <!-- 1. where you are -->
         <div class="wpage on" data-p="0">
-          <h2>Which stream are you in?</h2><p class="muted">Everything starts here — Kite shows only what's open to you.</p>
+          <h2>Where are you right now?</h2><p class="muted">Kite only shows options that are actually open to you, so this is where it starts.</p>
           <div class="choice-grid" id="streamChoices"></div>
           <div class="grid" style="margin-top:12px">
-            <div><label>Class</label><select name="class_level"><option value="11">Class 11</option><option value="12" selected>Class 12</option><option value="13">Finished Class 12</option></select></div>
-            <div><label>Board</label><select name="board"><option>CBSE</option><option>ICSE/ISC</option><option>Maharashtra State Board</option><option>Other state board</option><option>IB/Cambridge</option></select></div>
+            <div><label>Class</label><select name="class_level"><option value="11">Class 11</option><option value="12" selected>Class 12</option><option value="13">Finished Class 12 (taking a drop year)</option></select></div>
+            <div><label>Board</label><select name="board"><option>CBSE</option><option>ICSE/ISC</option><option>Maharashtra State Board</option><option>Other state board</option><option>IB/Cambridge</option><option>NIOS</option></select></div>
           </div>
         </div>
+
+        <!-- 2. interests -->
         <div class="wpage" data-p="1">
-          <h2>What are you curious about?</h2><p class="muted">Pick any that interest you — you can change this anytime. Not sure? Skip, and take the quiz later.</p>
+          <h2>What do you enjoy?</h2><p class="muted">Tick everything that sounds like you. Kite uses this to suggest paths you might not have thought about.</p>
+          <div class="chips" id="interestChips"></div>
+          <label style="margin-top:14px">Fields you're already considering <span class="muted">(optional)</span></label>
           <div class="checks" id="goalChecks"></div>
-          <label>Yearly budget for college (₹ lakh, optional)</label><input name="budget_lakh" type="number" step="0.5" min="0">
-          <label>Language</label><select name="language"><option value="en">English</option><option value="hi">हिंदी</option><option value="mr">मराठी</option></select>
         </div>
+
+        <!-- 3. marks & exams -->
         <div class="wpage" data-p="2">
-          <h2>About you</h2><p class="muted">Used for eligibility rules (marks, category, domicile). Enter your name exactly as on your Class 10 certificate.</p>
+          <h2>Your marks and exams</h2><p class="muted">Estimates are fine. Eligibility rules (like 75% in Class 12 for JEE seats) depend on these.</p>
           <div class="grid">
-            <div><label>Full name</label><input name="name" required></div>
+            <div><label>Class 10 %</label><input name="marks_10" type="number" step="0.01" min="0" max="100" placeholder="e.g. 88"></div>
+            <div><label>Class 12 % (expected or actual)</label><input name="marks_12" type="number" step="0.01" min="0" max="100" placeholder="e.g. 85"></div>
+            <div class="only-pcm"><label>PCM % (Physics, Chem, Maths)</label><input name="marks_pcm" type="number" step="0.01" min="0" max="100"></div>
+            <div class="only-pcb"><label>PCB % (Physics, Chem, Bio)</label><input name="marks_pcb" type="number" step="0.01" min="0" max="100"></div>
+          </div>
+          <label style="margin-top:14px">Entrance exams you're taking or planning</label>
+          <p class="muted" style="margin-top:0">Kite will track their dates and remind you before every deadline.</p>
+          <div class="chips" id="examChips"></div>
+          <label style="margin-top:14px">How much time can you give to prep each day?</label>
+          <select name="study_hours"><option value="2">Up to 2 hours</option><option value="4" selected>3–4 hours</option><option value="6">5–6 hours</option><option value="8">7+ hours (full-time / drop year)</option></select>
+        </div>
+
+        <!-- 4. what matters in a college -->
+        <div class="wpage" data-p="3">
+          <h2>What matters to you in a college?</h2><p class="muted">Kite sorts college matches by these, so the ones you'd actually pick come first.</p>
+          <div class="grid">
+            <div><label>Where would you study?</label><select name="where"><option value="home">Only in my home state</option><option value="nearby">Home state or nearby states</option><option value="anywhere" selected>Anywhere in India</option><option value="abroad">India or abroad</option></select></div>
+            <div><label>Type of college</label><select name="college_type"><option value="any" selected>No preference</option><option value="government">Government only</option><option value="private">Private is fine</option></select></div>
+            <div><label>Yearly budget for fees (₹ lakh)</label><select name="budget_lakh"><option value="">Not sure yet</option><option value="1">Under ₹1 lakh</option><option value="2.5">Up to ₹2.5 lakh</option><option value="5">Up to ₹5 lakh</option><option value="10">Up to ₹10 lakh</option><option value="50">Budget isn't a constraint</option></select></div>
+            <div><label>Need a hostel?</label><select name="hostel"><option value="yes">Yes</option><option value="no">No, I'll stay at home</option><option value="maybe" selected>Maybe</option></select></div>
+          </div>
+          <label style="margin-top:14px">Your top priorities <span class="muted">(pick up to 3)</span></label>
+          <div class="chips" id="prioChips"></div>
+        </div>
+
+        <!-- 5. about you -->
+        <div class="wpage" data-p="4">
+          <h2>About you</h2><p class="muted">Used for category, domicile and age rules. Enter your name exactly as on your Class 10 certificate; forms reject mismatches.</p>
+          <div class="grid">
+            <div><label>Full name</label><input name="name" required autocomplete="name"></div>
             <div><label>Date of birth</label><input name="dob" type="date" required></div>
             <div><label>Gender</label><select name="gender"><option value="F">Female</option><option value="M">Male</option><option value="T">Transgender</option><option value="O">Prefer not to say</option></select></div>
             <div><label>Category</label><select name="category"><option value="GEN">General</option><option value="EWS">EWS</option><option value="OBC-NCL">OBC (non-creamy layer)</option><option value="SC">SC</option><option value="ST">ST</option></select></div>
-            <div><label>Domicile state</label><input name="domicile_state" value="Maharashtra"></div>
-            <div><label>Class 10 %</label><input name="marks_10" type="number" step="0.01" min="0" max="100"></div>
-            <div><label>Class 12 % (expected or actual)</label><input name="marks_12" type="number" step="0.01" min="0" max="100"></div>
+            <div><label>Domicile (home) state</label><select name="domicile_state" id="stateSel"></select></div>
           </div>
-          <div class="checks" style="margin-top:8px"><label><input type="checkbox" name="pwd"> I have a disability (PwD)</label></div>
+          <div class="checks" style="margin-top:8px"><label><input type="checkbox" name="pwd"> I have a disability (PwD), which gives reserved seats and relaxations</label></div>
         </div>
-        <div class="wpage" data-p="3">
-          <h2>Stay on track</h2><p class="muted">Kite reminds you on WhatsApp before every registration deadline, exam and result.</p>
+
+        <!-- 6. stay on track -->
+        <div class="wpage" data-p="5">
+          <h2>Stay on track</h2><p class="muted">Last one. Tell Kite how to reach you and what's on your mind.</p>
           <div class="grid">
-            <div><label>Your WhatsApp number</label><input name="phone" inputmode="tel" placeholder="10-digit mobile"></div>
+            <div><label>Your WhatsApp number <span class="muted">(optional)</span></label><input name="phone" inputmode="tel" placeholder="10-digit mobile"></div>
+            <div><label>Language</label><select name="language"><option value="en">English</option><option value="hi">हिंदी</option><option value="mr">मराठी</option></select></div>
           </div>
-          <div class="checks" style="margin-top:8px"><label><input type="checkbox" name="whatsapp_opt_in" checked> Send me reminders on WhatsApp</label></div>
-          <p class="muted">Kite never asks for portal passwords, OTPs or full Aadhaar numbers. No ads.</p>
+          <div class="checks" style="margin-top:8px"><label><input type="checkbox" name="whatsapp_opt_in" checked> Send me deadline and exam reminders on WhatsApp</label></div>
+          <label style="margin-top:14px">What's your biggest worry right now?</label>
+          <div class="chips single" id="worryChips"></div>
+          <p class="muted">Kite never asks for portal passwords, OTPs or full Aadhaar numbers. No ads, and your data is never sold.</p>
         </div>
+
         <div class="row" style="margin-top:16px"><button type="button" class="btn ghost" id="wBack">Back</button><div class="spacer" style="flex:1"></div>
+          <button type="button" class="btn ghost" id="wSkip">Skip</button>
           <button type="button" class="btn" id="wNext">Next</button><button type="submit" class="btn hidden" id="wDone">Start my journey</button></div>
       </form>
     </div>
     <p class="muted" style="text-align:center">Already have Kite? Open the link Kite sent you on WhatsApp.</p>
   </div>
 </div>
-
 <!-- ================= APP ================= -->
 <div id="appShell" class="hidden">
 <header class="top">

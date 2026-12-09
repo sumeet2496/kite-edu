@@ -228,6 +228,19 @@ def college_matches(student, goal=None, max_fee=None, limit=60):
     elig = {r["exam_id"]: r for r in check_eligibility(student)["results"]}
     out = []
     budget = max_fee if max_fee is not None else p.get("budget_lakh")
+    prefs = db.jload(student.get("prefs"), {}) or {}
+    want_type, where = prefs.get("college_type"), prefs.get("where")
+
+    def preferred(r):  # matches the type/location the student asked for at sign-up
+        ok, t = True, (r["type"] or "").lower()
+        private = "private" in t or "deemed" in t
+        if want_type == "government":
+            ok = not private
+        elif want_type == "private":
+            ok = private
+        if where == "home" and p.get("domicile_state"):
+            ok = ok and r["state"] == p["domicile_state"]
+        return ok
     for r in rows:
         if r["goal"] not in goals:
             continue
@@ -252,9 +265,10 @@ def college_matches(student, goal=None, max_fee=None, limit=60):
             "chance": band, "route_notes": rmsgs, "website": r["website"],
             "cutoff_source": cuts[0]["source_url"] if cuts else r["website"],
             "data_is_sample": bool(cuts and cuts[0]["is_sample"]),
+            "preferred": preferred(r),
         })
     order = {"safe": 0, "target": 1, "reach": 2, "holistic": 3, "unknown": 4, "unlikely": 5}
-    out.sort(key=lambda x: (order.get(x["chance"], 9), x["over_budget"], x["nirf_rank"] or 999))
+    out.sort(key=lambda x: (order.get(x["chance"], 9), not x["preferred"], x["over_budget"], x["nirf_rank"] or 999))
     return out[:limit]
 
 

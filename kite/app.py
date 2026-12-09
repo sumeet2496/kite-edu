@@ -70,13 +70,24 @@ def need_plan(s, feature):
 async def signup(req: Request):
     body = await req.json()
     phone = body.pop("phone", None)
+    exam_ids = [e for e in (body.pop("exams", None) or []) if isinstance(e, str)][:12]
     if phone and db.q1("SELECT id FROM students WHERE phone=?", (whatsapp.normalise_phone(phone),)):
         raise HTTPException(409, "This WhatsApp number is already registered. Use your Kite link or message Kite on WhatsApp.")
     s = students.create({}, phone=phone)
     students.save_onboarding(s["id"], body)
     consent = students.request_consent(s["id"])
+    for ex in exam_ids:  # exams the student said they're taking: track + remind
+        tools.run("add_exam", s["id"], {"exam_id": ex})
     s = db.q1("SELECT * FROM students WHERE id=?", (s["id"],))
     return {"token": s["token"], "consent": consent, "profile": tools.public_profile(s)}
+
+
+@app.get("/api/onboarding")
+def onboarding_meta():
+    """Choices for the sign-up form: interest tags, goals, and which exams fit each goal."""
+    names = {e["id"]: e["name"] for e in db.q("SELECT id, name FROM exams WHERE status='approved'")}
+    return {"interests": catalog.INTEREST_LABELS,
+            "goal_exams": {g: [{"id": e, "name": names[e]} for e in ex if e in names] for g, ex in rules.GOAL_EXAMS.items()}}
 
 
 @app.get("/api/me")

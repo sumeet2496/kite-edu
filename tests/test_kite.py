@@ -178,6 +178,27 @@ class API(unittest.TestCase):
         self.assertEqual(j["shortlist"][0]["id"], "ca")
         self.assertTrue(j["study_plan"])
 
+    def test_detailed_onboarding_saves_prefs_and_tracks_exams(self):
+        meta = self.c.get("/api/onboarding").json()
+        self.assertIn("tech", meta["interests"])
+        self.assertIn("jee-main", [e["id"] for e in meta["goal_exams"]["engineering"]])
+        r = self.c.post("/api/signup", json={
+            "name": "Six Step", "dob": "1999-01-01", "stream": "PCM", "class_level": 12, "category": "GEN", "domicile_state": "Maharashtra",
+            "marks_pcm": 90, "goals": ["engineering"], "interests": ["tech", "build"], "exams": ["jee-main", "mht-cet", "not-an-exam"],
+            "prefs": {"where": "home", "college_type": "government", "study_hours": 6, "priorities": ["Low fees"]}})
+        self.assertEqual(r.status_code, 200, r.text)
+        h = {"x-kite-token": r.json()["token"]}
+        me = self.c.get("/api/me", headers=h).json()
+        self.assertEqual(me["prefs"]["college_type"], "government")
+        self.assertEqual(me["interests"], ["tech", "build"])
+        self.assertEqual(sorted(me["my_exams"]), ["jee-main", "mht-cet"])
+        # home-state + government preference floats matching colleges up within a chance band
+        s = db.q1("SELECT * FROM students WHERE token=?", (h["x-kite-token"],))
+        top = rules.college_matches(s, goal="engineering", limit=500)
+        self.assertTrue(any(m["preferred"] for m in top))
+        self.assertTrue(all(m["preferred"] for m in top if m["preferred"]) and
+                        all(m["state"] == "Maharashtra" and m["type"] not in ("Private", "Deemed University") for m in top if m["preferred"]))
+
     def test_admin_requires_token(self):
         self.assertIn(self.c.get("/api/admin/metrics").status_code, (401, 403))
         self.assertEqual(self.c.get("/api/admin/metrics", headers={"x-admin-token": "test-admin"}).status_code, 200)

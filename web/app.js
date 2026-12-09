@@ -29,43 +29,92 @@ async function api(path, opts = {}) {
 // ---------- onboarding ----------
 const STREAM_INFO = { PCM: ["📐", "Physics, Chemistry, Maths"], PCB: ["🧬", "Physics, Chemistry, Biology"], PCMB: ["🔬", "Maths and Biology"],
   Commerce: ["📊", "Accounts, Business, Economics"], Humanities: ["📚", "Arts / Humanities"] };
-let wPage = 0;
+let wPage = 0, WMETA = null;
+const WPAGES = 6;
+const STATES = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand",
+  "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim",
+  "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh",
+  "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
+const STREAM_GOALS = { PCM: ["engineering", "science", "design", "management"], PCB: ["medicine", "science"], PCMB: ["engineering", "medicine", "science"],
+  Commerce: ["commerce", "management", "law"], Humanities: ["law", "liberal-arts", "design", "management"] };
+const PRIORITIES = ["Placements and salary", "Low fees", "College brand / ranking", "Near home", "Campus life", "Research and higher studies", "Safety", "Specific branch / course"];
+const WORRIES = ["Choosing the right stream or career", "Clearing the entrance exam", "Managing board exams and prep together", "Affording college",
+  "Filling forms without mistakes", "Counselling and choice filling", "Nothing yet, just exploring"];
+const chip = (name, value, label, type = "checkbox") => `<label class="chip"><input type="${type}" name="${name}" value="${esc(value)}"><span>${esc(label)}</span></label>`;
 function showLanding() { $("#landing").classList.remove("hidden"); }
-function showOnboarding(stream) {
+async function showOnboarding(stream) {
   $("#landing").classList.add("hidden");
   $("#onboard").classList.remove("hidden");
-  $("#streamChoices").innerHTML = Object.entries(STREAM_INFO).map(([k, [i, d]]) => `<button type="button" class="choice" data-stream="${k}">${i} <b>${k}</b><div class="muted">${d}</div></button>`).join("");
-  $("#goalChecks").innerHTML = GOALS.map((g) => `<label><input type="checkbox" name="goals" value="${g}"> ${g}</label>`).join("");
+  $("#streamChoices").innerHTML = Object.entries(STREAM_INFO).map(([k, [i, d]]) => `<button type="button" class="choice" data-stream="${k}"><span class="ci">${i}</span><b>${k}</b><div class="muted">${d}</div></button>`).join("");
+  $("#goalChecks").innerHTML = GOALS.map((g) => chip("goals", g, g.replace("-", " "))).join("");
+  $("#stateSel").innerHTML = STATES.map((s) => `<option ${s === "Maharashtra" ? "selected" : ""}>${s}</option>`).join("");
+  $("#prioChips").innerHTML = PRIORITIES.map((p) => chip("priorities", p, p)).join("");
+  $("#worryChips").innerHTML = WORRIES.map((w) => chip("worry", w, w, "radio")).join("");
+  try { WMETA = WMETA || await api("/api/onboarding"); } catch (e) { WMETA = { interests: {}, goal_exams: {} }; }
+  $("#interestChips").innerHTML = Object.entries(WMETA.interests).map(([k, l]) => chip("interests", k, l)).join("");
   if (stream) pickStream(stream);
   setPage(0);
 }
-function pickStream(k) { $("#wStream").value = k; $$("#streamChoices .choice").forEach((c) => c.classList.toggle("sel", c.dataset.stream === k)); }
+function renderExamChips() {
+  const st = $("#wStream").value, picked = new Set($$("#examChips input:checked").map((i) => i.value));
+  const goals = $$("#goalChecks input:checked").map((i) => i.value);
+  const use = goals.length ? goals : (STREAM_GOALS[st] || GOALS);
+  const seen = new Map();
+  use.forEach((g) => (WMETA.goal_exams[g] || []).forEach((e) => seen.set(e.id, e.name)));
+  $("#examChips").innerHTML = [...seen].map(([id, n]) => chip("exams", id, n)).join("") || '<span class="muted">Pick a field on the previous page to see exams.</span>';
+  $$("#examChips input").forEach((i) => (i.checked = picked.has(i.value)));
+  $$(".only-pcm").forEach((el) => el.classList.toggle("hidden", !["PCM", "PCMB"].includes(st)));
+  $$(".only-pcb").forEach((el) => el.classList.toggle("hidden", !["PCB", "PCMB"].includes(st)));
+}
+function pickStream(k) {
+  $("#wStream").value = k; $$("#streamChoices .choice").forEach((c) => c.classList.toggle("sel", c.dataset.stream === k));
+  const sg = STREAM_GOALS[k] || [];  // fields that don't usually fit the stream are dimmed, not hidden
+  $$("#goalChecks .chip").forEach((l) => l.classList.toggle("dim", !sg.includes(l.querySelector("input").value)));
+}
 function setPage(n) {
   wPage = n;
+  if (n === 2) renderExamChips();
   $$(".wpage").forEach((p) => p.classList.toggle("on", +p.dataset.p === n));
-  $$(".wsteps span").forEach((sp, i) => sp.classList.toggle("on", i <= n));
+  $$(".wsteps span").forEach((sp, i) => { sp.classList.toggle("on", i <= n); sp.classList.toggle("cur", i === n); });
+  $("#wCount").textContent = `Question ${n + 1} of ${WPAGES}`;
   $("#wBack").style.visibility = n ? "visible" : "hidden";
-  $("#wNext").classList.toggle("hidden", n === 3); $("#wDone").classList.toggle("hidden", n !== 3);
+  const last = n === WPAGES - 1;
+  $("#wNext").classList.toggle("hidden", last); $("#wDone").classList.toggle("hidden", !last);
+  $("#wSkip").classList.toggle("hidden", ![1, 3].includes(n));
   window.scrollTo(0, 0);
 }
 document.addEventListener("click", (e) => {
   const st = e.target.closest("[data-start]"); if (st) { showOnboarding(st.dataset.stream); return; }
   const ch = e.target.closest("#streamChoices .choice"); if (ch) pickStream(ch.dataset.stream);
 });
-$("#wNext").addEventListener("click", () => {
-  if (wPage === 0 && !$("#wStream").value) return toast("Pick your stream");
-  if (wPage === 2) { for (const n of ["name", "dob"]) if (!$(`[name=${n}]`).value) return toast("Please fill your name and date of birth"); }
-  setPage(wPage + 1);
+document.addEventListener("change", (e) => {
+  if (e.target.name === "priorities" && $$("#prioChips input:checked").length > 3) { e.target.checked = false; toast("Pick up to 3"); }
 });
+function wValidate() {
+  const val = (n) => $(`[name=${n}]`).value;
+  if (wPage === 0 && !$("#wStream").value) return "Pick your stream";
+  if (wPage === 2) for (const n of ["marks_10", "marks_12", "marks_pcm", "marks_pcb"]) { const v = val(n); if (v !== "" && (+v < 0 || +v > 100)) return "Marks should be between 0 and 100"; }
+  if (wPage === 4) {
+    if (!val("name").trim() || !val("dob")) return "Please fill your name and date of birth";
+    const age = (Date.now() - new Date(val("dob"))) / 3.156e10; if (age < 12 || age > 30) return "Please check your date of birth";
+  }
+  if (wPage === 5) { const ph = val("phone").replace(/\D/g, ""); if (ph && ph.length !== 10 && !(ph.length === 12 && ph.startsWith("91"))) return "Enter a 10-digit mobile number"; }
+  return "";
+}
+$("#wNext").addEventListener("click", () => { const m = wValidate(); if (m) return toast(m); setPage(wPage + 1); });
+$("#wSkip").addEventListener("click", () => setPage(wPage + 1));
 $("#wBack").addEventListener("click", () => setPage(Math.max(0, wPage - 1)));
 $("#onboardForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const f = new FormData(e.target), body = {};
-  for (const [k, v] of f.entries()) if (k !== "goals" && v !== "") body[k] = v;
-  body.goals = f.getAll("goals");
+  const m = wValidate(); if (m) return toast(m);
+  const f = new FormData(e.target), body = {}, multi = ["goals", "interests", "exams", "priorities"];
+  const prefKeys = ["where", "college_type", "hostel", "study_hours", "worry"];
+  for (const [k, v] of f.entries()) if (!multi.includes(k) && !prefKeys.includes(k) && v !== "") body[k] = v;
+  ["goals", "interests", "exams"].forEach((k) => (body[k] = f.getAll(k)));
+  body.prefs = { priorities: f.getAll("priorities") };
+  prefKeys.forEach((k) => f.get(k) && (body.prefs[k] = k === "study_hours" ? +f.get(k) : f.get(k)));
   body.pwd = f.get("pwd") ? 1 : 0; body.whatsapp_opt_in = !!f.get("whatsapp_opt_in");
-  ["class_level"].forEach((k) => body[k] && (body[k] = +body[k]));
-  ["marks_10", "marks_12", "budget_lakh"].forEach((k) => body[k] && (body[k] = +body[k]));
+  ["class_level", "marks_10", "marks_12", "marks_pcm", "marks_pcb", "budget_lakh"].forEach((k) => body[k] && (body[k] = +body[k]));
   try {
     const r = await api("/api/signup", { method: "POST", json: body });
     TOKEN = r.token; localStorage.setItem("kiteToken", TOKEN);
@@ -288,6 +337,7 @@ $("#cExpert").addEventListener("click", async () => {
 
 // ---------- profile & plans ----------
 loaders.profile = async () => {
+  if (ME.prefs && ME.prefs.study_hours && $("#prepHours")) $("#prepHours").value = ME.prefs.study_hours;
   const p = ME;
   const fields = [["name", "Name"], ["dob", "Date of birth", "date"], ["class_level", "Class", "number"], ["board", "Board"], ["stream", "Stream"],
     ["marks_10", "Class 10 %", "number"], ["marks_12", "Class 12 %", "number"], ["marks_pcm", "PCM %", "number"], ["marks_pcb", "PCB %", "number"],

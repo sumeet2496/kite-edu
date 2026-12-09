@@ -6,7 +6,7 @@ import json
 from . import autofill, catalog, counselling, db, documents, prep, reminders, rules
 
 EDITABLE = {"interests", "name", "dob", "gender", "class_level", "board", "stream", "marks_10", "marks_12", "marks_pcm", "marks_pcb",
-            "category", "domicile_state", "pwd", "budget_lakh", "goals", "language", "parent_name", "scores", "subjects"}
+            "category", "domicile_state", "pwd", "budget_lakh", "goals", "language", "parent_name", "scores", "subjects", "prefs"}
 
 
 def get_student(student_id):
@@ -16,7 +16,7 @@ def get_student(student_id):
 def public_profile(s):
     hidden = {"token", "parent_token", "consent_token"}
     out = {k: v for k, v in s.items() if k not in hidden}
-    for k in ("goals", "scores", "subjects"):
+    for k in ("goals", "scores", "subjects", "interests", "prefs"):
         out[k] = db.jload(out.get(k), out.get(k))
     if out.get("aadhaar_last4"):
         out["aadhaar"] = "XXXX-XXXX-" + out.pop("aadhaar_last4")
@@ -28,11 +28,15 @@ def update_profile_fields(student_id, fields):
     for k, v in (fields or {}).items():
         if k not in EDITABLE:
             continue
-        if k in ("goals", "scores", "subjects", "interests") and not isinstance(v, str):
+        if k in ("goals", "scores", "subjects", "interests", "prefs") and not isinstance(v, str):
             if k == "scores":  # merge, don't overwrite other exams
                 cur = db.jload(get_student(student_id).get("scores"), {}) or {}
                 for ex_id, vals in (v or {}).items():
                     cur.setdefault(ex_id, {}).update(vals or {})
+                v = cur
+            if k == "prefs":  # merge preference answers
+                cur = db.jload(get_student(student_id).get("prefs"), {}) or {}
+                cur.update(v or {})
                 v = cur
             v = json.dumps(v)
         clean[k] = v

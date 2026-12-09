@@ -153,6 +153,13 @@ from .data_more import MORE_PATHS  # noqa: E402
 PATHS += MORE_PATHS
 PATH_BY_ID = {p["id"]: p for p in PATHS}
 
+INTEREST_LABELS = {  # tag -> what a student would tick on the sign-up form
+    "build": "🛠️ Building and fixing things", "tech": "💻 Computers and coding", "numbers": "🔢 Maths and numbers",
+    "heal": "🩺 Health and caring for people", "research": "🔬 Experiments and finding out why", "create": "🎨 Drawing, design and making",
+    "words": "✍️ Reading and writing", "argue": "⚖️ Debating and arguing a point", "people": "🤝 Working with people",
+    "lead": "🧭 Leading a team", "serve": "🇮🇳 Serving the country or society", "outdoors": "🌄 Being outdoors and travelling",
+}
+
 QUIZ = [  # (question, {answer: tags})
     ("Which sounds most like a great afternoon?", {"Fixing or building something": ["build", "tech"], "Helping someone feel better": ["heal", "serve"],
                                                    "Drawing, designing or making videos": ["create"], "Reading, writing or debating": ["words", "argue"]}),
