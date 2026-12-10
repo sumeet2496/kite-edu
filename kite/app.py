@@ -24,7 +24,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from . import accounts, after10, features, readiness, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
+from . import accounts, after10, features, profiling, readiness, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
 
 import logging  # noqa: E402
 import time  # noqa: E402
@@ -781,8 +781,75 @@ async def upload_doc(doc_type: str = Form(...), file: UploadFile = File(...), na
     did = documents.save(s, doc_type, raw, file.filename, file.content_type, res, dob_on_doc=dob_on_doc,
                          issue_date=issue_date or None, expiry_date=expiry_date or None)
     label = documents.DOC_TYPES.get(doc_type, (doc_type,))[0]
+    for prefix, status, what in (("confirmation_", "submitted", "form confirmation page"), ("admit_", "admit_card", "admit card"), ("scorecard_", "result", "scorecard")):
+        if doc_type.startswith(prefix):  # uploading the proof moves the application forward
+            eid = doc_type[len(prefix):]
+            if db.q1("SELECT 1 FROM exams WHERE id=?", (eid,)):
+                cur = (db.q1("SELECT status FROM applications WHERE student_id=? AND exam_id=?", (s["id"], eid)) or {}).get("status")
+                if features.STATUS_ORDER.index(status) > (features.STATUS_ORDER.index(cur) if cur in features.STATUS_ORDER else -1):
+                    tools.run("update_application", s["id"], {"target": eid, "status": status})
+                label = f"{_exam_label(eid)} {what}"
     readiness.activity(s["id"], f"Uploaded {label}" + (f" ({len(res['issues'])} thing(s) to fix)" if res["issues"] else " (checks passed)"), "docs", "document")
     return {"id": did, **res}
+
+
+@app.get("/api/exam-hub/{exam_id}")
+def get_exam_hub(exam_id: str, s=Depends(me)):
+    """One page per exam: dates, eligibility, form, fee, admit card, exam, result, counselling, and the student's progress."""
+    out = features.exam_hub(s, exam_id)
+    if not out:
+        raise HTTPException(404, "Unknown exam")
+    return out
+
+
+@app.post("/api/exam-hub/{exam_id}/progress")
+async def exam_progress(exam_id: str, req: Request, s=Depends(consented)):
+    b = await req.json()
+    status = b.get("status")
+    if status and status not in features.STATUS_ORDER:
+        raise HTTPException(400, "Unknown status")
+    if not db.q1("SELECT 1 FROM student_exams WHERE student_id=? AND exam_id=?", (s["id"], exam_id)):
+        tools.run("add_exam", s["id"], {"exam_id": exam_id})
+    args = {"target": exam_id}
+    if status:
+        args["status"] = status
+    if b.get("application_no") is not None:
+        args["application_no"] = str(b["application_no"]).strip()[:40]
+    if b.get("fee_paid") is not None:
+        args["fee_paid"] = 1 if b["fee_paid"] else 0
+    tools.run("update_application", s["id"], args)
+    if status:
+        words = {"form_started": "started the form", "submitted": "submitted the form", "admit_card": "downloaded the admit card",
+                 "appeared": "wrote the exam", "result": "got the result", "offer": "got a seat offer", "accepted": "accepted a seat", "joined": "joined"}
+        readiness.activity(s["id"], f"{_exam_label(exam_id)}: {words.get(status, status)}", "apply", "progress")
+    return features.exam_hub(tools.get_student(s["id"]), exam_id)
+
+
+@app.get("/api/next-question")
+def next_question(s=Depends(me)):
+    """Kite asks one short question at a time instead of a long sign-up form."""
+    return profiling.next_question(s)
+
+
+@app.post("/api/answer")
+async def answer_question(req: Request, s=Depends(me)):
+    b = await req.json()
+    try:
+        if b.get("skip"):
+            profiling.skip(s, b.get("key"))
+        else:
+            label = profiling.answer(s, b.get("key"), b.get("value"))
+            readiness.activity(s["id"], f"Answered: {label}", "home", "profile")
+            if b.get("key") in ("exams", "marks_12", "branches", "category", "domicile_state"):
+                try:  # a new answer can unlock steps: let Autopilot act on it straight away
+                    from .agent import autopilot
+                    if (db.jload(s.get("prefs"), {}) or {}).get("autopilot", True):
+                        autopilot.run(s["id"])
+                except Exception:
+                    log.exception("autopilot after answer failed")
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e))
+    return profiling.next_question(students.student_by_token(s["token"]) or tools.get_student(s["id"]))
 
 
 @app.get("/api/vault")
@@ -1195,6 +1262,17 @@ def health():
 
 @app.get("/", include_in_schema=False)
 def index():
+    return FileResponse(WEB / "index.html")
+
+
+# every page of the web app has its own address; the browser loads the same app and shows that page
+PAGES = ["home", "explore", "colleges", "prep", "ask", "documents", "forms", "dates", "counselling", "me", "start", "login"]
+for _p in PAGES:
+    app.add_api_route(f"/{_p}", index, include_in_schema=False, methods=["GET"])
+
+
+@app.get("/exam/{exam_id}", include_in_schema=False)
+def exam_page(exam_id: str):
     return FileResponse(WEB / "index.html")
 
 

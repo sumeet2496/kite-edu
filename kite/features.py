@@ -143,3 +143,70 @@ def compare(course_ids, student=None):
         out.append({**r, "exam": exam["name"] if exam else r["exam_id"], "category": cat, "cutoffs": trend,
                     "chance": m.get("chance"), "your_value": m.get("your_value")})
     return out
+
+
+# ---------------- exam hub: one page per exam ----------------
+
+STATUS_ORDER = ["planned", "form_started", "submitted", "admit_card", "appeared", "result", "offer", "accepted", "joined"]
+HUB_STEPS = [  # step id, label, application status that completes it, event kinds that date it
+    ("form", "Fill the form", "form_started", ("registration_window", "registration_open", "registration_close")),
+    ("submit", "Pay the fee and submit", "submitted", ("registration_close", "registration_window", "correction")),
+    ("admit", "Download the admit card", "admit_card", ("admit_card",)),
+    ("exam", "Write the exam", "appeared", ("exam",)),
+    ("result", "Check the result", "result", ("result",)),
+    ("counselling", "Counselling and seat", "offer", ("counselling",)),
+]
+
+
+def exam_hub(student, exam_id):
+    from . import autofill, prep, rules
+    e = db.q1("SELECT * FROM exams WHERE id=?", (exam_id,))
+    if not e:
+        return None
+    sid = student["id"]
+    today = dt.date.today().isoformat()
+    tracked = bool(db.q1("SELECT 1 FROM student_exams WHERE student_id=? AND exam_id=?", (sid, exam_id)))
+    elig = (rules.check_eligibility(student, [exam_id])["results"] or [None])[0]
+    events = db.q("SELECT kind, title, date, end_date, confirmed, source_url FROM exam_events WHERE exam_id=? ORDER BY date", (exam_id,))
+    for ev in events:
+        end = ev["end_date"] or ev["date"]
+        ev["state"] = "past" if end < today else ("now" if ev["date"] <= today <= end else "upcoming")
+        ev["days"] = (dt.date.fromisoformat(end if ev["state"] == "now" else ev["date"]) - dt.date.today()).days
+    nxt = next((ev for ev in events if ev["state"] != "past"), None)
+    app = db.q1("SELECT * FROM applications WHERE student_id=? AND exam_id=?", (sid, exam_id))
+    status = (app or {}).get("status") or ("planned" if tracked else None)
+    rank = STATUS_ORDER.index(status) if status in STATUS_ORDER else -1
+    steps = []
+    for sid_, label, done_status, kinds in HUB_STEPS:
+        ev = next((x for x in events if x["kind"] in kinds and x["state"] != "past"), None) or \
+             next((x for x in reversed(events) if x["kind"] in kinds), None)
+        done = rank >= STATUS_ORDER.index(done_status)
+        steps.append({"id": sid_, "label": label, "done": done, "event": ev})
+    current = next((st["id"] for st in steps if not st["done"]), None)
+    docs = {d["doc_type"]: d for d in db.q("""SELECT id, doc_type, filename, created_at FROM documents WHERE student_id=? AND doc_type IN (?,?,?)
+                                              ORDER BY id""", (sid, f"confirmation_{exam_id}", f"admit_{exam_id}", f"scorecard_{exam_id}"))}
+    admit_ev = next((x for x in events if x["kind"] == "admit_card"), None)
+    plan = prep.current_plan(sid, exam_id)
+    mocks = prep.mock_summary(sid, exam_id)
+    prediction = None
+    if exam_id in PREDICT_EXAMS and mocks.get("latest_percent") is not None:
+        mx = calibre.MODELS[exam_id]["max"]
+        try:
+            p = predict(exam_id, mocks["latest_percent"] * mx / 100, student.get("category") or "GEN", student.get("domicile_state"))
+            prediction = {"estimate": p["estimate"], "colleges_reached": p["colleges_reached"], "marks": p["marks"], "max": mx}
+        except Exception:
+            prediction = None
+    routes = [r["route"] for r in db.q("SELECT DISTINCT route FROM courses WHERE exam_id=? AND route IS NOT NULL", (exam_id,))]
+    colleges = db.q1("SELECT COUNT(DISTINCT college_id) n FROM courses WHERE exam_id=?", (exam_id,))["n"]
+    notices = db.q("SELECT title, url, published_on FROM notices WHERE exam_id=? ORDER BY id DESC LIMIT 3", (exam_id,))
+    return {
+        "exam": {k: e[k] for k in ("id", "name", "body", "category", "official_url", "fee", "eligibility_summary")},
+        "documents_asked": db.jload(e["documents"], []), "tracked": tracked, "eligibility": elig,
+        "events": events, "next": nxt, "status": status, "application": app, "steps": steps, "current_step": current,
+        "form": autofill.readiness(student, exam_id) if tracked else None,
+        "admit_card": {"event": admit_ev, "uploaded": docs.get(f"admit_{exam_id}"), "download_from": e["official_url"]},
+        "confirmation": docs.get(f"confirmation_{exam_id}"), "scorecard": docs.get(f"scorecard_{exam_id}"),
+        "prep": {"plan": bool(plan), "completion": (plan or {}).get("completion"), "mocks": len(mocks["tests"]),
+                 "latest_percent": mocks.get("latest_percent"), "trend": mocks.get("trend")},
+        "prediction": prediction, "routes": routes, "colleges": colleges, "notices": notices,
+    }

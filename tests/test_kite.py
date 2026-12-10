@@ -493,6 +493,54 @@ class API(unittest.TestCase):
         self.assertTrue(all("storage_path" not in d for d in ex["documents"]))
         db.ex("DELETE FROM exam_events WHERE title='Registration (test)'")
 
+    def test_pages_short_signup_questions_and_exam_page(self):
+        import io
+        for path in ("/home", "/forms", "/documents", "/ask", "/me", "/start", "/login", "/exam/jee-main"):
+            r = self.c.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            self.assertIn("<!doctype html", r.text.lower()[:200])
+        # 3-step sign-up: class, stream, goals, name, login, password. Nothing else needed.
+        os.environ["KITE_PARENT_FEATURES"] = "off"  # the production default
+        self.addCleanup(os.environ.__setitem__, "KITE_PARENT_FEATURES", "on")
+        r = self.c.post("/api/signup", json={"name": "Short Signup", "class_level": 12, "stream": "PCM", "goals": ["engineering"],
+                                              "login": "short.signup@example.com", "password": "short-pass-1"})
+        self.assertEqual(r.status_code, 200)
+        h = {"x-kite-token": r.json()["token"]}
+        q = self.c.get("/api/next-question", headers=h).json()
+        self.assertEqual(q["question"]["key"], "domicile_state")       # eligibility questions come first
+        q = self.c.post("/api/answer", headers=h, json={"key": "domicile_state", "value": "Maharashtra"}).json()
+        self.assertEqual(q["question"]["key"], "category")
+        self.assertEqual(self.c.post("/api/answer", headers=h, json={"key": "marks_10", "value": "150"}).status_code, 400)
+        self.c.post("/api/answer", headers=h, json={"key": "category", "skip": True})
+        q = self.c.get("/api/next-question", headers=h).json()
+        self.assertNotEqual(q["question"]["key"], "category")           # skipped: asked again next week
+        self.c.post("/api/answer", headers=h, json={"key": "dob", "value": "2008-04-04"})
+        self.c.post("/api/answer", headers=h, json={"key": "marks_10", "value": "88"})
+        q = self.c.get("/api/next-question", headers=h).json()
+        if q["question"]["key"] == "exams":
+            opts = [o[0] for o in q["question"]["options"]]
+            self.assertIn("jee-main", opts)
+            self.c.post("/api/answer", headers=h, json={"key": "exams", "value": ["jee-main"]})
+        me = self.c.get("/api/me", headers=h).json()
+        self.assertEqual((me["domicile_state"], me["dob"], me["marks_10"]), ("Maharashtra", "2008-04-04", 88))
+        self.assertIn("jee-main", me["my_exams"])
+        # the exam page: dates, steps, admit card, progress
+        hub = self.c.get("/api/exam-hub/jee-main", headers=h).json()
+        self.assertTrue(hub["tracked"])
+        self.assertEqual([s["id"] for s in hub["steps"]], ["form", "submit", "admit", "exam", "result", "counselling"])
+        self.assertEqual(hub["current_step"], "form")
+        self.assertTrue(hub["events"])
+        self.assertIn("download_from", hub["admit_card"])
+        hub = self.c.post("/api/exam-hub/jee-main/progress", headers=h, json={"status": "submitted", "application_no": "260310123456", "fee_paid": True}).json()
+        self.assertIn("status", hub, hub)
+        self.assertEqual((hub["status"], hub["current_step"], hub["application"]["application_no"]), ("submitted", "admit", "260310123456"))
+        pdf = b"%PDF-1.4 test admit card"
+        self.c.post("/api/documents", headers=h, data={"doc_type": "admit_jee-main"}, files={"file": ("admit.pdf", pdf, "application/pdf")})
+        hub = self.c.get("/api/exam-hub/jee-main", headers=h).json()
+        self.assertEqual(hub["status"], "admit_card")                   # uploading the admit card moves progress on
+        self.assertTrue(hub["admit_card"]["uploaded"])
+        self.assertEqual(self.c.get("/api/exam-hub/nope", headers=h).status_code, 404)
+
     def test_institute_directory(self):
         f = self.c.get("/api/institutes/facets").json()
         self.assertGreater(f["total"], 7000)
