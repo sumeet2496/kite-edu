@@ -223,6 +223,7 @@ function openTab(name, push = true, replace = false, subId = null) {
   if (push || replace) go(ROUTES[name] + (s && s !== def ? "/" + s : ""), replace);
   document.title = `${TITLES[name] || "Kite"} · Kite`;
   window.scrollTo(0, 0);
+  if (pageLocked(name)) return;
   const run = { explore: ["explore", "plan", "fit"], apply: ["forms", "apps"], docs: ["docs"], counsel: ["counsel", "tickets"], me: ["profile"] }[name] || [name];
   run.forEach((l) => loaders[l] && loaders[l]().catch((e) => toast(e.message)));
 }
@@ -654,6 +655,7 @@ async function boot(to) {
   if (!TOKEN) return route(location.pathname);
   try { await refreshMe(); } catch (e) { localStorage.removeItem("kiteToken"); TOKEN = null; return route(location.pathname); }
   $("#landing").classList.add("hidden"); $("#onboard").classList.add("hidden"); $("#appShell").classList.remove("hidden");
+  FLOW = await api("/api/flow").catch(() => null);
   const next = to || sessionStorage.getItem("kiteNext"); sessionStorage.removeItem("kiteNext");
   let p = next || location.pathname;
   if (["/", "/start", "/login"].includes(p)) p = "/home";
@@ -1533,3 +1535,21 @@ document.addEventListener("click", async (e) => {
     if (t.closest("[data-pick10]") && !$("#tab-home").classList.contains("hidden")) setTimeout(() => loadFlow(), 400);
   } catch (err) { toast(err.message); }
 });
+
+// ---------- pages stay locked until the student reaches them in the flow ----------
+const PAGE_GATE = { prep: "plan", docs: "exams", apply: "documents", counsel: "colleges" };
+const PAGE_WHAT = { prep: "Preparation (study plan, mocks, prep level)", docs: "Documents", apply: "Forms", counsel: "Counselling" };
+function pageLocked(name) {
+  const sec = $(`#tab-${name}`);
+  sec.querySelector(".page-lock")?.remove();
+  sec.classList.remove("locked-page");
+  if (!FLOW || FLOW.class10 || !PAGE_GATE[name] || (FLOW.reached || []).includes(PAGE_GATE[name])) return false;
+  const cur = FLOW.steps.find((x) => x.id === FLOW.current);
+  const lock = document.createElement("div");
+  lock.className = "card page-lock";
+  lock.innerHTML = `<div class="pl-ic">🔒</div><h2>${esc(PAGE_WHAT[name])} opens a little later</h2>
+    <p class="muted">Kite goes one step at a time. Finish discovering and choosing first: right now that's <b>${esc(cur ? cur.title : "your current step")}</b>.</p>
+    <a class="btn" href="/home">Go to my current step →</a>`;
+  sec.prepend(lock); sec.classList.add("locked-page");
+  return true;
+}

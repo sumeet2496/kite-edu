@@ -678,7 +678,9 @@ def respond(student_id, text, channel="web"):
                 r.sources.append(e["source_url"])
             if not out["done"] and not out["todo"]:
                 r.say("Everything's on track. I'll keep checking every day.")
-        if sc.get("prep"):
+        from .. import flow as _flow
+        reached = set(_flow.compute(tools.get_student(student_id))["reached"]) if (s.get("class_level") or 12) > 10 else set()
+        if sc.get("prep") and "plan" in reached:
             r.say(f"📈 Prep level: {sc['prep']['score']}/100 ({sc['prep']['band']}). Biggest gain: {sc['prep']['tip']['text']}.")
         r.say(f"🗺️ Journey readiness: {sc['readiness']['score']}/100 ({sc['readiness']['band']}). Next: {sc['readiness']['tip']['text']}.")
         r.quick = ["Run Autopilot", "Colleges for me", "Make my study plan"]

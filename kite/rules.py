@@ -261,8 +261,12 @@ def college_matches(student, goal=None, max_fee=None, limit=60, include_unrated=
         if where == "home" and p.get("domicile_state"):
             ok = ok and r["state"] == p["domicile_state"]
         return ok
+    subjects = set(p.get("subjects") or [])
+    needs = {"engineering": "Mathematics", "architecture": "Mathematics", "medicine": "Biology"}  # e.g. no B.Tech seat without Class 12 Maths
     for r in rows:
         if r["goal"] not in goals:
+            continue
+        if subjects and needs.get(r["goal"]) and needs[r["goal"]] not in subjects:
             continue
         exam_status = elig.get(r["exam_id"], {}).get("status", "unknown")
         if exam_status == "not_eligible":
