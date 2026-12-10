@@ -268,9 +268,11 @@ def _brief(s, done, todo, upcoming, sc):
     if upcoming:
         u = upcoming[0]
         lines.append(f"Next date: {u['title']} in {u['in_days']} days" + ("" if u["confirmed"] else " (expected)") + ".")
-    if sc.get("prep"):
+    from .. import flow
+    reached = set(flow.compute(s)["reached"]) if (s.get("class_level") or 12) > 10 else set()
+    if sc.get("prep") and "plan" in reached:  # prep level only once colleges are chosen and a plan exists
         lines.append(f"Prep level {sc['prep']['score']}/100 ({sc['prep']['band']}). Biggest gain: {sc['prep']['tip']['text'].lower()}.")
-    lines.append(f"Journey readiness {sc['readiness']['score']}/100.")
+        lines.append(f"Journey readiness {sc['readiness']['score']}/100.")
     return " ".join(lines)
 
 

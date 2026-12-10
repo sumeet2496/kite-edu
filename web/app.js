@@ -679,8 +679,12 @@ function scoreCard(s, label, key, hist) {
 }
 async function loadScores() {
   const sc = await api("/api/scores");
+  if (!FLOW) FLOW = await api("/api/flow").catch(() => null);
+  const reachedPlan = !FLOW || FLOW.class10 || (FLOW.reached || []).includes("plan");
+  if (!reachedPlan) sc.prep = null;
   $("#scoresGrid").innerHTML = (sc.prep ? scoreCard(sc.prep, `Prep level${sc.prep.exam_id ? " · " + esc((EXAMS.find((x) => x.id === sc.prep.exam_id) || {}).name || sc.prep.exam_id) : ""}`, "prep", sc.history) : "")
-    + scoreCard(sc.readiness, sc.class10 ? "Class 10 readiness" : "Journey readiness", "readiness", sc.history);
+    + scoreCard(sc.readiness, sc.class10 ? "Class 10 readiness" : "Journey readiness", "readiness", sc.history)
+    + (reachedPlan ? "" : `<div class="card muted" style="display:flex;align-items:center">Your prep level appears once you've chosen your colleges and made a study plan. One step at a time.</div>`);
 }
 function renderAutopilot(a) {
   $("#apToggle").checked = !!a.enabled;
@@ -1329,7 +1333,7 @@ async function loadTiles() {
   const ten = (ME.class_level || 12) <= 10;
   const R = new Set((FLOW && FLOW.reached) || []), has = (x) => ten || R.has(x);
   if (!ten && !has("colleges") && !d.next) { $("#dashTiles").innerHTML = ""; return; }
-  if (sc && sc.prep && !has("level") && !(sc.prep.score > 0)) sc.prep = null;
+  if (sc && sc.prep && !has("plan")) sc.prep = null;  // no prep level while the student is still choosing courses, exams and colleges
   if (!has("documents")) vault = null;
   if (!has("forms")) forms = null;
   if (!has("colleges") || !d.saved_colleges) d.saved_colleges = null;
