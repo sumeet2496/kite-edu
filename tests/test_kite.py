@@ -359,6 +359,7 @@ class API(unittest.TestCase):
         self.assertEqual(self.c.get("/api/flow", headers=h).json()["current"], "shortlist")
         for p in ("btech", "barch"):
             self.c.post(f"/api/shortlist/{p}", headers=h)
+        self.c.post("/api/flow/shortlist-ok", headers=h)
         # shortlisting lets Autopilot build the college list and track the exams those colleges admit through
         saved = self.c.get("/api/saved-colleges", headers=h).json()
         self.assertGreaterEqual(len(saved["colleges"]), 3)
@@ -420,6 +421,7 @@ class API(unittest.TestCase):
         h = {"x-kite-token": r.json()["token"]}
         for p in ("btech", "barch"):
             self.c.post(f"/api/shortlist/{p}", headers=h)
+        self.c.post("/api/flow/shortlist-ok", headers=h)
         self.assertIn("Computer Science", self.c.get("/api/branches").json())
         st = self.c.post("/api/study/session", headers=h, json={"minutes": 45, "subject": "Physics"}).json()
         self.assertEqual((st["today"], st["goal"], st["streak"]), (45, 60, 1))

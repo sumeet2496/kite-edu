@@ -1479,11 +1479,17 @@ function flowPanel(p) {
     case "interests": return `<div class="chips">${Object.entries(p.interests).map(([k, l]) => chip("fi", k, l)).join("")}</div>
       <label style="margin-top:10px">Fields you're considering</label><div class="chips">${p.goals.map((g) => chip("fg", g, g.replace("-", " "))).join("")}</div>
       <button class="btn sm" id="fSaveInterests" style="margin-top:10px">Save and continue</button>`;
-    case "shortlist": return `<p class="muted" style="margin:0 0 8px">${p.count ? `${p.count} shortlisted.` : ""} Pick at least 2 courses you'd be happy doing. ⭐ = fits what you told Kite.</p>
-      <div class="fl-grid">${p.options.map((o) => `<div class="fl-opt ${o.shortlisted ? "on" : ""}"><b>${o.fit ? "⭐ " : ""}${esc(o.name)}</b><div class="muted">${esc(o.duration)} · ${esc(o.careers.join(", "))}</div>
+    case "shortlist": {
+      const card = (o) => `<div class="fl-opt ${o.shortlisted ? "on" : ""}" data-name="${esc((o.name + " " + o.field + " " + o.careers.join(" ")).toLowerCase())}"><b>${o.fit ? "⭐ " : ""}${esc(o.name)}</b><div class="muted">${esc(o.duration)} · ${esc(o.careers.join(", "))}</div>
         ${o.exams.length ? `<div class="tags">${o.exams.map((e) => `<span>${esc(e)}</span>`).join("")}</div>` : ""}
-        <button class="btn sm ${o.shortlisted ? "ghost" : "secondary"}" data-fshort="${o.id}" data-on="${o.shortlisted ? 1 : 0}">${o.shortlisted ? "✓ Shortlisted" : "+ Shortlist"}</button></div>`).join("")}</div>
-      <a href="/explore" class="muted">See every course for your stream →</a>`;
+        <button class="btn sm ${o.shortlisted ? "ghost" : "secondary"}" data-fshort="${o.id}" data-on="${o.shortlisted ? 1 : 0}">${o.shortlisted ? "✓ Shortlisted" : "+ Shortlist"}</button></div>`;
+      const first = p.options.slice(0, 8), rest = p.options.slice(8);
+      return `<p class="muted" style="margin:0 0 8px">Shortlist as many courses as you like. ⭐ = fits what you told Kite. <b>${p.count} shortlisted.</b></p>
+        <input id="flSearch" placeholder="Search courses: law, design, pilot, CA…" style="margin-bottom:10px">
+        <div class="fl-grid" id="flOpts">${first.map(card).join("")}</div>
+        ${rest.length ? `<div class="fl-grid hidden" id="flMore">${rest.map(card).join("")}</div><button class="link-btn" id="flShowAll">Show all ${p.options.length} courses for your stream</button>` : ""}
+        <div class="row" style="margin:12px 0 0"><button class="btn sm" id="fShortOk" ${p.count ? "" : "disabled"}>Done shortlisting (${p.count}) →</button><span class="muted">You can add more later from Explore</span></div>`;
+    }
     case "exams": return p.exams.length ? `<p class="muted" style="margin:0 0 8px">Exams your shortlist needs. Track them and Kite reminds you of every date.</p>
       <div class="fl-list">${p.exams.map((e) => `<div class="fl-row"><div style="flex:1"><b>${esc(e.name)}</b>${e.for.length ? ` <span class="muted">for ${esc(e.for.join(", "))}</span>` : ""}
         <div class="muted">${e.next ? `Next: ${esc(e.next.title)} · ${fmtDate(e.next.d)}` : "Dates not announced yet"}</div></div>
@@ -1529,9 +1535,19 @@ document.addEventListener("click", async (e) => {
       await api("/api/me", { method: "PATCH", json: { interests, goals } }); await refreshMe(); return loadFlow();
     }
     const sh = t.closest("[data-fshort]");
-    if (sh) { await api(`/api/shortlist/${sh.dataset.fshort}`, { method: sh.dataset.on === "1" ? "DELETE" : "POST" }); return loadFlow(); }
+    if (sh) {  // toggle in place so the student can keep shortlisting without the list jumping around
+      const on = sh.dataset.on === "1";
+      await api(`/api/shortlist/${sh.dataset.fshort}`, { method: on ? "DELETE" : "POST" });
+      sh.dataset.on = on ? "0" : "1"; sh.textContent = on ? "+ Shortlist" : "✓ Shortlisted"; sh.className = `btn sm ${on ? "secondary" : "ghost"}`;
+      sh.closest(".fl-opt").classList.toggle("on", !on);
+      const n = $$("#flowCard [data-fshort][data-on='1']").length, ok = $("#fShortOk");
+      if (ok) { ok.disabled = !n; ok.textContent = `Done shortlisting (${n}) →`; }
+      return;
+    }
     const tr = t.closest("[data-ftrack]");
     if (tr) { await api(`/api/my-exams/${tr.dataset.ftrack}`, { method: "POST" }); toast("Tracking: dates and reminders on"); await refreshMe(); return loadFlow(); }
+    if (t.id === "flShowAll") { $("#flMore").classList.remove("hidden"); t.remove(); return; }
+    if (t.id === "fShortOk") { FLOW = await api("/api/flow/shortlist-ok", { method: "POST" }); renderFlow(); gateMenus(); loadTiles().catch(() => {}); return toast("Kite is building your college list from these courses"); }
     const rm = t.closest("[data-fremove]");
     if (rm) { await api(`/api/saved-colleges/${rm.dataset.fremove}`, { method: "DELETE" }); toast("Removed. Kite won't add it back."); return loadFlow(true); }
     if (t.id === "fCollegesOk") { FLOW = await api("/api/flow/colleges-ok", { method: "POST" }); await refreshMe(); renderFlow(); gateMenus(); loadTiles().catch(() => {}); return toast("Great. Kite is tracking the exams for your colleges"); }
@@ -1591,4 +1607,11 @@ document.addEventListener("click", async (e) => {
     if (sv) { await api(`/api/saved-colleges/${sv.dataset.pbsave}`, { method: "POST", json: { bucket: "safe" } }); toast("Added to your list as a safe option"); loadPlanB(); loadFlow(true); }
     if (sh) { await api(`/api/shortlist/${sh.dataset.pbshort}`, { method: "POST" }); toast("Shortlisted. Kite is adding its colleges and exams"); await refreshMe(); loadPlanB(); loadFlow(true); }
   } catch (err) { toast(err.message); }
+});
+
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "flSearch") return;
+  const q = e.target.value.trim().toLowerCase();
+  if (q) $("#flMore")?.classList.remove("hidden");
+  $$("#flowCard .fl-opt[data-name]").forEach((c) => c.classList.toggle("hidden", !!q && !c.dataset.name.includes(q)));
 });

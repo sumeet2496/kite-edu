@@ -15,7 +15,7 @@ from . import after10, calibre, catalog, db, documents, prep, rules
 
 STEPS = [
     ("interests", "Tell Kite what you enjoy", "So it can suggest courses that fit you"),
-    ("shortlist", "Shortlist the courses you like", "B.Tech, MBBS, BBA, law… pick 2 or 3"),
+    ("shortlist", "Shortlist the courses you like", "B.Tech, MBBS, BBA, law… as many as you like"),
     ("colleges", "Your college list", "Kite builds it from your courses and keeps it updated; it tracks the entrance exams these colleges need"),
     ("plan", "Make your study plan", "One plan for all your exams, week by week"),
     ("documents", "Get your documents ready", "Some certificates take weeks"),
@@ -62,7 +62,8 @@ def compute(s):
         saved = db.q1("SELECT COUNT(*) n FROM saved_colleges WHERE student_id=?", (sid,))["n"]
         best = max([_status_rank(v) for v in apps.values()] or [-1])
         done = {
-            "interests": bool(interests or goals), "shortlist": len(shortlist) >= 2 or (len(shortlist) >= 1 and bool(goals)),
+            "interests": bool(interests or goals),
+            "shortlist": len(shortlist) >= 1 and bool(prefs.get("shortlist_confirmed") or prefs.get("colleges_confirmed")),
             "colleges": saved >= 3 and bool(prefs.get("colleges_confirmed")), "plan": bool(prep.current_plan(sid)),
             "documents": vs["mandatory_total"] > 0 and vs["mandatory_ready"] >= vs["mandatory_total"],
             "forms": bool(apps) and all(_status_rank(v) >= 2 for v in apps.values()),
@@ -92,7 +93,7 @@ def panel(s, step):
         short = {r["path_id"] for r in db.q("SELECT path_id FROM shortlist WHERE student_id=?", (sid,))}
         names = {e["id"]: e["name"] for e in db.q("SELECT id, name FROM exams")}
         opts = catalog.options_for(s.get("stream"), tags, goals)
-        opts = sorted(opts, key=lambda o: (-o.get("match", 0), o["name"]))[:8]
+        opts = sorted(opts, key=lambda o: (not (o["id"] in short), -o.get("match", 0), o["name"]))  # every course for the stream; shortlist as many as you like
         return {"kind": "shortlist", "count": len(short), "options": [
             {"id": o["id"], "name": o["name"], "field": o["field"], "duration": o["duration"], "careers": o["careers"][:3],
              "exams": [names.get(e, e) for e in o["exams"][:3]], "shortlisted": o["id"] in short, "fit": o.get("match", 0) > 0} for o in opts]}
@@ -212,3 +213,8 @@ def college_candidates(s):
 def confirm_colleges(s):
     from . import tools
     tools.update_profile_fields(s["id"], {"prefs": {"colleges_confirmed": True}})
+
+
+def confirm_shortlist(s):
+    from . import tools
+    tools.update_profile_fields(s["id"], {"prefs": {"shortlist_confirmed": True}})

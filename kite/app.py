@@ -891,6 +891,16 @@ def get_flow(s=Depends(me)):
     return flow.compute(s)
 
 
+@app.post("/api/flow/shortlist-ok")
+def shortlist_ok(s=Depends(me)):
+    """The student has finished shortlisting courses (they can add more any time): Kite builds the college list."""
+    if not db.q1("SELECT 1 FROM shortlist WHERE student_id=?", (s["id"],)):
+        raise HTTPException(400, "Shortlist at least one course first.")
+    flow.confirm_shortlist(s)
+    _autopilot_after_change(tools.get_student(s["id"]))
+    return flow.compute(tools.get_student(s["id"]))
+
+
 @app.post("/api/flow/colleges-ok")
 def colleges_ok(s=Depends(me)):
     """The student has checked the college list Kite built: move on (Kite keeps updating it)."""

@@ -286,8 +286,9 @@ def _build_college_list(s):
     return {"saved": sum(len(v) for v in picks.values())}
 
 
-def run(student_id, act=True):
-    """One agent loop. act=False only plans (a preview)."""
+def run(student_id, act=True, _again=True):
+    """One agent loop. act=False only plans (a preview). If acting changed the picture (e.g. a college list was just built,
+    so there are now exams to track), Kite looks once more straight away."""
     s = tools.get_student(student_id)
     st = _state(s)
     st["new_doc_reminders"] = []
@@ -310,6 +311,10 @@ def run(student_id, act=True):
             todo.append({"title": title, "why": why, "tab": tab, "auto": kind == "auto"})
     if st["new_doc_reminders"]:
         tools.update_profile_fields(student_id, {"prefs": {"doc_reminders": sorted(set(st["prefs"].get("doc_reminders") or []) | set(st["new_doc_reminders"]))}})
+    if act and _again and any(d["title"].startswith(("Build your college list", "Plan B: add")) for d in done):
+        second = run(student_id, act=True, _again=False)  # the new colleges' entrance exams get tracked in the same go
+        done += second["done"]
+        todo = second["todo"]
     s = tools.get_student(student_id)
     sc = readiness.scores(s)
     upcoming = _upcoming(student_id)
