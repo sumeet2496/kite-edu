@@ -96,7 +96,7 @@ def plan_steps(s, st):
         steps += _phase_steps(s, st)
         steps += _document_and_form_steps(s, st)
     from .. import experts
-    for c in experts.checkpoints(s):
+    for c in (experts.checkpoints(s) if experts.live() else []):
         if not c["requested"] and (c["required"] or len(steps) < 4):
             steps.insert(0 if c["required"] else len(steps), ("ask", f"🙋 {c['title']}", c["why"], "ask/expert", None))
     return steps
@@ -220,6 +220,11 @@ def run(student_id, act=True):
     st = _state(s)
     st["new_doc_reminders"] = []
     steps = plan_steps(s, st)
+    if not st["class10"]:  # step by step: Kite only acts on steps the student has reached in the flow
+        from .. import flow
+        reached = set(flow.compute(s)["reached"])
+        needs = (("Track ", "exams"), ("Make a study plan", "plan"), ("Build your college list", "colleges"))  # the choosing steps
+        steps = [x for x in steps if x[0] != "auto" or next((stp for pre, stp in needs if x[1].startswith(pre)), None) in reached | {None}]
     done, todo = [], []
     for kind, title, why, tab, fn in steps:
         if kind == "auto" and act and fn:

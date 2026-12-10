@@ -514,8 +514,10 @@ class QA:
                 r.say(f"{_exam_name(eid)}: {g['eligibility_summary']}", f"Fee: {g['fee']}", f"Source: {_official(eid)}")
                 return
         r.say(tr("not_sure", lang), _official(eid) if eid else "the exam's official website (I can share it if you tell me the exam).")
-        r.say("You can also ask a Kite counsellor: they reply in Kite, or call you if you prefer.")
-        r.quick = ["Talk to an expert"]
+        from .. import experts
+        if experts.live():
+            r.say("You can also ask a Kite counsellor: they reply in Kite, or call you if you prefer.")
+            r.quick = ["Talk to an expert"]
         r.compose = False
 
 
@@ -524,6 +526,11 @@ class Expert:
 
     def handle(self, s, u, st, r, lang):
         from .. import experts
+        if not experts.live():
+            r.say("🙋 Talking to a Kite counsellor is coming soon. Until then I'll help as far as I can, and for big decisions please also talk to your "
+                  "parents, a school teacher or the official helpline of the counselling body.")
+            r.compose = False
+            return
         reason = st.get("expert_reason", "student_request")
         topic = {"money_decision": "money"}.get(reason) or next((k for k, w in (("choice_list", "choice"), ("seat", "seat"), ("documents", "certificate"),
                                                                                 ("money", "fee"), ("stream", "stream"), ("wellbeing", "stress"), ("forms", "form"))

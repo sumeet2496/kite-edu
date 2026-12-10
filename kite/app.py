@@ -24,7 +24,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from . import accounts, after10, experts, features, profiling, readiness, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
+from . import accounts, after10, experts, features, flow, profiling, readiness, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
 
 import logging  # noqa: E402
 import time  # noqa: E402
@@ -862,6 +862,18 @@ def _autopilot_after_change(s):
         log.exception("autopilot after change failed")
 
 
+@app.get("/api/flow")
+def get_flow(s=Depends(me)):
+    """The step-by-step flow: one step at a time, with what's needed to finish it on the dashboard."""
+    return flow.compute(s)
+
+
+@app.post("/api/flow/skip/{step}")
+def skip_flow(step: str, s=Depends(me)):
+    flow.skip(s, step)
+    return flow.compute(tools.get_student(s["id"]))
+
+
 @app.get("/api/dashboard")
 def dashboard(s=Depends(me)):
     """Headline numbers for the student's own dashboard."""
@@ -1088,7 +1100,8 @@ def choice_lists(s=Depends(consented)):
 def experts_home(s=Depends(me)):
     """The expert desk: topics, Kite's checkpoints for this student, and their requests with replies."""
     return {"topics": [{"id": t[0], "icon": t[1], "title": t[2], "help": t[3]} for t in experts.TOPICS], "channels": experts.CHANNELS,
-            "sla": experts.SLA, "checkpoints": experts.checkpoints(s), "requests": experts.my_requests(s), "has_phone": bool(s.get("phone"))}
+            "sla": experts.SLA, "checkpoints": experts.checkpoints(s), "requests": experts.my_requests(s), "has_phone": bool(s.get("phone")),
+            "live": experts.live()}
 
 
 @app.post("/api/experts/request")

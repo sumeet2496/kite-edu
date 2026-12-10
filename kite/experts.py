@@ -8,6 +8,11 @@ from . import db
 
 SLA = os.environ.get("KITE_EXPERT_SLA", "A Kite counsellor usually replies within 24 hours.")
 
+
+def live():
+    """Counsellors on the desk? Off until KITE_EXPERTS=on: the desk shows "coming soon" and takes no requests."""
+    return os.environ.get("KITE_EXPERTS", "soon").lower() == "on"
+
 TOPICS = [  # id, icon, title, what a counsellor helps with
     ("stream", "🧭", "Choosing a stream or career", "Unsure between Science, Commerce, Humanities or a diploma? Talk it through with a career counsellor."),
     ("exams", "🎯", "Which exams to take", "Build an exam strategy that fits your level, budget and goals."),
@@ -78,6 +83,8 @@ def _summary(student):
 
 
 def create(student, topic, message, channel="kite", preferred_time=None, checkpoint=None, choice_list_id=None):
+    if not live():
+        raise ValueError("Talking to a Kite counsellor is coming soon.")
     if topic not in TOPIC:
         topic = "other"
     if channel not in CHANNELS:

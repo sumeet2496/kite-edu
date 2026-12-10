@@ -178,7 +178,7 @@
         <a href="/colleges" data-tab="colleges" data-only="11"><span>🏛️</span><div><b>Search colleges</b><small>Directory of every institution</small></div></a>
         <a href="/explore/money" data-tab="explore" data-sub="money"><span>💰</span><div><b>Scholarships and fees</b><small>Aid, loans and costs</small></div></a>
       </div></div>
-    <div class="dd"><button type="button" class="dd-btn" data-group="prep">Prepare <span class="car">▾</span></button>
+    <div class="dd" data-flow="plan"><button type="button" class="dd-btn" data-group="prep">Prepare <span class="car">▾</span></button>
       <div class="dd-menu">
         <a href="/prep" data-tab="prep" data-sub="plan"><span>📚</span><div><b>Study plan</b><small>Week by week to your exam</small></div></a>
         <a href="/prep/mocks" data-tab="prep" data-sub="mocks"><span>📈</span><div><b>Mock tests</b><small>Scores and weak areas</small></div></a>
@@ -187,12 +187,12 @@
     <div class="dd"><button type="button" class="dd-btn" data-group="apply">Apply <span class="car">▾</span></button>
       <div class="dd-menu">
         <a href="/dates" data-tab="calendar"><span>📅</span><div><b>My exams and dates</b><small>Every deadline, with reminders</small></div></a>
-        <a href="/forms" data-tab="apply" data-only="11"><span>📝</span><div><b>Forms</b><small>Fill applications right</small></div></a>
-        <a href="/documents" data-tab="docs"><span>📂</span><div><b>Documents</b><small>Your vault and what's due</small></div></a>
-        <a href="/counselling" data-tab="counsel" data-only="11"><span>🎯</span><div><b>Counselling</b><small>Choice lists and seats</small></div></a>
+        <a href="/forms" data-tab="apply" data-only="11" data-flow="documents"><span>📝</span><div><b>Forms</b><small>Fill applications right</small></div></a>
+        <a href="/documents" data-tab="docs" data-flow="exams"><span>📂</span><div><b>Documents</b><small>Your vault and what's due</small></div></a>
+        <a href="/counselling" data-tab="counsel" data-only="11" data-flow="colleges"><span>🎯</span><div><b>Counselling</b><small>Choice lists and seats</small></div></a>
       </div></div>
     <a href="/ask" data-tab="chat" data-sub="ask">Ask Kite</a>
-    <a href="/ask/expert" data-tab="chat" data-sub="expert" class="expert-link">🙋 Expert</a>
+    <a href="/ask/expert" data-tab="chat" data-sub="expert" class="expert-link">🙋 Expert <span class="soon-dot">soon</span></a>
   </nav>
   <div class="spacer"></div>
   <span id="planPill" class="pill hidden"></span>
@@ -349,6 +349,8 @@
       </div>
     </div>
     <div id="expertDesk">
+      <div class="card soon-banner hidden" id="soonBanner"><span class="soon-tag">Coming soon</span><h2 style="margin:8px 0 4px">Real counsellors, right here in Kite</h2>
+        <p class="muted" style="margin:0">We're bringing human counsellors on board for the moments that matter: choice lists, seat offers, certificate problems and career decisions. Until then, Kite's agents and Ask Kite are here for you, and for big decisions please also talk to your parents or a teacher.</p></div>
       <div class="card expert-hero"><div class="eh-av">👩‍🏫</div><div><h2 style="margin:0">Talk to a real counsellor</h2>
         <p class="muted" style="margin:4px 0 0">Kite's agents handle the routine work. For decisions that matter, a human counsellor checks in. <span id="expertSla"></span></p></div></div>
       <div class="card" id="cpCard"><h2>Kite recommends a human here</h2><div id="cpList"></div></div>

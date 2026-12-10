@@ -355,8 +355,13 @@ class API(unittest.TestCase):
                                               "domicile_state": "Maharashtra", "goals": ["engineering"], "marks_10": 88, "prefs": {"study_hours": 5},
                                               "login": "auto.pilot@example.com", "password": "autopilot-1"})
         h = {"x-kite-token": r.json()["token"]}
+        self.assertFalse(self.c.get("/api/me", headers=h).json()["my_exams"])  # step by step: nothing tracked before courses are shortlisted
+        self.assertEqual(self.c.get("/api/flow", headers=h).json()["current"], "shortlist")
+        for p in ("btech", "barch"):
+            self.c.post(f"/api/shortlist/{p}", headers=h)
+        self.c.post("/api/autopilot/run", headers=h)
         me = self.c.get("/api/me", headers=h).json()
-        self.assertTrue(me["my_exams"])                                   # first run tracked fitting exams
+        self.assertTrue(me["my_exams"])                                   # now Autopilot tracks fitting exams
         self.assertLessEqual(len(me["my_exams"]), 3)
         acts = self.c.get("/api/activity", headers=h).json()["items"]
         self.assertTrue(any(a["actor"] == "kite" for a in acts))          # and logged what it did
@@ -404,6 +409,8 @@ class API(unittest.TestCase):
         r = self.c.post("/api/signup", json={"name": "Timer Kid", "dob": "2008-03-03", "stream": "PCM", "class_level": 12, "category": "GEN",
                                               "domicile_state": "Maharashtra", "goals": ["engineering"], "prefs": {"study_hours": 1, "branches": ["Computer Science"]}})
         h = {"x-kite-token": r.json()["token"]}
+        for p in ("btech", "barch"):
+            self.c.post(f"/api/shortlist/{p}", headers=h)
         self.assertIn("Computer Science", self.c.get("/api/branches").json())
         st = self.c.post("/api/study/session", headers=h, json={"minutes": 45, "subject": "Physics"}).json()
         self.assertEqual((st["today"], st["goal"], st["streak"]), (45, 60, 1))
@@ -585,6 +592,13 @@ class API(unittest.TestCase):
                                               "login": "hil.test@example.com", "password": "hil-pass-12"})
         h = {"x-kite-token": r.json()["token"]}
         sid = accounts.student_for_session(h["x-kite-token"])["id"]
+        # no counsellors yet by default: the desk says "coming soon" and takes no requests
+        x = self.c.get("/api/experts", headers=h).json()
+        self.assertFalse(x["live"])
+        self.assertEqual(self.c.post("/api/experts/request", headers=h, json={"topic": "exams", "message": "Which exams?"}).status_code, 400)
+        self.assertIn("coming soon", self.c.post("/api/chat", headers=h, json={"message": "Talk to an expert"}).json()["reply"])
+        os.environ["KITE_EXPERTS"] = "on"
+        self.addCleanup(os.environ.pop, "KITE_EXPERTS", None)
         x = self.c.get("/api/experts", headers=h).json()
         self.assertIn("choice_list", [t["id"] for t in x["topics"]])
         self.assertIn("call", x["channels"])

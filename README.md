@@ -112,7 +112,15 @@ admission → head start). Each stream links to the paths it opens after 12th.
   fields, and never submits.
 - **Saved data**: everything lives in the SQLite database per account; Me → "Your saved data" shows it, exports it as JSON, and a
   login on any device restores it.
-- **Human in the loop** (`kite/experts.py`): Kite's agents do routine work, but at set checkpoints a counsellor is brought in:
+- **Step-by-step dashboard** (`kite/flow.py`): one step at a time, top to bottom: interests -> shortlist courses -> pick exams
+  -> discover and save colleges -> study plan -> check your chances (mock scores, only once an exam is within four months) ->
+  documents -> forms -> exam day -> results and counselling (Class 10: interests -> stream -> boards -> Class 11 admission -> head
+  start). The current step opens on the dashboard with everything needed to finish it; later steps stay locked, menu items for
+  preparing and applying appear only when reached, and Autopilot acts only on steps the student has reached.
+- **Syllabus for every exam** (`kite/syllabi.py`): outlines for all 66 tracked exams with a test (incl. SAT, state CETs,
+  olympiads, polytechnic entrances, SSB for defence entries); every one can drive a study plan.
+- **Human in the loop** (`kite/experts.py`) — **coming soon** by default (`KITE_EXPERTS=on` switches the desk on once counsellors
+  are available):: Kite's agents do routine work, but at set checkpoints a counsellor is brought in:
   before a counselling choice list is locked, before responding to a seat offer, when a certificate has a name or date mismatch,
   when a ready form is about to be submitted, when saved colleges exceed the budget, when mock scores keep dropping, and for a
   Class 10 stream decision. Required checkpoints become Autopilot steps. "Talk to an expert" sits beside Ask Kite: topics, a

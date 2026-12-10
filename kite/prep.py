@@ -69,12 +69,28 @@ SYLLABUS = {
 }
 
 
+def _load_more():
+    """Syllabus outlines for every other exam Kite tracks (kite/syllabi.py)."""
+    from . import syllabi
+    for k, v in syllabi.EXTRA.items():
+        SYLLABUS.setdefault(k, v)
+    for k, v in syllabi.RESOURCES.items():
+        RESOURCES.setdefault(k, v)
+    return syllabi.NOTES
+
+
+NOTES = None
+
+
 def syllabus(exam_id):
+    global NOTES
+    NOTES = NOTES if NOTES is not None else _load_more()
     s = SYLLABUS.get(exam_id)
     if not s:
         return None
     return {"exam_id": exam_id, "subjects": s, "resources": RESOURCES["common"] + RESOURCES.get(exam_id, []),
-            "note": "Outline based on the NCERT-based official syllabus. Check the year's information bulletin for exact topics."}
+            "note": NOTES.get(exam_id, "") + (" " if NOTES.get(exam_id) else "")
+            + "Outline based on the official syllabus. Check the year's information bulletin for exact topics and weightage."}
 
 
 def next_exam_date(exam_id):
@@ -200,3 +216,6 @@ def mock_summary(student_id, exam_id=None):
             "subject_average": avg, "weak_subjects": weak,
             "advice": (f"Focus the next two weeks on {', '.join(weak)}: redo NCERT examples, then 30 timed questions a day." if weak else
                        "Log subject-wise scores to see your weak areas.")}
+
+
+NOTES = _load_more()  # every exam's outline is available to syllabus views and study plans
