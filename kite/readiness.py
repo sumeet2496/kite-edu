@@ -28,7 +28,7 @@ def recent_activity(sid, limit=12):
 
 def _main_exam(sid):
     plan = prep.current_plan(sid)
-    if plan:
+    if plan and plan.get("exam_id") != "combined":
         return plan.get("exam_id")
     r = db.q1("SELECT exam_id FROM mock_tests WHERE student_id=? ORDER BY id DESC LIMIT 1", (sid,))
     if r:
@@ -40,7 +40,7 @@ def _main_exam(sid):
 def prep_level(s):
     sid = s["id"]
     exam = _main_exam(sid)
-    plan = prep.current_plan(sid, exam) if exam else None
+    plan = (prep.current_plan(sid, exam) if exam else None) or prep.current_plan(sid)
     mocks = prep.mock_summary(sid, exam) if exam else {"tests": []}
     diag = db.q1("SELECT score, max_score FROM diagnostics WHERE student_id=? ORDER BY id DESC LIMIT 1", (sid,))
     month_ago = (dt.date.today() - dt.timedelta(days=30)).isoformat()

@@ -859,10 +859,10 @@ document.addEventListener("click", async (e) => {
 const parseSubj = (t) => Object.fromEntries([...t.matchAll(/([a-z ]+?)\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+)/gi)].map((m) => [m[1].trim().replace(/^,\s*/, ""), [+m[2], +m[3]]]));
 loaders.prep = async (exam) => {
   const p = await api("/api/prep" + (exam ? `?exam_id=${exam}` : ""));
-  if (!$("#prepExam").options.length) {
-    EXAMS = EXAMS.length ? EXAMS : await api("/api/exams");
-    $("#prepExam").innerHTML = p.supported.map((id) => `<option value="${id}">${esc((EXAMS.find((x) => x.id === id) || {}).name || id)}</option>`).join("");
-  }
+  EXAMS = EXAMS.length ? EXAMS : await api("/api/exams");
+  const nm = (id) => id === "combined" ? "All my exams (one plan)" : esc((EXAMS.find((x) => x.id === id) || {}).name || id);
+  $("#prepExam").innerHTML = p.supported.map((id) => `<option value="${id}">${nm(id)}</option>`).join("") || `<option value="">Track an exam first</option>`;
+  $("#mockExam").innerHTML = p.mine.map((id) => `<option value="${id}">${nm(id)}</option>`).join("");
   if (p.exam_id) $("#prepExam").value = p.exam_id;
   renderPlan(p.plan);
   const m = p.mocks;
@@ -872,12 +872,15 @@ loaders.prep = async (exam) => {
     + `<h3>Free resources</h3><ul>${p.syllabus.resources.map(([n, u]) => `<li><a href="${u}" target="_blank">${esc(n)}</a></li>`).join("")}</ul><p class="muted">${esc(p.syllabus.note)}</p>` : "Pick an exam.";
 };
 function renderPlan(plan) {
-  if (!plan) { $("#prepPlan").innerHTML = "<p class='muted'>No plan yet for this exam.</p>"; return; }
+  if (!plan) { $("#prepPlan").innerHTML = "<p class='muted'>No plan yet. Make one above: one plan covers all your exams.</p>"; return; }
   const today = new Date().toISOString().slice(0, 10);
-  $("#prepPlan").innerHTML = `<p><b>${plan.weeks} weeks</b> to ${fmtDate(plan.exam_date)} (${plan.days_left} days) · ${plan.daily.hours_per_day} h/day · ${Math.round((plan.completion || 0) * 100)}% of topics done</p>
+  const se = plan.subject_exams || {};
+  $("#prepPlan").innerHTML = (plan.exams && plan.exams.length > 1 ? `<p class="plan-for">📚 One plan for <b>${plan.exams.map((e) => esc((EXAMS.find((x) => x.id === e) || {}).name || e)).join(", ")}</b>. Shared subjects are studied once; Kite times it to your first exam.</p>` : "")
+    + (plan.weak && plan.weak.length ? `<p class="plan-for">🎯 More time on <b>${esc(plan.weak.join(", "))}</b> (from your mocks).</p>` : "")
+    + `<p><b>${plan.weeks} weeks</b> to ${fmtDate(plan.exam_date)} (${plan.days_left} days) · ${plan.daily.hours_per_day} h/day · ${Math.round((plan.completion || 0) * 100)}% of topics done</p>
     <p class="muted">Daily: ${esc(plan.daily.routine.join(" · "))}. ${esc(plan.daily.weekly)}</p>` +
     plan.plan.map((w) => `<div class="week ${plan.this_week && plan.this_week.week === w.week ? "now" : ""}"><b>Week ${w.week} · ${esc(w.phase)}</b> <span class="muted">from ${fmtDate(w.starts)}${w.mock ? " · mock test" : ""}</span>
-      ${w.topics.map((t) => `<label><input type="checkbox" data-topic="${esc(t.topic)}" data-plan="${plan.id}" ${(plan.progress || {})[t.topic] ? "checked" : ""}> ${esc(t.subject)}: ${esc(t.topic)}${t.hours ? ` <span class="muted">(~${t.hours} h)</span>` : ""}</label>`).join("")}</div>`).join("");
+      ${w.topics.map((t) => `<label><input type="checkbox" data-topic="${esc(t.topic)}" data-plan="${plan.id}" ${(plan.progress || {})[t.topic] ? "checked" : ""}> ${esc(t.subject)}: ${esc(t.topic)}${t.hours ? ` <span class="muted">(~${t.hours} h)</span>` : ""}${se[t.subject] && se[t.subject].length < (plan.exams || []).length ? ` <span class="pill soft">${esc(se[t.subject].join(", "))}</span>` : ""}</label>`).join("")}</div>`).join("");
 }
 $("#prepExam").addEventListener("change", () => loaders.prep($("#prepExam").value));
 $("#prepBuild").addEventListener("click", async () => {
@@ -890,7 +893,7 @@ $("#prepBuild").addEventListener("click", async () => {
 document.addEventListener("change", async (e) => { const c = e.target.closest("[data-topic]"); if (c) await api(`/api/prep/plan/${c.dataset.plan}/topic`, { method: "POST", json: { topic: c.dataset.topic, done: c.checked } }); });
 $("#mockLog").addEventListener("click", async () => {
   if (!$("#mockScore").value || !$("#mockMax").value) return toast("Enter score and maximum");
-  try { await api("/api/prep/mock", { method: "POST", json: { exam_id: $("#prepExam").value, score: +$("#mockScore").value, max_score: +$("#mockMax").value, subject_scores: parseSubj($("#mockSubj").value) } });
+  try { await api("/api/prep/mock", { method: "POST", json: { exam_id: $("#mockExam").value || $("#prepExam").value, score: +$("#mockScore").value, max_score: +$("#mockMax").value, subject_scores: parseSubj($("#mockSubj").value) } });
     toast("Mock logged 📈"); loaders.prep($("#prepExam").value); } catch (e) { toast(e.message); }
 });
 // ---------- your level (calibre) ----------
@@ -1485,13 +1488,18 @@ function flowPanel(p) {
       <div class="fl-list">${p.exams.map((e) => `<div class="fl-row"><div style="flex:1"><b>${esc(e.name)}</b>${e.for.length ? ` <span class="muted">for ${esc(e.for.join(", "))}</span>` : ""}
         <div class="muted">${e.next ? `Next: ${esc(e.next.title)} · ${fmtDate(e.next.d)}` : "Dates not announced yet"}</div></div>
         <button class="btn sm secondary" data-ftrack="${e.id}">+ Track</button></div>`).join("")}</div>` : `<p class="muted">No exams found for your shortlist. <a href="/dates/exams">Pick from all exams →</a></p>`;
-    case "colleges": return p.colleges.length ? `<p class="muted" style="margin:0 0 8px">Colleges that admit through your exams, with last year's closing rank. Save 3 or more you'd like (${p.saved} saved).</p>
-      <div class="fl-list">${p.colleges.map((c) => `<div class="fl-row"><div style="flex:1"><b>${esc(c.college)}</b> <span class="muted">${esc(c.city || c.state || "")}${c.nirf_rank ? ` · NIRF ${c.nirf_rank}` : ""}</span>
-        <div class="muted">${esc(c.course)} · closed at ${c.metric === "percentile" ? (+c.closing_last_round).toFixed(2) + " %ile" : n(c.closing_last_round)} (${c.last_year})${p.level_known && c.chance && c.chance !== "unknown" ? ` · <span class="band-${c.chance}">${c.chance}</span>` : ""}</div></div>
-        <button class="btn sm secondary" data-fsave="${c.course_id}">♡ Save</button></div>`).join("")}</div><a href="/colleges" class="muted">Search all colleges →</a>`
-      : `<p class="muted">Kite has no cut-off data for your exams yet. <a href="/colleges">Search the college directory →</a></p>`;
-    case "plan": return p.exams.length ? `<div class="row" style="margin:0"><select id="fPlanExam" style="max-width:240px">${p.exams.map((e) => `<option value="${e.id}">${esc(e.name)}${e.date ? ` (${fmtDate(e.date)})` : ""}</option>`).join("")}</select>
-      <input id="fPlanHours" type="number" min="1" max="14" step="0.5" value="${p.hours}" style="max-width:110px"><span class="muted">hours a day</span><button class="btn sm" id="fPlan">Make my plan</button></div>`
+    case "colleges": {
+      const crow = (c, mine) => `<div class="fl-row"><div style="flex:1"><b>${esc(c.college)}</b> <span class="muted">${esc(c.city || c.state || "")}${c.nirf_rank ? ` · NIRF ${c.nirf_rank}` : ""}</span>
+        <div class="muted">${esc(c.course)}${mine ? (c.added_by === "kite" ? " · added by Kite" : " · added by you") : ` · ${c.closing_last_round == null ? (c.metric === "holistic" ? "admission by the college's own process" : `admission through ${esc(c.route || "its own process")}`) : `closed at ${c.metric === "percentile" ? (+c.closing_last_round).toFixed(2) + " %ile" : n(c.closing_last_round)} (${c.last_year})`}`}</div></div>
+        ${mine ? `<button class="btn sm ghost" data-fremove="${c.course_id}">Remove</button>` : `<button class="btn sm secondary" data-fsave="${c.course_id}">+ Add</button>`}</div>`;
+      return `<p class="muted" style="margin:0 0 8px">Kite built this list from the courses you shortlisted and keeps it updated. Remove any you don't want, add others, then continue.</p>
+        ${p.mine.length ? `<div class="fl-list">${p.mine.map((c) => crow(c, true)).join("")}</div>` : `<p class="muted">Kite is building your list…</p>`}
+        ${p.exams.length ? `<div class="fl-exams">🎯 Entrance exams for these colleges (Kite tracks them for you): ${p.exams.map((e) => `<a href="/exam/${e.id}" class="pill ${e.tracked ? "ok" : ""}">${e.tracked ? "✓ " : ""}${esc(e.name)}</a>`).join(" ")}</div>` : ""}
+        ${p.colleges.length ? `<details class="fl-more"><summary>Add more colleges (${p.colleges.length} suggestions)</summary><div class="fl-list" style="margin-top:8px">${p.colleges.map((c) => crow(c, false)).join("")}</div></details>` : ""}
+        <div class="row" style="margin:12px 0 0"><button class="btn sm" id="fCollegesOk" ${p.saved < 3 ? "disabled" : ""}>Looks good, continue →</button>${p.saved < 3 ? `<span class="muted">Keep at least 3 colleges</span>` : ""}<a href="/colleges" class="muted">Search all colleges →</a></div>`;
+    }
+    case "plan": return p.exams.length ? `<p class="muted" style="margin:0 0 8px">One plan for ${esc(p.exams.map((e) => e.name).join(", "))}: shared subjects studied once, timed to your first exam.</p>
+      <div class="row" style="margin:0"><input id="fPlanHours" type="number" min="1" max="14" step="0.5" value="${p.hours}" style="max-width:110px"><span class="muted">hours a day</span><button class="btn sm" id="fPlan">Make my plan</button></div>`
       : `<p class="muted">Track an exam with a syllabus first. <a href="/prep">Open Prep →</a></p>`;
     case "level": return `<p class="muted" style="margin:0 0 8px">Your exam is getting close. Log a recent mock so Kite can tell which saved colleges are in reach.</p>
       ${p.exams.map((e) => `<div class="fl-row"><b style="flex:1">${esc(e.name)}</b><input type="number" step="any" min="0" max="${e.max}" placeholder="Score" data-mock-for="${e.id}" style="max-width:110px"><span class="muted">/ ${e.max}</span>
@@ -1524,9 +1532,12 @@ document.addEventListener("click", async (e) => {
     if (sh) { await api(`/api/shortlist/${sh.dataset.fshort}`, { method: sh.dataset.on === "1" ? "DELETE" : "POST" }); return loadFlow(); }
     const tr = t.closest("[data-ftrack]");
     if (tr) { await api(`/api/my-exams/${tr.dataset.ftrack}`, { method: "POST" }); toast("Tracking: dates and reminders on"); await refreshMe(); return loadFlow(); }
+    const rm = t.closest("[data-fremove]");
+    if (rm) { await api(`/api/saved-colleges/${rm.dataset.fremove}`, { method: "DELETE" }); toast("Removed. Kite won't add it back."); return loadFlow(true); }
+    if (t.id === "fCollegesOk") { FLOW = await api("/api/flow/colleges-ok", { method: "POST" }); await refreshMe(); renderFlow(); gateMenus(); loadTiles().catch(() => {}); return toast("Great. Kite is tracking the exams for your colleges"); }
     const sv = t.closest("[data-fsave]");
-    if (sv) { await api(`/api/saved-colleges/${sv.dataset.fsave}`, { method: "POST", json: { bucket: "target" } }); toast("Saved to your college list"); return loadFlow(); }
-    if (t.id === "fPlan") { await api("/api/prep/plan", { method: "POST", json: { exam_id: $("#fPlanExam").value, hours_per_day: +$("#fPlanHours").value || 4 } }); toast("Study plan ready"); return loadFlow(); }
+    if (sv) { await api(`/api/saved-colleges/${sv.dataset.fsave}`, { method: "POST", json: { bucket: "target" } }); toast("Added to your college list"); return loadFlow(true); }
+    if (t.id === "fPlan") { await api("/api/prep/plan", { method: "POST", json: { exam_id: "combined", hours_per_day: +$("#fPlanHours").value || 4 } }); toast("Study plan ready: one plan for all your exams"); return loadFlow(); }
     const mk = t.closest("[data-fmock]");
     if (mk) { const v = $(`[data-mock-for="${mk.dataset.fmock}"]`).value; if (v === "") return toast("Type your score");
       await api("/api/prep/mock", { method: "POST", json: { exam_id: mk.dataset.fmock, score: +v, max_score: +mk.dataset.max } }); toast("Mock saved"); return loadFlow(); }

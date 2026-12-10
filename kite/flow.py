@@ -16,10 +16,8 @@ from . import after10, calibre, catalog, db, documents, prep, rules
 STEPS = [
     ("interests", "Tell Kite what you enjoy", "So it can suggest courses that fit you"),
     ("shortlist", "Shortlist the courses you like", "B.Tech, MBBS, BBA, law… pick 2 or 3"),
-    ("exams", "Pick your entrance exams", "Kite suggests the ones your shortlist needs"),
-    ("colleges", "Discover and save colleges", "Colleges that admit through your exams, with last year's cut-offs"),
-    ("plan", "Make your study plan", "Week by week until the exam"),
-    ("level", "Check your chances", "Log a mock score to see which saved colleges are in reach"),
+    ("colleges", "Your college list", "Kite builds it from your courses and keeps it updated; it tracks the entrance exams these colleges need"),
+    ("plan", "Make your study plan", "One plan for all your exams, week by week"),
     ("documents", "Get your documents ready", "Some certificates take weeks"),
     ("forms", "Fill your application forms", "Before each deadline"),
     ("exam_day", "Exam day", "Admit card, centre and last-week revision"),
@@ -65,19 +63,13 @@ def compute(s):
         best = max([_status_rank(v) for v in apps.values()] or [-1])
         done = {
             "interests": bool(interests or goals), "shortlist": len(shortlist) >= 2 or (len(shortlist) >= 1 and bool(goals)),
-            "exams": bool(exams), "level": calibre.summary(s)["has_signal"], "colleges": saved >= 3, "plan": bool(prep.current_plan(sid)),
+            "colleges": saved >= 3 and bool(prefs.get("colleges_confirmed")), "plan": bool(prep.current_plan(sid)),
             "documents": vs["mandatory_total"] > 0 and vs["mandatory_ready"] >= vs["mandatory_total"],
             "forms": bool(apps) and all(_status_rank(v) >= 2 for v in apps.values()),
             "exam_day": best >= 4, "results": best >= 6,
         }
         steps = STEPS
-    later = set()
-    if not ten and not done["level"]:
-        soon = db.q1("""SELECT MIN(ev.date) d FROM exam_events ev JOIN student_exams se ON se.exam_id=ev.exam_id AND se.student_id=?
-                        WHERE ev.kind='exam' AND ev.date >= ?""", (sid, dt.date.today().isoformat()))["d"]
-        near = bool(soon) and (dt.date.fromisoformat(soon) - dt.date.today()).days <= 120
-        if not near:  # no exam in the next four months: mock scores aren't needed yet
-            later.add("level")
+    later = set()  # (mock scores are no longer a step: Autopilot reads them in the background and adapts the plan and the path)
     out = [{"id": k, "title": t, "why": w, "done": bool(done[k]), "skipped": k in skipped and not done[k], "later": k in later} for k, t, w in steps]
     current = next((x for x in out if not x["done"] and not x["skipped"] and not x["later"]), None) or next((x for x in out if not x["done"] and not x["later"]), None)
     ci = out.index(current) if current else len(out)
@@ -132,25 +124,18 @@ def panel(s, step):
         mockable = [{"id": e, "name": names.get(e, e), "max": calibre.MODELS[e]["max"]} for e in exams if e in calibre.MODELS]
         return {"kind": "level", "exams": mockable, "diagnostic": calibre.diagnostic_track(s)}
     if step == "colleges":
-        from .features import branch_match
-        saved = {r["course_id"] for r in db.q("SELECT course_id FROM saved_colleges WHERE student_id=?", (sid,))}
-        exams = {r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (sid,))}
-        branches = _prefs(s).get("branches") or []
-        m = [r for r in rules.college_matches(s, limit=5000, include_unrated=True)
-             if r["exam_id"] in exams and r["course_id"] not in saved and r["closing_last_round"] is not None and r["chance"] != "unlikely"]
-        if branches:
-            m = [r for r in m if branch_match(r["course"], branches)] or m
-        home = s.get("domicile_state")
-        seen, rows = set(), []
-        for r in sorted(m, key=lambda x: (not x["preferred"], x["state"] != home, x["nirf_rank"] or 999)):
-            if r["college"] in seen:
-                continue
-            seen.add(r["college"])
-            rows.append({k: r[k] for k in ("course_id", "college", "course", "city", "state", "chance", "closing_last_round", "last_year", "metric",
-                                           "fee_lakh_per_year", "nirf_rank", "exam_id", "quota")})
-            if len(rows) >= 9:
-                break
-        return {"kind": "colleges", "saved": len(saved), "colleges": rows, "level_known": calibre.summary(s)["has_signal"]}
+        cands = college_candidates(s)
+        mine = db.q("""SELECT sc.course_id, sc.bucket, sc.added_by, c.name course, c.exam_id, c.route, co.name college, co.city, co.state
+                       FROM saved_colleges sc JOIN courses c ON c.id=sc.course_id JOIN colleges co ON co.id=c.college_id
+                       WHERE sc.student_id=? ORDER BY sc.added_at""", (sid,))
+        names = {e["id"]: e["name"] for e in db.q("SELECT id, name FROM exams")}
+        tracked = {r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (sid,))}
+        needed = []
+        for r in mine:
+            if r["exam_id"] and r["exam_id"] not in needed and r["exam_id"] in names:
+                needed.append(r["exam_id"])
+        return {"kind": "colleges", "saved": len(mine), "mine": mine, "colleges": cands[:8], "level_known": calibre.summary(s)["has_signal"],
+                "exams": [{"id": e, "name": names[e], "tracked": e in tracked} for e in needed]}
     if step == "plan":
         exams = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (sid,)) if r["exam_id"] in prep.SYLLABUS]
         names = {e["id"]: e["name"] for e in db.q("SELECT id, name FROM exams")}
@@ -181,3 +166,49 @@ def skip(s, step):
     sk = sorted(set(p.get("flow_skipped") or []) | {step})
     from . import tools
     tools.update_profile_fields(s["id"], {"prefs": {"flow_skipped": sk}})
+
+
+FIELD_GOAL = {"Engineering": "engineering", "Medicine": "medicine", "Law": "law", "Design": "design", "Management": "management",
+              "Humanities": "liberal-arts", "Media": "liberal-arts", "Education": "liberal-arts", "Science": "science", "Commerce": "commerce",
+              "Hospitality": "management"}
+
+
+def college_candidates(s):
+    """Colleges for the courses the student shortlisted: the courses' entrance exams decide which colleges count,
+    plus merit and own-test colleges in the same fields. Not yet saved, best first."""
+    import json as _json
+    from .features import branch_match
+    sid = s["id"]
+    saved = {r["course_id"] for r in db.q("SELECT course_id FROM saved_colleges WHERE student_id=?", (sid,))}
+    exams, goals = set(), set(db.jload(s.get("goals"), []) or [])
+    for r in db.q("SELECT path_id FROM shortlist WHERE student_id=?", (sid,)):
+        p = catalog.PATH_BY_ID.get(r["path_id"]) or {}
+        exams |= set(p.get("exams") or [])
+        goals |= {g for k, g in FIELD_GOAL.items() if k in p.get("field", "")}
+        if "Pharm" in p.get("name", ""):
+            goals.add("pharmacy")
+    exams |= {r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (sid,))}
+    s2 = dict(s, goals=_json.dumps(sorted(goals)))
+    m = [r for r in rules.college_matches(s2, limit=5000, include_unrated=True)
+         if (r["exam_id"] in exams or r["route"] in ("College merit", "Private") or r["metric"] == "holistic")
+         and r["course_id"] not in saved and r["chance"] != "unlikely"]
+    branches = _prefs(s).get("branches") or []
+    if branches:
+        m = [r for r in m if branch_match(r["course"], branches)] or m
+    home = s.get("domicile_state")
+    seen, rows = set(), []
+    order = {"target": 0, "safe": 1, "reach": 2}
+    for r in sorted(m, key=lambda x: (not x["preferred"], order.get(x["chance"], 3), x["state"] != home, x["nirf_rank"] or 999)):
+        if r["college"] in seen:
+            continue
+        seen.add(r["college"])
+        rows.append({k: r[k] for k in ("course_id", "college", "course", "city", "state", "chance", "closing_last_round", "last_year", "metric",
+                                       "fee_lakh_per_year", "nirf_rank", "exam_id", "quota", "route")})
+        if len(rows) >= 12:
+            break
+    return rows
+
+
+def confirm_colleges(s):
+    from . import tools
+    tools.update_profile_fields(s["id"], {"prefs": {"colleges_confirmed": True}})

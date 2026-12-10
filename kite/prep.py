@@ -98,14 +98,43 @@ def next_exam_date(exam_id):
     return r["d"] if r and r["d"] else None
 
 
-def build_plan(student_id, exam_id, exam_date=None, hours_per_day=4, strong=None, weak=None):
+def merged_syllabus(exam_ids):
+    """One syllabus for several exams: each subject once, topics merged without repeats, and which exams need it."""
+    syl, need = {}, {}
+    names = {e["id"]: e["name"] for e in db.q("SELECT id, name FROM exams")}
+    for e in exam_ids:
+        for subj, topics in (SYLLABUS.get(e) or {}).items():
+            cur = syl.setdefault(subj, [])
+            for t in topics:
+                if t not in cur:
+                    cur.append(t)
+            need.setdefault(subj, []).append(names.get(e, e))
+    return syl, need
+
+
+def build_combined(student_id, exam_ids, hours_per_day=4, strong=None, weak=None, carry_progress=False):
+    """ONE plan for all the student's exams (that's how students actually study): shared subjects once,
+    exam-specific parts (e.g. CLAT legal reasoning) added, timed to the earliest exam."""
+    exam_ids = [e for e in exam_ids if e in SYLLABUS]
+    if not exam_ids:
+        raise ValueError("None of your exams has a syllabus outline yet")
+    if len(exam_ids) == 1:
+        return build_plan(student_id, exam_ids[0], None, hours_per_day, strong, weak, carry_progress=carry_progress)
+    syl, need = merged_syllabus(exam_ids)
+    dates = sorted(d for d in (next_exam_date(e) for e in exam_ids) if d)
+    return build_plan(student_id, "combined", dates[0] if dates else None, hours_per_day, strong, weak, syl=syl,
+                      extra={"exams": exam_ids, "subject_exams": need}, carry_progress=carry_progress)
+
+
+def build_plan(student_id, exam_id, exam_date=None, hours_per_day=4, strong=None, weak=None, syl=None, extra=None, carry_progress=False):
     """Week-by-week plan: ~65% learning, ~20% revision, last ~15% full mocks + analysis.
     Weak subjects/topics get more time; strong ones less."""
-    syl = SYLLABUS.get(exam_id)
+    syl = syl or SYLLABUS.get(exam_id)
     if not syl:
         raise ValueError(f"No syllabus outline for {exam_id} yet")
+    old = current_plan(student_id) if carry_progress else None
     today = dt.date.today()
-    exam_date = exam_date or next_exam_date(exam_id) or (today + dt.timedelta(days=120)).isoformat()
+    exam_date = exam_date or (next_exam_date(exam_id) if exam_id != "combined" else None) or (today + dt.timedelta(days=120)).isoformat()
     days = max(14, (dt.date.fromisoformat(exam_date) - today).days)
     weeks = max(2, days // 7)
     learn_w = max(1, round(weeks * 0.65))
@@ -151,9 +180,14 @@ def build_plan(student_id, exam_id, exam_date=None, hours_per_day=4, strong=None
              "routine": ["New topic (theory + NCERT) — 40%", "Practice questions — 40%", "Revision of last week + mistakes notebook — 20%"],
              "weekly": "One timed mock or sectional test every 1–2 weeks; analyse every wrong answer before moving on."}
     data = {"exam_id": exam_id, "exam_date": exam_date, "weeks": len(plan), "days_left": days, "daily": daily, "plan": plan,
-            "resources": RESOURCES["common"] + RESOURCES.get(exam_id, [])}
+            "resources": RESOURCES["common"] + [r for e in ((extra or {}).get("exams") or [exam_id]) for r in RESOURCES.get(e, [])],
+            "weak": weak or [], **(extra or {})}
+    progress = {}
+    if old:  # a rebalanced plan keeps the topics already ticked off
+        topics_now = {t["topic"] for w in plan for t in w["topics"]}
+        progress = {k: v for k, v in (old.get("progress") or {}).items() if v and k in topics_now}
     pid = db.ex("INSERT INTO study_plans(student_id, exam_id, exam_date, hours_per_day, plan, progress) VALUES (?,?,?,?,?,?)",
-                (student_id, exam_id, exam_date, hours_per_day, json.dumps(data), json.dumps({})))
+                (student_id, exam_id, exam_date, hours_per_day, json.dumps(data), json.dumps(progress)))
     data["id"] = pid
     return data
 

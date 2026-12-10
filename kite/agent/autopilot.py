@@ -71,27 +71,51 @@ def plan_steps(s, st):
         return steps
     if not st["goals"] and not st["paths"]:
         steps.append(("ask", "Shortlist 2 courses you like", "Kite turns them into exams, colleges and a plan", "explore", None))
-    # exams
+    # college list: Kite builds it from the shortlisted courses and keeps it topped up (the student removes what they don't want)
+    from .. import flow
+    kite_saved = db.q1("SELECT COUNT(*) n FROM saved_colleges WHERE student_id=? AND added_by='kite'", (st["sid"],))["n"]
+    removed = set((st["prefs"].get("removed_colleges") or []))
+    if st["paths"] and st["saved"] < 6 and kite_saved < 8:
+        cands = [c for c in flow.college_candidates(s) if c["course_id"] not in removed][: 6 - st["saved"]]
+        if cands:
+            def fill(cands=cands):
+                for c in cands:
+                    db.ex("INSERT OR IGNORE INTO saved_colleges(student_id, course_id, bucket, added_by, note) VALUES (?,?,?,?,?)",
+                          (st["sid"], c["course_id"], {"reach": "dream", "safe": "safe"}.get(c["chance"], "target"), "kite", "Added by Kite from your courses"))
+            steps.append(("auto", f"Build your college list ({len(cands)} added)", "Colleges for the courses you shortlisted; remove any you don't want", "home", fill))
+    # exams: whatever the saved colleges admit through (no separate step for the student)
     if st["consent"]:
-        room = max(0, MAX_AUTO_EXAMS - len(st["exams"]))
-        for e in _exam_candidates(s, st)[:room]:
-            steps.append(("auto", f"Track {name(e)}", "You're eligible and it fits your goals; dates and reminders are now on", "calendar",
+        elig = {r["exam_id"]: r["status"] for r in rules.check_eligibility(s)["results"]}
+        needed = []
+        for r in db.q("""SELECT DISTINCT c.exam_id FROM saved_colleges sc JOIN courses c ON c.id=sc.course_id
+                         WHERE sc.student_id=? AND c.exam_id IS NOT NULL""", (st["sid"],)):
+            e = r["exam_id"]
+            if e not in st["exams"] and elig.get(e) not in (None, "not_eligible") and e not in needed:
+                needed.append(e)
+        for e in needed[:5]:
+            steps.append(("auto", f"Track {name(e)}", "Colleges on your list admit through it; dates and reminders are on", "calendar",
                           (lambda e=e: tools.run("add_exam", st["sid"], {"exam_id": e}))))
     # study plan for the main exam
-    plan_exam = next((e for e in st["exams"] + _exam_candidates(s, st) if e in prep.SYLLABUS), None)
+    plan_exam = next((e for e in st["exams"] if e in prep.SYLLABUS), None)
     if not st["plan"] and plan_exam:
         hours = float(st["prefs"].get("study_hours") or 4)
-        steps.append(("auto", f"Make a study plan for {name(plan_exam)}", f"Week by week to the exam, {hours:g} hours a day", "prep",
-                      lambda: prep.build_plan(st["sid"], plan_exam, hours_per_day=hours)))
+        all_ex = [e for e in st["exams"] if e in prep.SYLLABUS] or [plan_exam]
+        label = "all your exams" if len(all_ex) > 1 else name(plan_exam)
+        steps.append(("auto", f"Make a study plan for {label}", f"One week-by-week plan, {hours:g} hours a day", "prep",
+                      lambda: prep.build_combined(st["sid"], all_ex, hours_per_day=hours)))
     # level and mocks
-    if not st["has_level"]:
-        steps.append(("ask", "Find your level: log a full mock or take the 10-minute test", "Kite matches colleges only once it knows where you stand", "explore", None))
-    elif st["saved"] == 0:
+    soon = db.q1("""SELECT MIN(ev.date) d FROM exam_events ev JOIN student_exams se ON se.exam_id=ev.exam_id AND se.student_id=?
+                    WHERE ev.kind='exam' AND ev.date >= ?""", (st["sid"], dt.date.today().isoformat()))["d"]
+    near = bool(soon) and (dt.date.fromisoformat(soon) - dt.date.today()).days <= 120
+    if not st["has_level"] and st["plan"] and near:  # mock scores only once the plan exists and an exam is close
+        steps.append(("ask", "Log your mock scores as you take them", "Kite adjusts your study plan and college list from them", "prep/mocks", None))
+    elif st["has_level"] and st["saved"] == 0:
         steps.append(("auto", "Build your college list", "A balanced mix of dream, target and safe colleges at your level", "colleges",
                       lambda: _build_college_list(s)))
     if st["plan"] and (not st["last_mock"] or st["last_mock"] < (dt.date.today() - dt.timedelta(days=14)).isoformat()):
         steps.append(("ask", "Take a full mock this week", "No mock in the last two weeks; regular mocks are the best predictor of results", "prep", None))
     # documents and forms: always the student's job (Kite never submits)
+    steps += _adapt_after_mocks(s, st)
     if st["consent"]:
         steps += _phase_steps(s, st)
         steps += _document_and_form_steps(s, st)
@@ -136,6 +160,39 @@ def _phase_steps(s, st):
             out.append(("ask", f"Decide on your {name} seat offer", "Accept (freeze/float/slide), pay the seat fee and upload documents before the deadline", "counsel", None))
         if app.get("status") == "accepted":
             out.append(("ask", "Get ready to join college", "Fee payment, document verification, hostel and scholarship forms", "docs", None))
+    return out
+
+
+STATE_CET = {"Maharashtra": "mht-cet", "Karnataka": "kcet", "West Bengal": "wbjee", "Telangana": "ts-eapcet", "Andhra Pradesh": "ap-eapcet",
+             "Kerala": "keam", "Gujarat": "gujcet", "Odisha": "ojee", "Bihar": "bcece", "Tamil Nadu": "tnea"}
+
+
+def _adapt_after_mocks(s, st):
+    """In the background: once mock scores come in, change the plan or the path when they say so."""
+    out = []
+    sid = st["sid"]
+    m = prep.mock_summary(sid)
+    if not m["tests"]:
+        return out
+    plan = st["plan"]
+    weak = sorted(m.get("weak_subjects") or [])
+    if plan and weak and sorted(plan.get("weak") or []) != weak:
+        exams = plan.get("exams") or [plan.get("exam_id")]
+        hours = float(plan.get("daily", {}).get("hours_per_day") or 4)
+        out.append(("auto", f"Rebalance your study plan towards {', '.join(weak)}", "Your recent mocks show these need more time; topics you've finished stay ticked", "prep",
+                    lambda: prep.build_combined(sid, exams, hours_per_day=hours, weak=weak, carry_progress=True)))
+    if st["has_level"] and st["saved"]:
+        live = {r["course_id"]: r["chance"] for r in rules.college_matches(s, limit=5000)}
+        mine = [live.get(r["course_id"]) for r in db.q("SELECT course_id FROM saved_colleges WHERE student_id=?", (sid,))]
+        if mine and not any(c in ("safe", "target") for c in mine):
+            out.append(("auto", "Add safer colleges to your list", "At your current mock level every saved college is a reach; a balanced list protects you", "home/lists",
+                        lambda: _build_college_list(s)))
+            cet = STATE_CET.get(s.get("domicile_state") or "")
+            if cet and cet not in st["exams"] and "engineering" in st["goals"]:
+                nm = (db.q1("SELECT name FROM exams WHERE id=?", (cet,)) or {}).get("name", cet)
+                out.append(("ask", f"Consider {nm} as a backup", "Home-state seats are often easier to get: worth adding to your exams", f"exam/{cet}", None))
+    if m.get("trend") == "dropping" and len(m["tests"]) >= 3:
+        out.append(("ask", "Your last mocks dropped", "Slow down on new topics this week: revise, redo mistakes and take one full mock", "prep/mocks", None))
     return out
 
 
@@ -223,7 +280,7 @@ def run(student_id, act=True):
     if not st["class10"]:  # step by step: Kite only acts on steps the student has reached in the flow
         from .. import flow
         reached = set(flow.compute(s)["reached"])
-        needs = (("Track ", "exams"), ("Make a study plan", "plan"), ("Build your college list", "colleges"))  # the choosing steps
+        needs = (("Track ", "colleges"), ("Make a study plan", "plan"), ("Build your college list", "colleges"))  # the choosing steps
         steps = [x for x in steps if x[0] != "auto" or next((stp for pre, stp in needs if x[1].startswith(pre)), None) in reached | {None}]
     done, todo = [], []
     for kind, title, why, tab, fn in steps:

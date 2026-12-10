@@ -442,6 +442,8 @@ def done_after10(step: str, s=Depends(me)):
 
 
 def _exam_label(eid):
+    if eid == "combined":
+        return "all your exams"
     return (db.q1("SELECT name FROM exams WHERE id=?", (eid,)) or {}).get("name", eid)
 
 
@@ -481,6 +483,8 @@ async def save_college(course_id: int, req: Request, s=Depends(me)):
 @app.delete("/api/saved-colleges/{course_id}")
 def unsave_college(course_id: int, s=Depends(me)):
     db.ex("DELETE FROM saved_colleges WHERE student_id=? AND course_id=?", (s["id"], course_id))
+    removed = sorted(set((db.jload(s.get("prefs"), {}) or {}).get("removed_colleges") or []) | {course_id})
+    tools.update_profile_fields(s["id"], {"prefs": {"removed_colleges": removed}})
     return {"ok": True}
 
 
@@ -579,6 +583,7 @@ def add_shortlist(path_id: str, s=Depends(me)):
         raise HTTPException(404)
     db.ex("INSERT OR IGNORE INTO shortlist(student_id, path_id) VALUES (?,?)", (s["id"], path_id))
     readiness.activity(s["id"], f"Shortlisted {catalog.PATH_BY_ID[path_id]['name']}", "explore", "shortlist")
+    _autopilot_after_change(tools.get_student(s["id"]))
     return {"ok": True, "exams": catalog.PATH_BY_ID[path_id]["exams"]}
 
 
@@ -590,18 +595,30 @@ def del_shortlist(path_id: str, s=Depends(me)):
 
 @app.get("/api/prep")
 def prep_overview(exam_id: str = None, s=Depends(me)):
-    mine = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (s["id"],))]
-    exam_id = exam_id or next((x for x in mine if x in prep.SYLLABUS), None)
-    return {"exam_id": exam_id, "supported": list(prep.SYLLABUS), "plan": prep.current_plan(s["id"], exam_id) if exam_id else None,
-            "syllabus": prep.syllabus(exam_id) if exam_id else None, "mocks": prep.mock_summary(s["id"], exam_id)}
+    mine = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (s["id"],)) if r["exam_id"] in prep.SYLLABUS]
+    exam_id = exam_id or ("combined" if len(mine) > 1 else (mine[0] if mine else None))
+    if exam_id == "combined":
+        syl, need = prep.merged_syllabus(mine)
+        syllabus = {"exam_id": "combined", "subjects": syl, "subject_exams": need, "resources": prep.RESOURCES["common"],
+                    "note": "One syllabus for all your exams: shared subjects appear once. Check each exam's information bulletin for exact topics."}
+        plan = prep.current_plan(s["id"], "combined")
+    else:
+        syllabus, plan = (prep.syllabus(exam_id), prep.current_plan(s["id"], exam_id)) if exam_id else (None, None)
+    return {"exam_id": exam_id, "supported": (["combined"] if len(mine) > 1 else []) + mine, "mine": mine, "plan": plan,
+            "syllabus": syllabus, "mocks": prep.mock_summary(s["id"], None if exam_id == "combined" else exam_id)}
 
 
 @app.post("/api/prep/plan")
 async def prep_plan(req: Request, s=Depends(consented)):
     b = await req.json()
     try:
-        out = prep.build_plan(s["id"], b["exam_id"], b.get("exam_date") or None, float(b.get("hours_per_day") or 4),
-                              b.get("strong"), b.get("weak"))
+        if b.get("exam_id") in (None, "", "combined"):
+            ids = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (s["id"],))]
+            out = prep.build_combined(s["id"], ids, float(b.get("hours_per_day") or 4), b.get("strong"), b.get("weak"))
+            b["exam_id"] = out["exam_id"]
+        else:
+            out = prep.build_plan(s["id"], b["exam_id"], b.get("exam_date") or None, float(b.get("hours_per_day") or 4),
+                                  b.get("strong"), b.get("weak"))
         readiness.activity(s["id"], f"Made a study plan for {_exam_label(b['exam_id'])}", "prep", "prep")
         return out
     except (ValueError, KeyError) as e:
@@ -866,6 +883,14 @@ def _autopilot_after_change(s):
 def get_flow(s=Depends(me)):
     """The step-by-step flow: one step at a time, with what's needed to finish it on the dashboard."""
     return flow.compute(s)
+
+
+@app.post("/api/flow/colleges-ok")
+def colleges_ok(s=Depends(me)):
+    """The student has checked the college list Kite built: move on (Kite keeps updating it)."""
+    flow.confirm_colleges(s)
+    _autopilot_after_change(tools.get_student(s["id"]))
+    return flow.compute(tools.get_student(s["id"]))
 
 
 @app.post("/api/flow/skip/{step}")

@@ -359,22 +359,31 @@ class API(unittest.TestCase):
         self.assertEqual(self.c.get("/api/flow", headers=h).json()["current"], "shortlist")
         for p in ("btech", "barch"):
             self.c.post(f"/api/shortlist/{p}", headers=h)
-        self.c.post("/api/autopilot/run", headers=h)
+        # shortlisting lets Autopilot build the college list and track the exams those colleges admit through
+        saved = self.c.get("/api/saved-colleges", headers=h).json()
+        self.assertGreaterEqual(len(saved["colleges"]), 3)
+        self.assertTrue(all(c["added_by"] == "kite" for c in saved["colleges"]))
         me = self.c.get("/api/me", headers=h).json()
-        self.assertTrue(me["my_exams"])                                   # now Autopilot tracks fitting exams
-        self.assertLessEqual(len(me["my_exams"]), 3)
-        acts = self.c.get("/api/activity", headers=h).json()["items"]
-        self.assertTrue(any(a["actor"] == "kite" for a in acts))          # and logged what it did
-        p = self.c.get("/api/autopilot", headers=h).json()
-        self.assertTrue(p["enabled"])
-        self.assertTrue(any("level" in t["title"].lower() for t in p["todo"]))  # asks for a mock before picking colleges
-        # a mock gives Kite the student's level; Autopilot reacts straight away and builds a balanced college list
-        self.c.post("/api/prep/mock", headers=h, json={"exam_id": "jee-main", "score": 150, "max_score": 300})
+        self.assertTrue(me["my_exams"])
+        self.assertLessEqual(len(me["my_exams"]), 5)
+        college_exams = {c["exam_id"] for c in saved["colleges"]}
+        self.assertTrue(set(me["my_exams"]) <= college_exams | {"jee-advanced"})
         acts = [a["text"] for a in self.c.get("/api/activity", headers=h).json()["items"]]
         self.assertTrue(any(a.startswith("Build your college list") for a in acts))
+        f = self.c.get("/api/flow", headers=h).json()
+        self.assertEqual(f["current"], "colleges")                        # the student checks Kite's list before moving on
+        self.assertNotIn("exams", [x["id"] for x in f["steps"]])           # no separate exam step any more
+        self.assertNotIn("level", [x["id"] for x in f["steps"]])
+        gone = saved["colleges"][-1]["course_id"]
+        self.c.delete(f"/api/saved-colleges/{gone}", headers=h)
+        self.c.post("/api/autopilot/run", headers=h)
+        self.assertFalse(any(c["course_id"] == gone for c in self.c.get("/api/saved-colleges", headers=h).json()["colleges"]))  # not added back
+        f = self.c.post("/api/flow/colleges-ok", headers=h).json()
+        self.assertIn(f["current"], ("plan", "documents"))                 # Autopilot may make the plan straight away
+        p = self.c.get("/api/autopilot", headers=h).json()
+        self.assertTrue(p["enabled"])
+        self.c.post("/api/prep/mock", headers=h, json={"exam_id": "jee-main", "score": 150, "max_score": 300})
         saved = self.c.get("/api/saved-colleges", headers=h).json()
-        self.assertTrue(saved["colleges"])
-        self.assertTrue(all(c["added_by"] == "kite" for c in saved["colleges"]))
         self.assertTrue(set(saved["counts"]) == {"dream", "target", "safe"})
         cid = saved["colleges"][0]["course_id"]
         self.c.post(f"/api/saved-colleges/{cid}", headers=h, json={"bucket": "dream"})
@@ -632,6 +641,33 @@ class API(unittest.TestCase):
         rep = self.c.post("/api/chat", headers=h, json={"message": "Talk to an expert"}).json()
         self.assertEqual(rep["agent"], "expert")
         self.assertIn("Talk to an expert", rep["reply"])
+
+    def test_one_plan_for_all_exams_and_mocks_reshape_it(self):
+        os.environ["KITE_PARENT_FEATURES"] = "off"
+        self.addCleanup(os.environ.__setitem__, "KITE_PARENT_FEATURES", "on")
+        r = self.c.post("/api/signup", json={"name": "Plan Test", "class_level": 12, "stream": "PCM", "goals": ["engineering"],
+                                              "login": "plan.test@example.com", "password": "plan-pass-12", "autopilot": False})
+        h = {"x-kite-token": r.json()["token"]}
+        for e in ("jee-main", "mht-cet", "bitsat"):
+            self.c.post(f"/api/my-exams/{e}", headers=h)
+        plan = self.c.post("/api/prep/plan", headers=h, json={"exam_id": "combined", "hours_per_day": 5}).json()
+        self.assertEqual(plan["exam_id"], "combined")
+        self.assertEqual(set(plan["exams"]), {"jee-main", "mht-cet", "bitsat"})
+        topics = [t["topic"] for w in plan["plan"] if w["phase"] == "Learn" for t in w["topics"]]
+        self.assertEqual(len(topics), len(set(topics)))                     # shared Physics/Chemistry/Maths studied once
+        self.assertIn("English & Logical reasoning", plan["subject_exams"])  # BITSAT-only part is included and tagged
+        p = self.c.get("/api/prep", headers=h).json()
+        self.assertEqual((p["exam_id"], p["plan"]["exam_id"]), ("combined", "combined"))
+        # tick a topic, then a mock shows weak Physics: Autopilot rebalances the plan and keeps the ticked topic
+        first = topics[0]
+        self.c.post(f"/api/prep/plan/{plan['id']}/topic", headers=h, json={"topic": first, "done": True})
+        self.c.post("/api/autopilot/toggle", headers=h, json={"on": True})
+        self.c.post("/api/prep/mock", headers=h, json={"exam_id": "jee-main", "score": 120, "max_score": 300,
+                                                         "subject_scores": {"physics": [20, 100], "chemistry": [50, 100], "maths": [50, 100]}})
+        p = self.c.get("/api/prep", headers=h).json()
+        self.assertIn("physics", [w.lower() for w in p["plan"]["weak"]])
+        self.assertTrue(p["plan"]["progress"].get(first))
+        self.assertEqual(set(p["plan"]["exams"]), {"jee-main", "mht-cet", "bitsat"})
 
     def test_institute_directory(self):
         f = self.c.get("/api/institutes/facets").json()
