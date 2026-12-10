@@ -746,7 +746,7 @@ loaders.home = async (skipAp) => {
   const j = await api("/api/journey");
   if (!EXAMS.length) EXAMS = await api("/api/exams");
   if (!skipAp) api("/api/autopilot").then(renderAutopilot).catch(() => {});
-  loadFlow().then(() => loadTiles()).catch(() => {}); loadScores().catch(() => {}); loadFeed().catch(() => {}); loadAsk().catch(() => {}); loadCheckpoints().catch(() => {});
+  loadFlow().then(() => loadTiles()).catch(() => {}); loadPlanB().catch(() => {}); loadScores().catch(() => {}); loadFeed().catch(() => {}); loadAsk().catch(() => {}); loadCheckpoints().catch(() => {});
   $("#myCollegesCard").classList.toggle("hidden", !!j.class10);
   if (!j.class10) loadMyColleges().catch(() => {});
   const h = new Date().getHours();
@@ -1281,7 +1281,7 @@ const CUR_SUB = {};
 function restructureHome() {
   const sec = $("#tab-home"); if (!sec || $("#dash")) return;
   const dash = document.createElement("div"); dash.className = "dash"; dash.id = "dash";
-  dash.innerHTML = '<div class="flow-col"><div class="card flow-card" id="flowCard"><p class="muted">Loading your steps…</p></div></div><div class="side-col" id="sideCol"></div>';
+  dash.innerHTML = '<div class="flow-col"><div class="card planb hidden" id="planBCard"></div><div class="card flow-card" id="flowCard"><p class="muted">Loading your steps…</p></div></div><div class="side-col" id="sideCol"></div>';
   sec.querySelector(".hello").after(dash);
   ["#dashTiles", "#askCard", "#hilCard", "#apCard"].forEach((s) => $(s) && $("#sideCol").appendChild($(s)));
 }
@@ -1564,3 +1564,31 @@ function pageLocked(name) {
   sec.prepend(lock); sec.classList.add("locked-page");
   return true;
 }
+
+// ---------- Plan B: backup routes that still fit the student's interests ----------
+async function loadPlanB() {
+  const p = await api("/api/plan-b");
+  const el = $("#planBCard");
+  el.classList.toggle("hidden", !p.trigger);
+  if (!p.trigger) return;
+  const n = (v) => (v == null ? "–" : Math.round(v).toLocaleString("en-IN"));
+  el.innerHTML = `<div class="pb-head"><span class="pb-tag">Plan B</span><h2 style="margin:6px 0 4px">A safety net that still fits you</h2><p class="muted" style="margin:0">${esc(p.reason)}</p>
+      ${p.added_by_kite ? `<p class="ok-txt" style="margin:8px 0 0">✓ Kite already added ${p.added_by_kite} college(s) in reach to <a href="/home/lists">your list</a>, marked Plan B.</p>` : ""}</div>
+    ${p.same_exams && p.same_exams.length ? `<h3>Same exams, colleges in reach now</h3><div class="fl-list">${p.same_exams.map((c) => `<div class="fl-row"><div style="flex:1"><b>${esc(c.college)}</b> <span class="muted">${esc(c.city || c.state || "")}</span>
+      <div class="muted">${esc(c.course)} · closed at ${c.metric === "percentile" ? (+c.closing_last_round).toFixed(2) + " %ile" : n(c.closing_last_round)} (${c.last_year}) · <span class="band-${c.chance}">${c.chance}</span></div></div>
+      <button class="btn sm secondary" data-pbsave="${c.course_id}">+ Add to my list</button></div>`).join("")}</div>` : ""}
+    ${p.home_exam ? `<h3>Your home-state exam</h3><div class="fl-row"><div style="flex:1"><b>${esc(p.home_exam.name)}</b><div class="muted">${esc(p.home_exam.why)}</div></div><a class="btn sm secondary" href="/exam/${p.home_exam.id}">See it</a></div>` : ""}
+    ${p.other_paths && p.other_paths.length ? `<h3>Other courses that match what you enjoy</h3><div class="fl-grid">${p.other_paths.map((o) => `<div class="fl-opt"><b>${esc(o.name)}</b>
+      <div class="muted">${o.because.length ? `Because you enjoy ${esc(o.because.map((b) => b.replace(/^\S+\s/, "").toLowerCase()).join(" and "))}` : esc(o.field)}</div>
+      <div class="muted">${o.no_exam ? "No national entrance test" : o.exams.length ? `Through ${esc(o.exams.join(", "))}` : ""}${o.colleges.length ? ` · e.g. ${esc(o.colleges.slice(0, 2).join(", "))}` : ""}</div>
+      <div class="muted">Leads to ${esc(o.careers.join(", "))}</div>
+      <button class="btn sm secondary" data-pbshort="${o.id}">+ Shortlist (Kite adds its colleges and exams)</button></div>`).join("")}</div>` : ""}
+    <p class="muted" style="font-size:12.5px;margin:10px 0 0">Kite only recommends; nothing changes until you choose. Chances are estimates from last year's cut-offs, never a guarantee.</p>`;
+}
+document.addEventListener("click", async (e) => {
+  const sv = e.target.closest("[data-pbsave]"), sh = e.target.closest("[data-pbshort]");
+  try {
+    if (sv) { await api(`/api/saved-colleges/${sv.dataset.pbsave}`, { method: "POST", json: { bucket: "safe" } }); toast("Added to your list as a safe option"); loadPlanB(); loadFlow(true); }
+    if (sh) { await api(`/api/shortlist/${sh.dataset.pbshort}`, { method: "POST" }); toast("Shortlisted. Kite is adding its colleges and exams"); await refreshMe(); loadPlanB(); loadFlow(true); }
+  } catch (err) { toast(err.message); }
+});

@@ -669,6 +669,44 @@ class API(unittest.TestCase):
         self.assertTrue(p["plan"]["progress"].get(first))
         self.assertEqual(set(p["plan"]["exams"]), {"jee-main", "mht-cet", "bitsat"})
 
+    def test_plan_b_when_mocks_fall_short_near_the_exam(self):
+        import datetime as _dt
+        os.environ["KITE_PARENT_FEATURES"] = "off"
+        self.addCleanup(os.environ.__setitem__, "KITE_PARENT_FEATURES", "on")
+        r = self.c.post("/api/signup", json={"name": "Planb Test", "class_level": 12, "stream": "PCM", "goals": ["engineering"],
+                                              "interests": ["build", "tech"], "domicile_state": "Karnataka",
+                                              "login": "planb.test@example.com", "password": "planb-pass-1"})
+        h = {"x-kite-token": r.json()["token"]}
+        sid = accounts.student_for_session(h["x-kite-token"])["id"]
+        self.c.post("/api/my-exams/jee-main", headers=h)
+        soon = (_dt.date.today() + _dt.timedelta(days=40)).isoformat()
+        db.ex("INSERT INTO exam_events(exam_id,kind,title,date,confirmed,source_url) VALUES ('jee-main','exam','Planb test exam',?,1,'https://jeemain.nta.nic.in')", (soon,))
+        top = db.q("""SELECT cu.course_id FROM cutoffs cu JOIN courses c ON c.id=cu.course_id WHERE c.exam_id='jee-main' AND cu.category='GEN'
+                      AND cu.quota IN ('AI','OS') GROUP BY cu.course_id HAVING MAX(cu.closing_rank) < 3000 LIMIT 4""")
+        self.assertTrue(top)
+        for t in top:  # dream colleges only
+            db.ex("INSERT INTO saved_colleges(student_id, course_id, bucket, added_by) VALUES (?,?,?,?)", (sid, t["course_id"], "dream", "student"))
+        self.assertFalse(self.c.get("/api/plan-b", headers=h).json()["trigger"])      # no mock yet: nothing to react to
+        self.c.post("/api/prep/mock", headers=h, json={"exam_id": "jee-main", "score": 150, "max_score": 300})  # well below those cut-offs
+        pb = self.c.get("/api/plan-b", headers=h).json()
+        self.assertTrue(pb["trigger"])
+        self.assertIn("days away", pb["reason"])
+        self.assertTrue(all(c["chance"] in ("safe", "target") for c in pb["same_exams"]))
+        for o in pb["other_paths"]:
+            self.assertTrue(o["because"] or o["field"])                       # every other path fits what the student enjoys or chose
+        # agentic: the mock alone made Kite add in-reach colleges and track the home-state exam
+        notes = [r["note"] or "" for r in db.q("SELECT note FROM saved_colleges WHERE student_id=?", (sid,))]
+        self.assertTrue(pb["same_exams"] or pb["added_by_kite"])
+        self.assertTrue(any(n.startswith("Plan B") for n in notes))
+        self.assertIn("kcet", self.c.get("/api/me", headers=h).json()["my_exams"])
+        acts = [a["text"] for a in self.c.get("/api/activity", headers=h).json()["items"]]
+        self.assertTrue(any(a.startswith("Plan B") for a in acts))
+        # untracking the backup exam is respected: Kite doesn't add it back
+        self.c.delete("/api/my-exams/kcet", headers=h)
+        self.c.post("/api/autopilot/run", headers=h)
+        self.assertNotIn("kcet", self.c.get("/api/me", headers=h).json()["my_exams"])
+        db.ex("DELETE FROM exam_events WHERE title='Planb test exam'")
+
     def test_institute_directory(self):
         f = self.c.get("/api/institutes/facets").json()
         self.assertGreater(f["total"], 7000)

@@ -117,6 +117,10 @@ admission → head start). Each stream links to the paths it opens after 12th.
   documents -> forms -> exam day -> results and counselling (Class 10: interests -> stream -> boards -> Class 11 admission -> head
   start). The current step opens on the dashboard with everything needed to finish it; later steps stay locked, menu items for
   preparing and applying appear only when reached, and Autopilot acts only on steps the student has reached.
+- **Plan B** (`kite/backup.py`): when an exam is within four months and the latest mocks put most of the student's own saved
+  colleges out of reach, Autopilot adds colleges the same exams can still get them (marked "Plan B"), tracks the home-state exam
+  as a backup, and recommends other courses that match the student's interests through different exams. Removed colleges and
+  untracked exams are never re-added; switching course stays the student's choice.
 - **Syllabus for every exam** (`kite/syllabi.py`): outlines for all 66 tracked exams with a test (incl. SAT, state CETs,
   olympiads, polytechnic entrances, SSB for defence entries); every one can drive a study plan.
 - **Human in the loop** (`kite/experts.py`) — **coming soon** by default (`KITE_EXPERTS=on` switches the desk on once counsellors

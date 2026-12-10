@@ -24,7 +24,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from . import accounts, after10, experts, features, flow, profiling, readiness, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
+from . import accounts, after10, backup, experts, features, flow, profiling, readiness, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
 
 import logging  # noqa: E402
 import time  # noqa: E402
@@ -877,6 +877,12 @@ def _autopilot_after_change(s):
         autopilot.run(s["id"])
     except Exception:
         log.exception("autopilot after change failed")
+
+
+@app.get("/api/plan-b")
+def get_plan_b(s=Depends(me)):
+    """Backup routes when an exam is near and mock scores don't reach the saved colleges."""
+    return backup.plan_b(s)
 
 
 @app.get("/api/flow")

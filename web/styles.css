@@ -698,3 +698,7 @@ body { background-image: radial-gradient(1100px 480px at 95% -10%, #e7e5ff 0, tr
 .fl-exams { background: #eef0ff; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
 .fl-exams .pill { text-decoration: none; }
 .fl-more summary { cursor: pointer; color: var(--ink-2); font-weight: 600; font-size: 14px; }
+
+.planb { border: 1.5px solid #fcd9a8; background: linear-gradient(135deg, #fffaf2, #fff); }
+.planb h3 { font-size: 15px; margin: 16px 0 8px; }
+.pb-tag { display: inline-block; background: #f97362; color: #fff; font-weight: 800; font-size: 12px; border-radius: 999px; padding: 3px 10px; letter-spacing: .02em; }

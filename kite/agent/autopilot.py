@@ -182,15 +182,30 @@ def _adapt_after_mocks(s, st):
         out.append(("auto", f"Rebalance your study plan towards {', '.join(weak)}", "Your recent mocks show these need more time; topics you've finished stay ticked", "prep",
                     lambda: prep.build_combined(sid, exams, hours_per_day=hours, weak=weak, carry_progress=True)))
     if st["has_level"] and st["saved"]:
-        live = {r["course_id"]: r["chance"] for r in rules.college_matches(s, limit=5000)}
-        mine = [live.get(r["course_id"]) for r in db.q("SELECT course_id FROM saved_colleges WHERE student_id=?", (sid,))]
-        if mine and not any(c in ("safe", "target") for c in mine):
-            out.append(("auto", "Add safer colleges to your list", "At your current mock level every saved college is a reach; a balanced list protects you", "home/lists",
-                        lambda: _build_college_list(s)))
-            cet = STATE_CET.get(s.get("domicile_state") or "")
-            if cet and cet not in st["exams"] and "engineering" in st["goals"]:
-                nm = (db.q1("SELECT name FROM exams WHERE id=?", (cet,)) or {}).get("name", cet)
-                out.append(("ask", f"Consider {nm} as a backup", "Home-state seats are often easier to get: worth adding to your exams", f"exam/{cet}", None))
+        from .. import backup
+        pb = backup.plan_b(s)
+        if pb["trigger"]:
+            # Plan B, acted on: Kite adds colleges the same exams can get the student into, and tracks the home-state exam.
+            # Both are reversible (remove / untrack), and Kite never re-adds what the student removed.
+            removed = set(st["prefs"].get("removed_colleges") or [])
+            safe = [c for c in (pb.get("same_exams") or []) if c["course_id"] not in removed][:3]
+            planb_count = db.q1("SELECT COUNT(*) n FROM saved_colleges WHERE student_id=? AND note LIKE 'Plan B%'", (sid,))["n"]
+            if safe and planb_count < 4:
+                def add_safe(safe=safe):
+                    for c in safe:
+                        db.ex("INSERT OR IGNORE INTO saved_colleges(student_id, course_id, bucket, added_by, note) VALUES (?,?,?,?,?)",
+                              (sid, c["course_id"], "safe", "kite", f"Plan B: in reach at your mock level ({c['chance']})"))
+                out.append(("auto", f"Plan B: add {len(safe)} college(s) your exams can get you", pb["reason"], "home/lists", add_safe))
+            he = pb.get("home_exam")
+            done_exams = set(st["prefs"].get("plan_b_exams") or [])
+            if he and he["id"] not in done_exams:
+                def track_home(he=he):
+                    tools.run("add_exam", sid, {"exam_id": he["id"]})
+                    tools.update_profile_fields(sid, {"prefs": {"plan_b_exams": sorted(done_exams | {he["id"]})}})
+                out.append(("auto", f"Plan B: track {he['name']} as a backup", he["why"], f"exam/{he['id']}", track_home))
+            if pb.get("other_paths"):
+                names = ", ".join(p["name"].split(" (")[0] for p in pb["other_paths"][:2])
+                out.append(("ask", "Look at other courses that match what you enjoy", f"For example {names}. Shortlist one and Kite adds its colleges and exams", "home", None))
     if m.get("trend") == "dropping" and len(m["tests"]) >= 3:
         out.append(("ask", "Your last mocks dropped", "Slow down on new topics this week: revise, redo mistakes and take one full mock", "prep/mocks", None))
     return out
