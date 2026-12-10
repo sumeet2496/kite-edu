@@ -191,7 +191,8 @@
         <a href="/documents" data-tab="docs"><span>📂</span><div><b>Documents</b><small>Your vault and what's due</small></div></a>
         <a href="/counselling" data-tab="counsel" data-only="11"><span>🎯</span><div><b>Counselling</b><small>Choice lists and seats</small></div></a>
       </div></div>
-    <a href="/ask" data-tab="chat">Ask Kite</a>
+    <a href="/ask" data-tab="chat" data-sub="ask">Ask Kite</a>
+    <a href="/ask/expert" data-tab="chat" data-sub="expert" class="expert-link">🙋 Expert</a>
   </nav>
   <div class="spacer"></div>
   <span id="planPill" class="pill hidden"></span>
@@ -209,6 +210,7 @@
     <div class="hello"><div><div class="muted" id="helloSub"></div><h1 id="helloName">Hi!</h1></div>
       <button class="btn" data-ask="What should I do next?" id="askNext">Ask Kite what's next</button></div>
     <div class="dash-tiles" id="dashTiles"></div>
+    <div class="card hil-card hidden" id="hilCard"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">🙋 A counsellor should look at this</h2><a href="/ask/expert" class="muted">All expert help →</a></div><div id="hilList"></div></div>
     <div class="card ask-card hidden" id="askCard">
       <div class="ask-top"><span class="ask-badge">🪁 Quick question from Kite</span><span class="muted" id="askProgress"></span></div>
       <h3 id="askQ"></h3><p class="muted" id="askWhy"></p>
@@ -345,6 +347,25 @@
         </form>
         <p class="muted chat-foot">Kite checks dates and rules against official sources and never guarantees a seat. For big money decisions it brings in a human counsellor.</p>
       </div>
+    </div>
+    <div id="expertDesk">
+      <div class="card expert-hero"><div class="eh-av">👩‍🏫</div><div><h2 style="margin:0">Talk to a real counsellor</h2>
+        <p class="muted" style="margin:4px 0 0">Kite's agents handle the routine work. For decisions that matter, a human counsellor checks in. <span id="expertSla"></span></p></div></div>
+      <div class="card" id="cpCard"><h2>Kite recommends a human here</h2><div id="cpList"></div></div>
+      <div class="card"><h2>What do you need help with?</h2><div class="topic-grid" id="topicGrid"></div>
+        <form id="expertForm" class="hidden expert-form">
+          <input type="hidden" name="topic"><input type="hidden" name="checkpoint"><input type="hidden" name="choice_list_id">
+          <div class="ef-topic" id="efTopic"></div>
+          <label>Tell the counsellor what's going on</label>
+          <textarea name="message" rows="4" placeholder="e.g. I have 92 percentile in JEE Main and I'm confused between NIT Raipur CSE and VNIT ECE…"></textarea>
+          <div class="grid">
+            <div><label>How should they reach you?</label><div class="chips" id="efChannel"></div></div>
+            <div><label>Best time</label><select name="preferred_time"><option value="">Any time</option><option>Morning (9–12)</option><option>Afternoon (12–4)</option><option>Evening (4–8)</option><option>Weekend</option></select></div>
+          </div>
+          <p class="muted" style="font-size:12.5px">Kite shares your profile, exams and scores with the counsellor so you don't have to repeat yourself. Never share passwords or OTPs.</p>
+          <div class="row"><button class="btn">Send to a counsellor</button><button type="button" class="btn ghost" id="efCancel">Cancel</button></div>
+        </form></div>
+      <div class="card"><h2>My requests</h2><div id="myRequests" class="muted">None yet.</div></div>
     </div>
   </section>
 

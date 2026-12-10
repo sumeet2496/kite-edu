@@ -95,6 +95,10 @@ def plan_steps(s, st):
     if st["consent"]:
         steps += _phase_steps(s, st)
         steps += _document_and_form_steps(s, st)
+    from .. import experts
+    for c in experts.checkpoints(s):
+        if not c["requested"] and (c["required"] or len(steps) < 4):
+            steps.insert(0 if c["required"] else len(steps), ("ask", f"🙋 {c['title']}", c["why"], "ask/expert", None))
     return steps
 
 

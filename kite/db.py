@@ -327,7 +327,12 @@ MIGRATIONS = ["ALTER TABLE students ADD COLUMN interests TEXT", "ALTER TABLE cou
               "ALTER TABLE students ADD COLUMN income_lakh REAL", "ALTER TABLE students ADD COLUMN city TEXT",
               "CREATE INDEX IF NOT EXISTS cutoffs_course ON cutoffs(course_id, category, year)",
               "CREATE INDEX IF NOT EXISTS cutoffs_source ON cutoffs(source_url, year)",
-              "CREATE INDEX IF NOT EXISTS courses_college ON courses(college_id)"]
+              "CREATE INDEX IF NOT EXISTS courses_college ON courses(college_id)",
+              "ALTER TABLE expert_tickets ADD COLUMN topic TEXT", "ALTER TABLE expert_tickets ADD COLUMN channel TEXT",
+              "ALTER TABLE expert_tickets ADD COLUMN preferred_time TEXT", "ALTER TABLE expert_tickets ADD COLUMN checkpoint TEXT",
+              "ALTER TABLE expert_tickets ADD COLUMN context TEXT",
+              """CREATE TABLE IF NOT EXISTS expert_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id INTEGER NOT NULL,
+                 sender TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"""]
 
 
 def init():

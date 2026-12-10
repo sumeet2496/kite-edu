@@ -306,9 +306,11 @@ function chatEmpty() {
 let SUGG = null;
 async function loadSuggestions() {
   SUGG = await api("/api/chat/suggestions");
-  $("#chatSide").innerHTML = SUGG.groups.map((g) => `<div class="sg"><div class="sg-h">${g.icon} ${esc(g.title)}</div>${g.prompts.map((p) => `<button data-sq="${esc(p)}">${esc(p)}</button>`).join("")}</div>`).join("");
+  $("#chatSide").innerHTML = SUGG.groups.map((g) => `<div class="sg"><div class="sg-h">${g.icon} ${esc(g.title)}</div>${g.prompts.map((p) => `<button data-sq="${esc(p)}">${esc(p)}</button>`).join("")}</div>`).join("")
+    + `<a class="sg sg-expert" href="/ask/expert"><b>🙋 Need a human?</b><span>Talk to a Kite counsellor: in Kite, on a call or WhatsApp.</span></a>`;
 }
 loaders.chat = async () => {
+  loadExperts().catch(() => {});
   await loadSuggestions().catch(() => {});
   if ($("#msgs").childElementCount) return;
   const h = await api("/api/chat/history");
@@ -419,7 +421,7 @@ loaders.forms = async () => {
       <div class="fc-row"><span class="muted">Documents:</span> ${f.documents.map((d) => `<a href="#" data-go="docs" class="doc-chip s-${d.status}" title="${d.status}">${st[d.status] || ""} ${esc(d.label)}</a>`).join(" ")}</div>
       <div class="row" style="margin:8px 0 0"><a class="btn sm" href="${esc(f.official_url)}" target="_blank" rel="noopener">Open official form ↗</a>
         <button class="btn secondary sm" data-sheet="${f.exam_id}">Copy answers</button>
-        <button class="btn ghost sm" data-guide="${f.exam_id}">How to fill</button></div></div>`).join("")
+        <button class="btn ghost sm" data-guide="${f.exam_id}">How to fill</button>${f.percent >= 80 ? `<button class="btn ghost sm" data-expert="forms" data-msg="Please check my ${esc(f.exam)} form before I submit.">🙋 Get it checked</button>` : ""}</div></div>`).join("")
     : `<p class="muted">You're not tracking any exam yet. Track one in <a href="#" data-go="calendar">Dates</a> (or let Autopilot pick for you) and its form appears here.</p>`;
 };
 async function loadDetails() {
@@ -489,7 +491,8 @@ loaders.docs = async () => {
       ${i.status === "missing" ? `<div class="muted dc-how">💡 ${esc(i.how_to_get)}${i.start_by ? ` <b>Start by ${fmtDate(i.start_by)}.</b>` : ""}</div>` : ""}
       <div class="row dc-act"><button class="btn sm ${i.status === "missing" ? "" : "secondary"}" data-up="${i.doc_type}">${i.status === "missing" ? "Upload" : "Replace"}</button>
         ${i.document_id ? `<button class="btn ghost sm" data-dl="${i.document_id}" data-name="${esc(i.filename || i.doc_type)}">Download</button><button class="btn ghost sm" data-del="${i.document_id}">Delete</button>` : ""}
-        ${i.document_id && ["photo", "signature"].includes(i.doc_type) && i.status === "fix" ? `<button class="btn secondary sm" data-fix="${i.document_id}">Fix size for my forms</button>` : ""}</div></div>`;
+        ${i.document_id && ["photo", "signature"].includes(i.doc_type) && i.status === "fix" ? `<button class="btn secondary sm" data-fix="${i.document_id}">Fix size for my forms</button>` : ""}
+        ${["fix", "expired"].includes(i.status) && !["photo", "signature"].includes(i.doc_type) ? `<button class="btn ghost sm" data-expert="documents" data-msg="I need help with my ${esc(i.label)}: ${esc(i.issues[0] || "")}">🙋 Ask an expert</button>` : ""}</div></div>`;
   };
   const mand = VAULT.items.filter((i) => i.mandatory), opt = VAULT.items.filter((i) => !i.mandatory);
   $("#vault").innerHTML = `<h3 class="vault-h">Mandatory</h3><div class="vault-grid">${mand.map(card).join("")}</div>` + (opt.length ? `<h3 class="vault-h">Optional, but useful</h3><div class="vault-grid">${opt.map(card).join("")}</div>` : "");
@@ -737,7 +740,7 @@ loaders.home = async (skipAp) => {
   const j = await api("/api/journey");
   if (!EXAMS.length) EXAMS = await api("/api/exams");
   if (!skipAp) api("/api/autopilot").then(renderAutopilot).catch(() => {});
-  loadScores().catch(() => {}); loadFeed().catch(() => {}); loadAsk().catch(() => {}); loadTiles().catch(() => {});
+  loadScores().catch(() => {}); loadFeed().catch(() => {}); loadAsk().catch(() => {}); loadTiles().catch(() => {}); loadCheckpoints().catch(() => {});
   $("#myCollegesCard").classList.toggle("hidden", !!j.class10);
   if (!j.class10) loadMyColleges().catch(() => {});
   const h = new Date().getHours();
@@ -1174,7 +1177,7 @@ const STEP_ACTION = {
   admit: (h) => `<a class="btn sm" href="${esc(h.admit_card.download_from)}" target="_blank" rel="noopener">Get admit card from official site ↗</a><button class="btn secondary sm" data-up="admit_${h.exam.id}">Upload it to Kite</button><button class="btn ghost sm" data-prog="admit_card">I've downloaded it</button>`,
   exam: () => `<button class="btn sm" data-prog="appeared">I wrote the exam</button><a class="btn ghost sm" href="/prep">Last-minute prep</a>`,
   result: (h) => `<input id="hubRank" type="number" placeholder="Your rank" style="max-width:140px"><input id="hubPct" type="number" step="any" placeholder="or percentile / score" style="max-width:170px"><button class="btn sm" data-prog="result">Save my result</button><button class="btn ghost sm" data-up="scorecard_${h.exam.id}">Upload scorecard</button>`,
-  counselling: () => `<a class="btn sm" href="/counselling">Build my choice list</a><button class="btn ghost sm" data-prog="offer">I got a seat offer</button>`,
+  counselling: (h) => `<a class="btn sm" href="/counselling">Build my choice list</a><button class="btn secondary sm" data-expert="choice_list" data-msg="Please review my ${esc(h.exam.name)} counselling choice list.">🙋 Get it reviewed by a counsellor</button><button class="btn ghost sm" data-prog="offer">I got a seat offer</button>`,
 };
 async function openExam(id, push = true) {
   HUB_ID = id;
@@ -1249,7 +1252,7 @@ document.addEventListener("click", async (e) => {
 
 // ---------- sub-sections: each page is split into short sections instead of one long scroll ----------
 const SUBS = {
-  home: [{ id: "today", label: "Today", has: ["#askCard", "#apCard", "#c10Card", "#stepper", "#actions", "#dashTiles", "#helloName"] },
+  home: [{ id: "today", label: "Today", has: ["#hilCard", "#askCard", "#apCard", "#c10Card", "#stepper", "#actions", "#dashTiles", "#helloName"] },
     { id: "progress", label: "My progress", has: ["#scoresGrid", "#feed"] },
     { id: "lists", label: "My lists", has: ["#homeShortlist", "#myCollegesCard"] }],
   explore: [{ id: "careers", label: "Careers and streams", has: ["#after10Card", "#exBody"] },
@@ -1262,6 +1265,7 @@ const SUBS = {
     { id: "autofill", label: "Auto-fill", has: ["#extCard"] }, { id: "guides", label: "Guides", has: ["#guideBody"] }, { id: "tracker", label: "Tracker", has: ["#appBody"] }],
   calendar: [{ id: "dates", label: "Upcoming dates", has: ["#calBody"] }, { id: "exams", label: "My exams", has: ["#myExams"] }, { id: "reminders", label: "Reminders", has: ["#remBody"] }],
   counsel: [{ id: "modeller", label: "Choice list", has: ["#cBody"] }, { id: "expert", label: "Ask a counsellor", has: ["#ticketBody"] }],
+  chat: [{ id: "ask", label: "🪁 Ask Kite", has: [".chat-wrap"] }, { id: "expert", label: "🙋 Talk to an expert", has: ["#expertDesk"] }],
   me: [{ id: "profile", label: "My profile", has: ["#profileBody"] }, { id: "account", label: "Account and data", has: ["#accountCard", "#dataCard", "#plansCard"] }],
 };
 const CUR_SUB = {};
@@ -1353,3 +1357,62 @@ function narrowForStudent() {
   narrowSelect($("#cRoute"), rt);
   narrowSelect($("#cExam"), new Set([...pe, ...(rt.has("CSAS") ? ["cuet-ug"] : [])]));
 }
+
+// ---------- human in the loop: expert desk and checkpoints ----------
+let XP = null;
+async function loadExperts() {
+  XP = await api("/api/experts");
+  $("#expertSla").textContent = XP.sla;
+  $("#cpList").innerHTML = XP.checkpoints.length ? XP.checkpoints.map(cpRow).join("") : `<p class="muted">Nothing needs a counsellor right now. Kite will tell you when it does: before you lock a choice list, respond to a seat offer, or if a document has a problem.</p>`;
+  $("#topicGrid").innerHTML = XP.topics.map((t) => `<button type="button" class="topic" data-topic="${t.id}"><span>${t.icon}</span><b>${esc(t.title)}</b><small>${esc(t.help)}</small></button>`).join("");
+  $("#efChannel").innerHTML = Object.entries(XP.channels).map(([k, v], i) => chip("channel", k, v, "radio").replace("<input", `<input ${i === 0 ? "checked" : ""}`)).join("");
+  $("#myRequests").innerHTML = XP.requests.length ? XP.requests.map((r) => `<div class="req ${r.status}"><div class="req-h"><b>${esc(r.topic_title)}</b>
+      <span class="pill ${r.status === "answered" ? "ok" : r.status === "open" ? "warn" : ""}">${r.status === "answered" ? "Counsellor replied" : r.status === "open" ? "Waiting for a counsellor" : esc(r.status)}</span>
+      <span class="muted">#${r.id} · ${esc(XP.channels[r.channel] || "In Kite")}${r.preferred_time ? " · " + esc(r.preferred_time) : ""}</span></div>
+      <div class="thread">${r.messages.map((m) => `<div class="tm ${m.sender}"><span class="who">${m.sender === "expert" ? "👩‍🏫 Counsellor" : "You"}</span>${linkify(m.body)}<span class="when">${m.created_at ? ago(m.created_at) : ""}</span></div>`).join("")}</div>
+      <form class="req-reply" data-tid="${r.id}"><input name="body" placeholder="Reply to the counsellor…"><button class="btn sm secondary">Send</button></form></div>`).join("") : "None yet. Pick a topic above.";
+  return XP;
+}
+const cpRow = (c) => `<div class="cp ${c.required ? "req" : ""}"><span class="cp-ic">${c.icon}</span><div style="flex:1"><b>${esc(c.title)}</b>${c.required ? ' <span class="pill">Recommended before you continue</span>' : ""}<div class="muted">${esc(c.why)}</div></div>
+  ${c.requested ? '<span class="pill ok">Requested</span>' : `<button class="btn sm" data-expert="${c.topic}" data-cp="${esc(c.id)}" data-cl="${(c.context || {}).choice_list_id || ""}">Ask a counsellor</button>`}</div>`;
+async function loadCheckpoints() {
+  const x = XP || await loadExperts();
+  const open = x.checkpoints.filter((c) => !c.requested);
+  $("#hilCard").classList.toggle("hidden", !open.length);
+  $("#hilList").innerHTML = open.slice(0, 3).map(cpRow).join("");
+}
+function openExpertForm(topic, msg, cp, cl) {
+  const t = (XP.topics.find((x) => x.id === topic) || XP.topics[XP.topics.length - 1]);
+  const f = $("#expertForm"); f.classList.remove("hidden");
+  f.topic.value = t.id; f.checkpoint.value = cp || ""; f.choice_list_id.value = cl || "";
+  if (msg) f.message.value = msg;
+  $("#efTopic").innerHTML = `<span class="pill">${t.icon} ${esc(t.title)}</span>`;
+  $$(".topic").forEach((b) => b.classList.toggle("sel", b.dataset.topic === t.id));
+  f.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => f.message.focus(), 300);
+}
+document.addEventListener("click", async (e) => {
+  const tp = e.target.closest(".topic"); if (tp) openExpertForm(tp.dataset.topic);
+  const ex = e.target.closest("[data-expert]");
+  if (ex) {
+    e.preventDefault();
+    route("/ask/expert", true);
+    if (!XP) await loadExperts();
+    openExpertForm(ex.dataset.expert, ex.dataset.msg, ex.dataset.cp, ex.dataset.cl);
+  }
+  if (e.target.id === "efCancel") $("#expertForm").classList.add("hidden");
+});
+$("#expertForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target), body = Object.fromEntries(f);
+  try {
+    const r = await api("/api/experts/request", { method: "POST", json: body });
+    e.target.reset(); e.target.classList.add("hidden");
+    toast(`Sent to a counsellor (#${r.ticket_id}). ${r.sla}`);
+    XP = null; await loadExperts(); $("#myRequests").scrollIntoView({ behavior: "smooth" });
+  } catch (err) { toast(err.message); }
+});
+document.addEventListener("submit", async (e) => {
+  const f = e.target.closest(".req-reply"); if (!f) return;
+  e.preventDefault();
+  try { await api(`/api/experts/${f.dataset.tid}/message`, { method: "POST", json: { body: f.body.value } }); toast("Sent"); XP = null; loadExperts(); } catch (err) { toast(err.message); }
+});

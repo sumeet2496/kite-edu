@@ -112,6 +112,13 @@ admission → head start). Each stream links to the paths it opens after 12th.
   fields, and never submits.
 - **Saved data**: everything lives in the SQLite database per account; Me → "Your saved data" shows it, exports it as JSON, and a
   login on any device restores it.
+- **Human in the loop** (`kite/experts.py`): Kite's agents do routine work, but at set checkpoints a counsellor is brought in:
+  before a counselling choice list is locked, before responding to a seat offer, when a certificate has a name or date mismatch,
+  when a ready form is about to be submitted, when saved colleges exceed the budget, when mock scores keep dropping, and for a
+  Class 10 stream decision. Required checkpoints become Autopilot steps. "Talk to an expert" sits beside Ask Kite: topics, a
+  contact choice (reply in Kite, phone call, WhatsApp), preferred time, and a reply thread. Requests carry the student's profile
+  to the admin expert desk (`/admin`), where staff reply; replies reach the student in Kite and on WhatsApp.
+  `KITE_EXPERT_SLA` sets the reply-time promise shown to students.
 - **More exams** (`kite/exams_more.py`): state CETs (KEAM, GUJCET, OJEE, BCECE, TNEA), private universities, Navy/Army
   JEE-based entries, SAT, polytechnic entrances after Class 10 and olympiads; 68 in all.
 

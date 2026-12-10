@@ -578,6 +578,47 @@ class API(unittest.TestCase):
         self.assertGreater(db.q1("SELECT COUNT(*) n FROM messages WHERE student_id=?", (sid,))["n"], 0)  # kept, just not shown
         db.ex("DELETE FROM exam_events WHERE title LIKE 'Phase test%'")
 
+    def test_human_in_the_loop(self):
+        os.environ["KITE_PARENT_FEATURES"] = "off"
+        self.addCleanup(os.environ.__setitem__, "KITE_PARENT_FEATURES", "on")
+        r = self.c.post("/api/signup", json={"name": "Hil Test", "class_level": 13, "stream": "PCM", "goals": ["engineering"],
+                                              "login": "hil.test@example.com", "password": "hil-pass-12"})
+        h = {"x-kite-token": r.json()["token"]}
+        sid = accounts.student_for_session(h["x-kite-token"])["id"]
+        x = self.c.get("/api/experts", headers=h).json()
+        self.assertIn("choice_list", [t["id"] for t in x["topics"]])
+        self.assertIn("call", x["channels"])
+        # a drafted choice list is a required checkpoint: Kite brings in a human before the student locks it
+        db.ex("INSERT INTO choice_lists(student_id, route, items, status) VALUES (?,?,?,?)", (sid, "JoSAA", "[]", "draft"))
+        cps = self.c.get("/api/experts", headers=h).json()["checkpoints"]
+        cp = next(c for c in cps if c["topic"] == "choice_list")
+        self.assertTrue(cp["required"])
+        todo = [t["title"] for t in self.c.post("/api/autopilot/run", headers=h).json()["todo"]]
+        self.assertTrue(any(t.startswith("🙋") and "choice list" in t for t in todo))
+        # requests: a call needs a phone number; in-Kite replies don't
+        self.assertEqual(self.c.post("/api/experts/request", headers=h, json={"topic": "seat", "message": "Should I freeze?", "channel": "call"}).status_code, 400)
+        t = self.c.post("/api/experts/request", headers=h, json={"topic": "choice_list", "message": "Please review my JoSAA list",
+                                                                  "checkpoint": cp["id"], "choice_list_id": cp["context"]["choice_list_id"]}).json()
+        tid = t["ticket_id"]
+        self.assertFalse([c for c in self.c.get("/api/experts", headers=h).json()["checkpoints"] if c["topic"] == "choice_list"])  # handled: list is with a counsellor
+        self.assertEqual(db.q1("SELECT status FROM choice_lists WHERE student_id=?", (sid,))["status"], "expert_review")
+        # the expert desk sees the topic and profile, and replies; the student sees a thread and can answer back
+        adm = {"x-admin-token": "test-admin"}
+        row = next(r for r in self.c.get("/api/admin/tickets", headers=adm).json() if r["id"] == tid)
+        self.assertEqual((row["topic"], row["channel"]), ("choice_list", "kite"))
+        self.assertEqual(row["context"]["stream"], "PCM")
+        self.c.post(f"/api/admin/tickets/{tid}/reply", headers=adm, json={"reply": "Move NIT Trichy ECE above VNIT CSE."})
+        req = next(r for r in self.c.get("/api/experts", headers=h).json()["requests"] if r["id"] == tid)
+        self.assertEqual(req["status"], "answered")
+        self.assertEqual([m["sender"] for m in req["messages"]], ["student", "expert"])
+        self.c.post(f"/api/experts/{tid}/message", headers=h, json={"body": "Thanks! What about IIIT Hyderabad?"})
+        req = next(r for r in self.c.get("/api/experts", headers=h).json()["requests"] if r["id"] == tid)
+        self.assertEqual((req["status"], len(req["messages"])), ("open", 3))
+        # in chat: asking for a human points to the desk; an unknown answer offers one
+        rep = self.c.post("/api/chat", headers=h, json={"message": "Talk to an expert"}).json()
+        self.assertEqual(rep["agent"], "expert")
+        self.assertIn("Talk to an expert", rep["reply"])
+
     def test_institute_directory(self):
         f = self.c.get("/api/institutes/facets").json()
         self.assertGreater(f["total"], 7000)

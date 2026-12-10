@@ -514,6 +514,8 @@ class QA:
                 r.say(f"{_exam_name(eid)}: {g['eligibility_summary']}", f"Fee: {g['fee']}", f"Source: {_official(eid)}")
                 return
         r.say(tr("not_sure", lang), _official(eid) if eid else "the exam's official website (I can share it if you tell me the exam).")
+        r.say("You can also ask a Kite counsellor: they reply in Kite, or call you if you prefer.")
+        r.quick = ["Talk to an expert"]
         r.compose = False
 
 
@@ -521,8 +523,19 @@ class Expert:
     name = "expert"
 
     def handle(self, s, u, st, r, lang):
-        out = r.use("hand_to_expert", s["id"], reason=st.get("expert_reason", "student_request"), summary=u["text"][:500])
-        r.say(f"👩‍🏫 I've passed this to a Kite counsellor (ticket #{out['ticket_id']}). {out['message']}")
+        from .. import experts
+        reason = st.get("expert_reason", "student_request")
+        topic = {"money_decision": "money"}.get(reason) or next((k for k, w in (("choice_list", "choice"), ("seat", "seat"), ("documents", "certificate"),
+                                                                                ("money", "fee"), ("stream", "stream"), ("wellbeing", "stress"), ("forms", "form"))
+                                                                  if w in u["text"].lower()), "other")
+        if re.fullmatch(r"\s*(talk to (an )?expert|connect me to a counsell?or|expert)\s*[.!?]?\s*", u["text"], re.I):
+            r.say("🙋 Sure. Open **Talk to an expert** (next to Ask Kite) to pick a topic and how the counsellor should reach you: here in Kite, a phone call or WhatsApp.",
+                  experts.SLA)
+            r.quick = ["What can a counsellor help with?"]
+        else:
+            tid = experts.create(s, topic, u["text"])
+            r.tools.append("expert_request")
+            r.say(f"👩‍🏫 I've passed this to a Kite counsellor (request #{tid}). {experts.SLA} Their reply appears in Talk to an expert, and on WhatsApp if you've added your number.")
         r.compose = False
 
 

@@ -24,7 +24,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from . import accounts, after10, features, profiling, readiness, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
+from . import accounts, after10, experts, features, profiling, readiness, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
 
 import logging  # noqa: E402
 import time  # noqa: E402
@@ -343,6 +343,7 @@ def delete_me(s=Depends(me)):
     """Right to erasure: removes the student's data and encrypted files."""
     for d in db.q("SELECT storage_path FROM documents WHERE student_id=?", (s["id"],)):
         documents.remove_file(d["storage_path"])
+    db.ex("DELETE FROM expert_messages WHERE ticket_id IN (SELECT id FROM expert_tickets WHERE student_id=?)", (s["id"],))
     for t in STUDENT_TABLES + ["sessions", "password_resets"]:
         db.ex(f"DELETE FROM {t} WHERE student_id=?", (s["id"],))
     db.ex("DELETE FROM students WHERE id=?", (s["id"],))
@@ -1083,6 +1084,36 @@ def choice_lists(s=Depends(consented)):
     return [{**r, "items": db.jload(r["items"], [])} for r in rows]
 
 
+@app.get("/api/experts")
+def experts_home(s=Depends(me)):
+    """The expert desk: topics, Kite's checkpoints for this student, and their requests with replies."""
+    return {"topics": [{"id": t[0], "icon": t[1], "title": t[2], "help": t[3]} for t in experts.TOPICS], "channels": experts.CHANNELS,
+            "sla": experts.SLA, "checkpoints": experts.checkpoints(s), "requests": experts.my_requests(s), "has_phone": bool(s.get("phone"))}
+
+
+@app.post("/api/experts/request")
+async def experts_request(req: Request, s=Depends(me)):
+    b = await req.json()
+    try:
+        tid = experts.create(s, b.get("topic"), b.get("message"), b.get("channel") or "kite", b.get("preferred_time"),
+                             b.get("checkpoint"), b.get("choice_list_id"))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    readiness.activity(s["id"], f"Asked a Kite counsellor: {experts.TOPIC.get(b.get('topic') or 'other', experts.TOPIC['other'])[2]}", "ask/expert", "expert")
+    return {"ticket_id": tid, "sla": experts.SLA}
+
+
+@app.post("/api/experts/{tid}/message")
+async def experts_follow_up(tid: int, req: Request, s=Depends(me)):
+    try:
+        experts.follow_up(s, tid, (await req.json()).get("body"))
+    except LookupError:
+        raise HTTPException(404)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
 @app.post("/api/expert")
 async def expert_request(req: Request, s=Depends(consented)):
     b = await req.json()
@@ -1247,6 +1278,9 @@ def tickets(status: str = "open", _=Depends(admin)):
             cl = db.q1("SELECT * FROM choice_lists WHERE id=?", (r["choice_list_id"],))
             r["choice_list"] = {**cl, "items": db.jload(cl["items"], [])} if cl else None
         r["recent_messages"] = db.q("SELECT role, content FROM messages WHERE student_id=? ORDER BY id DESC LIMIT 6", (r["student_id"],))[::-1]
+        r["thread"] = experts.thread(r["id"])
+        r["context"] = db.jload(r.get("context"), {})
+        r["phone"] = (db.q1("SELECT phone FROM students WHERE id=?", (r["student_id"],)) or {}).get("phone")
     return rows
 
 
@@ -1258,6 +1292,8 @@ async def ticket_reply(tid: int, req: Request, _=Depends(admin)):
         raise HTTPException(404)
     now = dt.datetime.now().isoformat(timespec="seconds")
     db.ex("UPDATE expert_tickets SET status='answered', expert_reply=?, answered_at=? WHERE id=?", (b["reply"], now, tid))
+    db.ex("INSERT INTO expert_messages(ticket_id, sender, body) VALUES (?,?,?)", (tid, "expert", b["reply"]))
+    readiness.activity(t["student_id"], "A Kite counsellor replied to your request", "ask/expert", "expert", actor="kite")
     if t["choice_list_id"]:
         db.ex("UPDATE choice_lists SET status='reviewed', expert_notes=? WHERE id=?", (b["reply"], t["choice_list_id"]))
     msg = f"👩‍🏫 Kite counsellor: {b['reply']}"
@@ -1329,7 +1365,7 @@ for _p in PAGES:
     app.add_api_route(f"/{_p}", index, include_in_schema=False, methods=["GET"])
 
 
-for _p in ("home", "explore", "prep", "forms", "dates", "counselling", "me"):
+for _p in ("home", "explore", "prep", "forms", "dates", "counselling", "me", "ask"):
     app.add_api_route(f"/{_p}/{{section}}", index, include_in_schema=False, methods=["GET"])
 
 

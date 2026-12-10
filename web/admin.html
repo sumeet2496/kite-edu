@@ -89,7 +89,9 @@ const L = {
   tickets: async () => {
     const rows = await api("/api/admin/tickets");
     $("#tickets").innerHTML = rows.length ? rows.map((t) => `<div class="card" style="box-shadow:none"><b>#${t.id} ${esc(t.name)}</b> <span class="pill">${esc(t.plan)}</span> <span class="muted">${esc(t.category)} · ${esc(t.domicile_state)}</span>
-      <p><b>${esc(t.reason)}</b> — ${esc(t.summary)}</p>
+      <p><b>${esc(t.topic || t.reason)}</b> · reach by <b>${esc({ kite: "reply in Kite", call: "phone call", whatsapp: "WhatsApp" }[t.channel] || "reply in Kite")}</b>${t.preferred_time ? ` · ${esc(t.preferred_time)}` : ""}${t.phone && t.channel !== "kite" ? ` · 📞 ${esc(t.phone)}` : ""}${t.checkpoint ? ` · <span class="pill">checkpoint: ${esc(t.checkpoint)}</span>` : ""}</p>
+      ${(t.thread && t.thread.length ? t.thread : [{ sender: "student", body: t.summary }]).map((m) => `<div class="bubble ${m.sender === "student" ? "u" : "k"}">${esc(m.body)}</div>`).join("")}
+      ${t.context ? `<details><summary>Student profile</summary><pre>${esc(JSON.stringify(t.context, null, 2))}</pre></details>` : ""}
       ${t.choice_list ? `<details><summary>Choice list (${t.choice_list.items.length} options)</summary><pre>${esc(t.choice_list.items.map((i, n) => `${n + 1}. ${i.college || i.college_name || ""} — ${i.course || i.branch || ""} [${i.band || ""}]`).join("\n"))}</pre></details>` : ""}
       <details><summary>Recent messages</summary>${t.recent_messages.map((m) => `<div class="bubble ${m.role === "user" ? "u" : "k"}">${esc(m.content)}</div>`).join("")}</details>
       <textarea id="rep${t.id}" rows="3" placeholder="Your reply to the student"></textarea><div class="row" style="margin-top:6px"><button class="btn" data-reply="${t.id}">Send reply</button></div></div>`).join("")
