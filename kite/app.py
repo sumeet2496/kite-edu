@@ -363,8 +363,25 @@ async def chat(req: Request, s=Depends(me)):
 
 @app.get("/api/chat/history")
 def chat_history(s=Depends(me)):
-    rows = db.q("SELECT role, content, sources, created_at FROM messages WHERE student_id=? ORDER BY id DESC LIMIT 60", (s["id"],))
+    since = (db.jload(s.get("prefs"), {}) or {}).get("chat_since") or ""
+    rows = db.q("SELECT role, content, sources, created_at FROM messages WHERE student_id=? AND created_at > ? ORDER BY id DESC LIMIT 60",
+                (s["id"], since))
     return list(reversed([{**r, "meta": db.jload(r.pop("sources"), {})} for r in rows]))
+
+
+@app.post("/api/chat/new")
+def chat_new(s=Depends(me)):
+    """Start a fresh conversation. Old messages are kept (Kite's memory), just not shown."""
+    now = db.q1("SELECT CURRENT_TIMESTAMP t")["t"]
+    tools.update_profile_fields(s["id"], {"prefs": {"chat_since": now}})
+    db.ex("DELETE FROM agent_state WHERE student_id=?", (s["id"],))  # forget a half-finished form walk-through or interview
+    return {"ok": True}
+
+
+@app.get("/api/chat/suggestions")
+def chat_suggestions(s=Depends(me)):
+    """Questions worth asking right now, written from the student's own situation."""
+    return features.chat_suggestions(s)
 
 
 # ---------------- companion: journey, explore, prep ----------------
@@ -604,6 +621,7 @@ async def prep_mock(req: Request, s=Depends(consented)):
     b = await req.json()
     out = prep.log_mock(s["id"], b["exam_id"], float(b["score"]), float(b["max_score"]), b.get("subject_scores"), b.get("taken_on"), b.get("notes"))
     readiness.activity(s["id"], f"Logged a {_exam_label(b['exam_id'])} mock: {float(b['score']):g}/{float(b['max_score']):g}", "prep", "prep")
+    _autopilot_after_change(s)
     return out
 
 
@@ -817,12 +835,30 @@ async def exam_progress(exam_id: str, req: Request, s=Depends(consented)):
         args["application_no"] = str(b["application_no"]).strip()[:40]
     if b.get("fee_paid") is not None:
         args["fee_paid"] = 1 if b["fee_paid"] else 0
+    result = {k: float(b[k]) for k in ("rank", "category_rank", "percentile", "score") if b.get(k) not in (None, "")}
+    if result:  # the real result replaces every estimate
+        sc = db.jload(s.get("scores"), {}) or {}
+        sc[exam_id] = {**(sc.get(exam_id) or {}), **result}
+        db.ex("UPDATE students SET scores=? WHERE id=?", (json.dumps(sc), s["id"]))
+        args["status"] = status = status or "result"
     tools.run("update_application", s["id"], args)
     if status:
         words = {"form_started": "started the form", "submitted": "submitted the form", "admit_card": "downloaded the admit card",
                  "appeared": "wrote the exam", "result": "got the result", "offer": "got a seat offer", "accepted": "accepted a seat", "joined": "joined"}
         readiness.activity(s["id"], f"{_exam_label(exam_id)}: {words.get(status, status)}", "apply", "progress")
+    _autopilot_after_change(s)
     return features.exam_hub(tools.get_student(s["id"]), exam_id)
+
+
+def _autopilot_after_change(s):
+    """Something important changed (a result, a mock, a document): let Autopilot act on it straight away."""
+    if (db.jload(s.get("prefs"), {}) or {}).get("autopilot", True) is False:
+        return
+    try:
+        from .agent import autopilot
+        autopilot.run(s["id"])
+    except Exception:
+        log.exception("autopilot after change failed")
 
 
 @app.get("/api/dashboard")

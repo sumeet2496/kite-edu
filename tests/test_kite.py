@@ -363,10 +363,10 @@ class API(unittest.TestCase):
         p = self.c.get("/api/autopilot", headers=h).json()
         self.assertTrue(p["enabled"])
         self.assertTrue(any("level" in t["title"].lower() for t in p["todo"]))  # asks for a mock before picking colleges
-        # a mock gives Kite the student's level; the next run builds a balanced college list
+        # a mock gives Kite the student's level; Autopilot reacts straight away and builds a balanced college list
         self.c.post("/api/prep/mock", headers=h, json={"exam_id": "jee-main", "score": 150, "max_score": 300})
-        run = self.c.post("/api/autopilot/run", headers=h).json()
-        self.assertIn("Build your college list", [d["title"] for d in run["done"]])
+        acts = [a["text"] for a in self.c.get("/api/activity", headers=h).json()["items"]]
+        self.assertTrue(any(a.startswith("Build your college list") for a in acts))
         saved = self.c.get("/api/saved-colleges", headers=h).json()
         self.assertTrue(saved["colleges"])
         self.assertTrue(all(c["added_by"] == "kite" for c in saved["colleges"]))
@@ -543,6 +543,40 @@ class API(unittest.TestCase):
         self.assertEqual(hub["status"], "admit_card")                   # uploading the admit card moves progress on
         self.assertTrue(hub["admit_card"]["uploaded"])
         self.assertEqual(self.c.get("/api/exam-hub/nope", headers=h).status_code, 404)
+
+    def test_autopilot_follows_exam_to_counselling_and_ask_kite(self):
+        import datetime as _dt
+        os.environ["KITE_PARENT_FEATURES"] = "off"
+        self.addCleanup(os.environ.__setitem__, "KITE_PARENT_FEATURES", "on")
+        r = self.c.post("/api/signup", json={"name": "Phase Test", "class_level": 13, "stream": "PCM", "goals": ["engineering"],
+                                              "login": "phase.test@example.com", "password": "phase-pass-1"})
+        h = {"x-kite-token": r.json()["token"]}
+        self.c.post("/api/my-exams/jee-main", headers=h)
+        past = (_dt.date.today() - _dt.timedelta(days=3)).isoformat()
+        db.ex("INSERT INTO exam_events(exam_id,kind,title,date,confirmed,source_url) VALUES ('jee-main','exam','Phase test exam',?,1,'https://jeemain.nta.nic.in')", (past,))
+        todo = [t["title"] for t in self.c.post("/api/autopilot/run", headers=h).json()["todo"]]
+        self.assertIn("Did you write JEE Main?", todo)                   # exam day passed: Kite moves on
+        self.c.post("/api/exam-hub/jee-main/progress", headers=h, json={"status": "appeared"})
+        db.ex("INSERT INTO exam_events(exam_id,kind,title,date,confirmed,source_url) VALUES ('jee-main','result','Phase test result',?,1,'https://jeemain.nta.nic.in')", (past,))
+        todo = [t["title"] for t in self.c.post("/api/autopilot/run", headers=h).json()["todo"]]
+        self.assertIn("Add your JEE Main result", todo)
+        hub = self.c.post("/api/exam-hub/jee-main/progress", headers=h, json={"status": "result", "rank": 25000}).json()
+        self.assertEqual(hub["status"], "result")
+        sid = accounts.student_for_session(h["x-kite-token"])["id"]
+        self.assertEqual(db.jload(db.q1("SELECT scores FROM students WHERE id=?", (sid,))["scores"])["jee-main"]["rank"], 25000)
+        self.assertTrue(db.q1("SELECT 1 FROM choice_lists WHERE student_id=?", (sid,)))  # Autopilot drafted the choice list
+        acts = [a["text"] for a in self.c.get("/api/activity", headers=h).json()["items"]]
+        self.assertTrue(any("choice list" in a for a in acts))
+        # Ask Kite: suggestions from the student's own situation, and a fresh chat that keeps history
+        sg = self.c.get("/api/chat/suggestions", headers=h).json()
+        prompts = [p for g in sg["groups"] for p in g["prompts"]]
+        self.assertTrue(any("JEE Main" in p for p in prompts))
+        self.c.post("/api/chat", headers=h, json={"message": "hi"})
+        self.assertTrue(self.c.get("/api/chat/history", headers=h).json())
+        self.c.post("/api/chat/new", headers=h)
+        self.assertEqual(self.c.get("/api/chat/history", headers=h).json(), [])
+        self.assertGreater(db.q1("SELECT COUNT(*) n FROM messages WHERE student_id=?", (sid,))["n"], 0)  # kept, just not shown
+        db.ex("DELETE FROM exam_events WHERE title LIKE 'Phase test%'")
 
     def test_institute_directory(self):
         f = self.c.get("/api/institutes/facets").json()

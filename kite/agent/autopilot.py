@@ -93,8 +93,46 @@ def plan_steps(s, st):
         steps.append(("ask", "Take a full mock this week", "No mock in the last two weeks; regular mocks are the best predictor of results", "prep", None))
     # documents and forms: always the student's job (Kite never submits)
     if st["consent"]:
+        steps += _phase_steps(s, st)
         steps += _document_and_form_steps(s, st)
     return steps
+
+
+def _phase_steps(s, st):
+    """Follow each exam past the form: exam day, result, counselling, seat. The platform moves on as the student does."""
+    from .. import counselling
+    out = []
+    today = dt.date.today().isoformat()
+    scores = db.jload(s.get("scores"), {}) or {}
+    order = ["planned", "form_started", "submitted", "admit_card", "appeared", "result", "offer", "accepted", "joined"]
+    for e in st["exams"]:
+        name = (db.q1("SELECT name FROM exams WHERE id=?", (e,)) or {}).get("name", e)
+        app = db.q1("SELECT status FROM applications WHERE student_id=? AND exam_id=?", (s["id"], e)) or {}
+        rank = order.index(app.get("status")) if app.get("status") in order else 0
+        last = lambda kind: db.q1("SELECT MAX(COALESCE(end_date, date)) d FROM exam_events WHERE exam_id=? AND kind=? AND COALESCE(end_date, date) < ?",  # noqa: E731
+                                  (e, kind, today))["d"]
+        if last("exam") and rank < order.index("appeared"):
+            out.append(("ask", f"Did you write {name}?", "The exam date has passed. Mark it, and log your score so Kite can update your colleges", f"exam/{e}", None))
+        if last("result") and rank < order.index("result") and rank >= order.index("appeared"):
+            out.append(("ask", f"Add your {name} result", "Results are out. Your real rank replaces Kite's estimates everywhere", f"exam/{e}", None))
+        has_score = any(scores.get(e, {}).get(k) is not None for k in ("rank", "percentile", "score"))
+        if has_score and rank < order.index("offer"):
+            routes = [r["route"] for r in db.q("""SELECT route, COUNT(*) n FROM courses WHERE exam_id=? AND route IS NOT NULL
+                                                  GROUP BY route ORDER BY n DESC LIMIT 1""", (e,))]
+            if routes and not db.q1("SELECT 1 FROM choice_lists WHERE student_id=? AND route=?", (s["id"], routes[0])):
+                route = routes[0]
+
+                def draft(route=route):
+                    cl = counselling.build_choice_list(s, route, (db.jload(s.get("prefs"), {}) or {}).get("counselling"))
+                    if cl["items"]:
+                        counselling.save_choice_list(s["id"], route, cl["items"])
+                    return cl
+                out.append(("auto", f"Draft your {route} choice list", f"Built from your {name} result and last year's closing ranks; review and reorder it before counselling", "counsel", draft))
+        if app.get("status") == "offer":
+            out.append(("ask", f"Decide on your {name} seat offer", "Accept (freeze/float/slide), pay the seat fee and upload documents before the deadline", "counsel", None))
+        if app.get("status") == "accepted":
+            out.append(("ask", "Get ready to join college", "Fee payment, document verification, hostel and scholarship forms", "docs", None))
+    return out
 
 
 def _closes(days):

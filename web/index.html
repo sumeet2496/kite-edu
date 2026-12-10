@@ -332,13 +332,19 @@
   </section>
 
   <section id="tab-chat" class="tab hidden">
-    <div class="chat card" style="padding:12px">
-      <div class="msgs" id="msgs"></div>
-      <div class="quick" id="quick"></div>
-      <form class="composer" id="chatForm">
-        <textarea id="chatInput" placeholder="Ask anything — options after 12th, dates, study plan, forms, colleges, counselling… (English, हिंदी, मराठी)"></textarea>
-        <button class="btn" id="sendBtn">Send</button>
-      </form>
+    <div class="chat-wrap">
+      <aside class="chat-side" id="chatSide"><p class="muted">Loading suggestions…</p></aside>
+      <div class="chat card">
+        <div class="chat-head"><div class="kite-av">🪁</div><div><b>Ask Kite</b><div class="muted" style="font-size:12.5px">Answers from official sources · English, हिंदी, मराठी</div></div>
+          <div class="spacer" style="flex:1"></div><button class="btn ghost sm" id="newChat" title="Start a new conversation">＋ New chat</button></div>
+        <div class="msgs" id="msgs"></div>
+        <div class="quick" id="quick"></div>
+        <form class="composer" id="chatForm">
+          <textarea id="chatInput" rows="1" placeholder="Ask about exams, dates, colleges, forms, documents or your study plan…"></textarea>
+          <button class="btn send" id="sendBtn" aria-label="Send">➤</button>
+        </form>
+        <p class="muted chat-foot">Kite checks dates and rules against official sources and never guarantees a seat. For big money decisions it brings in a human counsellor.</p>
+      </div>
     </div>
   </section>
 

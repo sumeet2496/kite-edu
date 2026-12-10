@@ -237,24 +237,57 @@ function consentGate(el) {
 }
 
 // ---------- chat ----------
-function addMsg(role, text, meta) {
+// replies come as short lines and "•" bullets: render them as paragraphs and real lists, with links and bold
+function formatReply(text) {
+  const lines = String(text || "").split("\n");
+  let out = "", list = false;
+  for (const raw of lines) {
+    const l = raw.trim();
+    const bullet = l.match(/^([•\-*]|\d+[.)]|[✅👉📅📈🗺️⚠️🎯📌])\s+(.*)$/u);
+    if (bullet) {
+      if (!list) { out += "<ul>"; list = true; }
+      const mark = /^[✅👉📅📈🗺️⚠️🎯📌]$/u.test(bullet[1]) ? `<span class="em">${bullet[1]}</span> ` : "";
+      out += `<li>${mark}${linkify(bullet[2])}</li>`;
+    } else {
+      if (list) { out += "</ul>"; list = false; }
+      if (l) out += `<p>${linkify(l)}</p>`;
+    }
+  }
+  return out + (list ? "</ul>" : "");
+}
+function addMsg(role, text, meta, sources) {
   const d = document.createElement("div");
   d.className = `msg ${role}`;
-  d.innerHTML = linkify(text) + (meta ? `<div class="meta">${esc(meta)}</div>` : "");
+  const src = (sources || []).filter((u) => /^https?:/.test(u)).slice(0, 4);
+  const shown = src.length ? text.split("\n").filter((l) => !/^\s*Sources?:/i.test(l)).join("\n") : text;  // links appear as chips below
+  d.innerHTML = (role === "assistant" ? formatReply(shown) : linkify(text))
+    + (src.length ? `<div class="srcs">${src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">🔗 ${esc(new URL(u).hostname.replace(/^www\./, ""))}</a>`).join("")}</div>` : "")
+    + (role === "assistant" && text.length > 40 ? `<button class="copy-msg" title="Copy">⧉</button>` : "")
+    + (meta ? `<div class="meta">${esc(meta)}</div>` : "");
+  d._text = text;
   $("#msgs").appendChild(d); $("#msgs").scrollTop = 1e9;
   return d;
 }
+function typing() {
+  const d = document.createElement("div"); d.className = "msg assistant typing"; d.innerHTML = "<i></i><i></i><i></i>";
+  $("#msgs").appendChild(d); $("#msgs").scrollTop = 1e9; return d;
+}
+document.addEventListener("click", (e) => {
+  const c = e.target.closest(".copy-msg"); if (c) navigator.clipboard.writeText(c.closest(".msg")._text).then(() => toast("Copied"));
+  const sq = e.target.closest("[data-sq]"); if (sq) { send(sq.dataset.sq); $("#chatInput").focus(); }
+});
 function setQuick(list) { $("#quick").innerHTML = (list || []).map((q) => `<button data-q="${esc(q)}">${esc(q)}</button>`).join(""); }
 $("#quick").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) send(b.dataset.q); });
 async function send(text) {
   text = (text || "").trim(); if (!text) return;
-  addMsg("user", text); $("#chatInput").value = ""; setQuick([]);
-  const wait = addMsg("assistant", "…");
+  $("#msgs .chat-empty")?.remove();
+  addMsg("user", text); $("#chatInput").value = ""; $("#chatInput").style.height = ""; setQuick([]);
+  const wait = typing();
   $("#sendBtn").disabled = true;
   try {
     const r = await api("/api/chat", { method: "POST", json: { message: text } });
     wait.remove();
-    addMsg("assistant", r.reply, `${r.agent} agent${r.llm ? " · natural-language layer" : ""}`);
+    addMsg("assistant", r.reply, AGENT_NAME[r.agent] || "", r.sources);
     setQuick(r.quick_replies);
     if (r.saved && r.saved.length) refreshMe();
     speakIfVoice(r.reply);
@@ -263,15 +296,27 @@ async function send(text) {
 }
 $("#chatForm").addEventListener("submit", (e) => { e.preventDefault(); send($("#chatInput").value); });
 $("#chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send($("#chatInput").value); } });
+const AGENT_NAME = { planner: "Planner", explorer: "Career explorer", prep: "Prep coach", forms: "Forms helper", counselling: "Counselling", coach: "Essay and interview coach", qa: "Official answers", expert: "Counsellor desk" };
+function chatEmpty() {
+  const first = ME.name ? ME.name.split(" ")[0] : "";
+  $("#msgs").innerHTML = `<div class="chat-empty"><div class="kite-big">🪁</div><h2>Hi${first ? " " + esc(first) : ""}, what's on your mind?</h2>
+    <p class="muted">I know your ${ME.class_level <= 10 ? "class and interests" : "stream, goals and exams"}, so ask me straight. Try one of these:</p>
+    <div class="starter">${(SUGG?.groups || []).slice(0, 2).flatMap((g) => g.prompts.slice(0, 2)).map((p) => `<button data-sq="${esc(p)}">${esc(p)}</button>`).join("")}</div></div>`;
+}
+let SUGG = null;
+async function loadSuggestions() {
+  SUGG = await api("/api/chat/suggestions");
+  $("#chatSide").innerHTML = SUGG.groups.map((g) => `<div class="sg"><div class="sg-h">${g.icon} ${esc(g.title)}</div>${g.prompts.map((p) => `<button data-sq="${esc(p)}">${esc(p)}</button>`).join("")}</div>`).join("");
+}
 loaders.chat = async () => {
+  await loadSuggestions().catch(() => {});
   if ($("#msgs").childElementCount) return;
   const h = await api("/api/chat/history");
-  if (!h.length) {
-    addMsg("assistant", `Hi${ME.name ? " " + ME.name.split(" ")[0] : ""}! 🪁 I'm Kite, your companion from Class 11 to your college seat. Ask me anything — options after 12th, study plans, dates, forms, colleges or counselling.`);
-    setQuick(["What are my options after 12th?", "Make my study plan", "Which exams am I eligible for?", "How do I fill the JEE Main form?"]);
-  }
-  h.forEach((m) => addMsg(m.role, m.content, m.meta && m.meta.agent ? `${m.meta.agent} agent` : ""));
+  if (!h.length) return chatEmpty();
+  h.forEach((m) => addMsg(m.role, m.content, m.meta && AGENT_NAME[m.meta.agent] || "", m.meta && m.meta.sources));
 };
+$("#newChat").addEventListener("click", async () => { await api("/api/chat/new", { method: "POST" }); setQuick([]); chatEmpty(); toast("New chat started"); });
+$("#chatInput").addEventListener("input", (e) => { e.target.style.height = "auto"; e.target.style.height = Math.min(160, e.target.scrollHeight) + "px"; });
 
 // ---------- plan ----------
 const STATUS = { eligible: ["ok", "Eligible"], eligible_with_conditions: ["warn", "Eligible with conditions"], likely: ["ok", "Likely eligible"], unknown: ["", "Need more info"], not_eligible: ["bad", "Not eligible"] };
@@ -1128,7 +1173,7 @@ const STEP_ACTION = {
   submit: (h) => `<input id="hubAppNo" placeholder="Application number" value="${esc((h.application || {}).application_no || "")}" style="max-width:200px"><button class="btn sm" data-prog="submitted">I've paid and submitted</button><button class="btn ghost sm" data-up="confirmation_${h.exam.id}">Upload confirmation page</button>`,
   admit: (h) => `<a class="btn sm" href="${esc(h.admit_card.download_from)}" target="_blank" rel="noopener">Get admit card from official site ↗</a><button class="btn secondary sm" data-up="admit_${h.exam.id}">Upload it to Kite</button><button class="btn ghost sm" data-prog="admit_card">I've downloaded it</button>`,
   exam: () => `<button class="btn sm" data-prog="appeared">I wrote the exam</button><a class="btn ghost sm" href="/prep">Last-minute prep</a>`,
-  result: (h) => `<button class="btn sm" data-up="scorecard_${h.exam.id}">Upload scorecard</button><button class="btn ghost sm" data-prog="result">I've got my result</button><a class="btn ghost sm" href="/colleges">See colleges for my rank</a>`,
+  result: (h) => `<input id="hubRank" type="number" placeholder="Your rank" style="max-width:140px"><input id="hubPct" type="number" step="any" placeholder="or percentile / score" style="max-width:170px"><button class="btn sm" data-prog="result">Save my result</button><button class="btn ghost sm" data-up="scorecard_${h.exam.id}">Upload scorecard</button>`,
   counselling: () => `<a class="btn sm" href="/counselling">Build my choice list</a><button class="btn ghost sm" data-prog="offer">I got a seat offer</button>`,
 };
 async function openExam(id, push = true) {
@@ -1194,6 +1239,11 @@ document.addEventListener("click", async (e) => {
   const p = e.target.closest("[data-prog]"); if (!p || !HUB) return;
   const body = { status: p.dataset.prog };
   if (p.dataset.prog === "submitted") { body.application_no = ($("#hubAppNo") || {}).value || ""; body.fee_paid = true; }
+  if (p.dataset.prog === "result") {
+    const rk = ($("#hubRank") || {}).value, pc = ($("#hubPct") || {}).value;
+    if (rk) body.rank = rk;
+    if (pc) body[HUB.exam.id === "mht-cet" || HUB.exam.id === "jee-main" ? "percentile" : "score"] = pc;
+  }
   try { HUB = await api(`/api/exam-hub/${HUB.exam.id}/progress`, { method: "POST", json: body }); renderHub(); toast("Progress saved ✓"); } catch (err) { toast(err.message); }
 });
 

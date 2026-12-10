@@ -210,3 +210,42 @@ def exam_hub(student, exam_id):
                  "latest_percent": mocks.get("latest_percent"), "trend": mocks.get("trend")},
         "prediction": prediction, "routes": routes, "colleges": colleges, "notices": notices,
     }
+
+
+# ---------------- Ask Kite: suggestions from the student's own situation ----------------
+
+def chat_suggestions(student):
+    from . import documents
+    sid = student["id"]
+    cl = student.get("class_level") or 12
+    goals = db.jload(student.get("goals"), []) or []
+    exams = db.q("SELECT e.id, e.name FROM student_exams se JOIN exams e ON e.id=se.exam_id WHERE se.student_id=? ORDER BY se.rowid", (sid,))
+    today = dt.date.today().isoformat()
+    nxt = db.q1("""SELECT ev.title, e.name FROM exam_events ev JOIN exams e ON e.id=ev.exam_id JOIN student_exams se ON se.exam_id=ev.exam_id AND se.student_id=?
+                   WHERE COALESCE(ev.end_date, ev.date) >= ? ORDER BY COALESCE(ev.end_date, ev.date) LIMIT 1""", (sid, today))
+    groups = []
+    if cl <= 10:
+        groups.append({"icon": "🧭", "title": "Choosing a stream", "prompts": [
+            "Which stream suits me after Class 10?", "Science or Commerce: what's the difference?", "What is a polytechnic diploma?",
+            "Can I do engineering after a diploma?"]})
+        groups.append({"icon": "📚", "title": "Class 10 and next year", "prompts": ["How should I plan for my board exams?", "What is the NSEJS olympiad?",
+                                                                              "How does Class 11 admission work in my state?"]})
+    else:
+        first = [f"When is the next {nxt['name']} date?"] if nxt else []
+        groups.append({"icon": "🗓️", "title": "This week", "prompts": first + ["Plan my week", "What should I do next?", "How ready am I?"]})
+        ex = [f"How do I fill the {e['name']} form?" for e in exams[:2]] + [f"Am I eligible for {e['name']}?" for e in exams[:1]]
+        groups.append({"icon": "📝", "title": "Exams and forms", "prompts": ex or ["Which exams am I eligible for?", "Which entrance exams should I take?"]})
+        col = ["Colleges for me", "Explain freeze, float and slide"]
+        if "engineering" in goals:
+            col.insert(1, "Which NITs can I get with my rank?")
+        if "medicine" in goals:
+            col.insert(1, "Which government medical colleges can I get?")
+        groups.append({"icon": "🏛️", "title": "Colleges and counselling", "prompts": col})
+        groups.append({"icon": "📚", "title": "Preparation", "prompts": ["Make my study plan", f"I scored 150/300 in my {exams[0]['name'] if exams else 'JEE Main'} mock",
+                                                                       "How do I improve my weak subjects?"]})
+    if student.get("consent_status") == "granted":
+        missing = [i for i in documents.vault(student)["items"] if i["mandatory"] and i["status"] == "missing"][:2]
+        if missing:
+            groups.append({"icon": "📂", "title": "Documents", "prompts": [f"How do I get my {m['label'].lower()}?" for m in missing] + ["Check my documents"]})
+    groups.append({"icon": "🎤", "title": "Coach", "prompts": ["Start a mock interview", "Give feedback on my essay", "Scholarships for me"]})
+    return {"groups": groups}
