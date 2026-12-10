@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import os
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -304,16 +305,45 @@ def consent_revoke(ctoken: str):
     return {"status": "revoked"}
 
 
+# every table that holds a student's own data (one row set per account)
+STUDENT_TABLES = ["student_exams", "shortlist", "saved_colleges", "study_plans", "mock_tests", "diagnostics", "study_sessions",
+                  "documents", "applications", "choice_lists", "reminders", "messages", "activity", "score_history",
+                  "expert_tickets", "agent_state", "payments"]
+LABELS = {"student_exams": "Exams tracked", "shortlist": "Courses shortlisted", "saved_colleges": "Colleges saved",
+          "study_plans": "Study plans", "mock_tests": "Mock tests", "diagnostics": "Level tests", "study_sessions": "Study sessions",
+          "documents": "Documents", "applications": "Applications", "choice_lists": "Choice lists", "reminders": "Reminders",
+          "messages": "Chat messages", "activity": "Updates", "score_history": "Days of scores"}
+
+
+@app.get("/api/me/data")
+def my_data(s=Depends(me)):
+    """What Kite has saved for this account, so students can see it's all kept."""
+    counts = {LABELS[t]: db.q1(f"SELECT COUNT(*) n FROM {t} WHERE student_id=?", (s["id"],))["n"] for t in LABELS}
+    last = db.q1("SELECT MAX(created_at) t FROM activity WHERE student_id=?", (s["id"],))["t"]
+    return {"counts": counts, "last_update": last, "since": s.get("created_at"), "has_login": bool(s.get("password_hash")),
+            "login": s.get("email") or s.get("phone")}
+
+
+@app.get("/api/me/export")
+def export_me(s=Depends(me)):
+    """Everything saved for this account as one JSON file (documents listed, not their contents)."""
+    from fastapi.responses import JSONResponse
+    profile = {k: v for k, v in s.items() if k not in ("password_hash", "token")}
+    data = {"exported_at": dt.datetime.now().isoformat(timespec="seconds"), "profile": profile}
+    for t in STUDENT_TABLES:
+        rows = db.q(f"SELECT * FROM {t} WHERE student_id=?", (s["id"],))
+        if t == "documents":
+            rows = [{k: v for k, v in r.items() if k != "storage_path"} for r in rows]
+        data[t] = rows
+    return JSONResponse(data, headers={"Content-Disposition": 'attachment; filename="kite-my-data.json"'})
+
+
 @app.post("/api/me/delete")
 def delete_me(s=Depends(me)):
     """Right to erasure: removes the student's data and encrypted files."""
     for d in db.q("SELECT storage_path FROM documents WHERE student_id=?", (s["id"],)):
-        try:
-            os.remove(os.path.join(documents.VAULT_DIR, d["storage_path"]))
-        except OSError:
-            pass
-    for t in ["study_sessions", "saved_colleges", "activity", "score_history", "documents", "applications", "reminders", "messages", "student_exams", "choice_lists", "expert_tickets", "agent_state", "payments",
-              "sessions", "password_resets", "shortlist", "study_plans", "diagnostics", "mock_tests"]:
+        documents.remove_file(d["storage_path"])
+    for t in STUDENT_TABLES + ["sessions", "password_resets"]:
         db.ex(f"DELETE FROM {t} WHERE student_id=?", (s["id"],))
     db.ex("DELETE FROM students WHERE id=?", (s["id"],))
     db.audit(f"student:{s['id']}", "deleted", {})
@@ -750,7 +780,84 @@ async def upload_doc(doc_type: str = Form(...), file: UploadFile = File(...), na
                           issue_date or None, expiry_date or None, portal or None)
     did = documents.save(s, doc_type, raw, file.filename, file.content_type, res, dob_on_doc=dob_on_doc,
                          issue_date=issue_date or None, expiry_date=expiry_date or None)
+    label = documents.DOC_TYPES.get(doc_type, (doc_type,))[0]
+    readiness.activity(s["id"], f"Uploaded {label}" + (f" ({len(res['issues'])} thing(s) to fix)" if res["issues"] else " (checks passed)"), "docs", "document")
     return {"id": did, **res}
+
+
+@app.get("/api/vault")
+def doc_vault(s=Depends(consented)):
+    """The Documents tab: every document needed, mandatory or optional, status and the form deadline it's needed by."""
+    return documents.vault(s)
+
+
+@app.get("/api/form-details")
+def get_form_details(s=Depends(me)):
+    cur = autofill.form_details(s)
+    return {"fields": [{"key": k, "label": label, "placeholder": ph, "value": cur.get(k, "")} for k, label, ph in autofill.FORM_DETAILS],
+            "profile": {"name": s.get("name"), "dob": s.get("dob"), "gender": s.get("gender"), "category": s.get("category"),
+                        "phone": s.get("phone"), "city": s.get("city"), "domicile_state": s.get("domicile_state"),
+                        "marks_10": s.get("marks_10"), "marks_12": s.get("marks_12")}}
+
+
+@app.post("/api/form-details")
+async def save_form_details(req: Request, s=Depends(me)):
+    b = await req.json()
+    allowed = {k for k, *_ in autofill.FORM_DETAILS}
+    clean = {k: str(v).strip()[:200] for k, v in (b or {}).items() if k in allowed and v is not None}
+    if clean.get("pincode") and not re.fullmatch(r"\d{6}", clean["pincode"]):
+        raise HTTPException(400, "PIN code should be 6 digits.")
+    tools.update_profile_fields(s["id"], {"prefs": {"form": {**autofill.form_details(s), **clean}}})
+    readiness.activity(s["id"], "Updated your form details (used to fill every application)", "apply", "forms")
+    return {"ok": True}
+
+
+@app.get("/api/forms")
+def my_forms(s=Depends(consented)):
+    """Form filler: one card per tracked exam with answers ready, what's missing, documents and the deadline."""
+    ids = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (s["id"],))]
+    forms = [f for f in (autofill.readiness(s, e) for e in ids) if f]
+    forms.sort(key=lambda f: ((f["deadline"] or {}).get("date") or "9999"))
+    return {"forms": forms, "universal": autofill.universal(s)["fields"]}
+
+
+@app.get("/api/autofill/universal")
+def autofill_universal(s=Depends(consented)):
+    db.audit(f"student:{s['id']}", "autofill_prepared", {"portal": "universal"})
+    return autofill.universal(s)
+
+
+@app.get("/api/autofill/file/{doc_type}")
+def autofill_file(doc_type: str, portal: str = None, s=Depends(consented)):
+    """The student's latest upload of a document, resized to the portal's photo/signature rules where they exist."""
+    d = db.q1("SELECT * FROM documents WHERE student_id=? AND doc_type=? ORDER BY id DESC LIMIT 1", (s["id"], doc_type))
+    if not d:
+        raise HTTPException(404, "Not uploaded yet")
+    raw, mime = documents.decrypt_load(d["storage_path"]), d["mime"] or "application/octet-stream"
+    spec_key = {"photo": "photo", "postcard_photo": "photo", "signature": "signature", "thumb": "signature"}.get(doc_type)
+    exam = db.q1("SELECT photo_spec FROM exams WHERE id=?", (portal or "jee-main",)) if spec_key else None
+    spec = (db.jload(exam["photo_spec"], {}) if exam else {}).get(spec_key) if spec_key else None
+    name = d["filename"] or f"{doc_type}.jpg"
+    if spec and doc_type in ("photo", "signature") and mime.startswith("image"):
+        try:
+            raw, mime, name = documents.resize_to_spec(raw, spec), "image/jpeg", f"{doc_type}.jpg"
+        except Exception:
+            pass
+    return Response(raw, media_type=mime, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@app.get("/api/extension.zip")
+def extension_zip():
+    """The Kite Autofill browser extension, ready to load in Chrome (Developer mode -> Load unpacked)."""
+    import io
+    import zipfile
+    root = os.path.join(os.path.dirname(os.path.dirname(__file__)), "extension")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for fn in sorted(os.listdir(root)):
+            if not fn.startswith("."):
+                z.write(os.path.join(root, fn), f"kite-autofill/{fn}")
+    return Response(buf.getvalue(), media_type="application/zip", headers={"Content-Disposition": 'attachment; filename="kite-autofill.zip"'})
 
 
 @app.post("/api/documents/resize")
@@ -763,6 +870,27 @@ async def resize_doc(doc_type: str = Form(...), portal: str = Form("jee-main"), 
     out = documents.resize_to_spec(await file.read(), spec)
     return Response(out, media_type="image/jpeg", headers={
         "Content-Disposition": f'attachment; filename="{doc_type}_{portal}.jpg"', "X-Size-KB": str(round(len(out) / 1024, 1))})
+
+
+@app.post("/api/documents/{did}/fix")
+def fix_doc(did: int, portal: str = None, s=Depends(consented)):
+    """Resize an uploaded photo/signature to fit the strictest rules among the student's tracked forms, and save it as the new version."""
+    d = db.q1("SELECT * FROM documents WHERE id=? AND student_id=?", (did, s["id"]))
+    if not d or d["doc_type"] not in ("photo", "signature"):
+        raise HTTPException(400, "Only photos and signatures can be resized")
+    exams = [portal] if portal else [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (s["id"],))] or ["jee-main"]
+    specs = [(db.jload(r["photo_spec"], {}) or {}).get(d["doc_type"]) for r in db.q(
+        f"SELECT photo_spec FROM exams WHERE id IN ({','.join('?' * len(exams))})", exams)]
+    specs = [x for x in specs if x]
+    if not specs:
+        raise HTTPException(400, "No size rules known for your forms")
+    spec = {"min_kb": max(x["min_kb"] for x in specs), "max_kb": min(x["max_kb"] for x in specs),
+            "width": specs[0].get("width"), "height": specs[0].get("height"), "format": "JPEG"}
+    out = documents.resize_to_spec(documents.decrypt_load(d["storage_path"]), spec)
+    res = documents.check(s, d["doc_type"], out, f"{d['doc_type']}.jpg", "image/jpeg", portal=exams[0])
+    new = documents.save(s, d["doc_type"], out, f"{d['doc_type']}_resized.jpg", "image/jpeg", res)
+    readiness.activity(s["id"], f"Resized your {d['doc_type']} to {round(len(out) / 1024, 1)} KB for {len(exams)} form(s)", "docs", "document")
+    return {"id": new, **res}
 
 
 @app.get("/api/documents/{did}/download")
@@ -778,10 +906,7 @@ def download_doc(did: int, s=Depends(consented)):
 def delete_doc(did: int, s=Depends(consented)):
     d = db.q1("SELECT * FROM documents WHERE id=? AND student_id=?", (did, s["id"]))
     if d:
-        try:
-            os.remove(os.path.join(documents.VAULT_DIR, d["storage_path"]))
-        except OSError:
-            pass
+        documents.remove_file(d["storage_path"])
         db.ex("DELETE FROM documents WHERE id=?", (did,))
     return {"ok": True}
 

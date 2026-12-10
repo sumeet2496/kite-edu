@@ -101,6 +101,17 @@ admission → head start). Each stream links to the paths it opens after 12th.
 - **Student tools** (`kite/features.py`): a public marks-to-rank predictor (JEE Main/Advanced, NEET, MHT-CET, CLAT) checked
   against last year's official closing ranks; a study timer with daily goal and streak (logged hours feed the prep level);
   side-by-side college compare; preferred engineering branches, which Autopilot uses; a fees and education-loan calculator.
+- **Documents tab** (`documents.vault`): every document the student needs, marked mandatory or optional with the reason
+  (category, state, each tracked form's list), status (ready / needs a fix / expiring / missing), the earliest form deadline it is
+  needed by, how to get it and how long that takes. Photos and signatures are resized to fit all tracked forms in one click.
+  Files are encrypted (Fernet) in `<db dir>/vault` and mirrored by `scripts/backup.py`.
+- **Form filler**: one card per tracked form (deadline, % ready, missing details, documents, copy-ready answers). Students fill
+  "form details" once (parents' names, address, PIN, school, roll numbers). The **Kite Form Filler** extension
+  (`/api/extension.zip`) fills any application page by matching field labels, attaches the student's own photo/signature resized
+  for that portal, highlights everything for checking, and never touches passwords, OTPs, captchas, payment or Aadhaar-number
+  fields, and never submits.
+- **Saved data**: everything lives in the SQLite database per account; Me → "Your saved data" shows it, exports it as JSON, and a
+  login on any device restores it.
 - **More exams** (`kite/exams_more.py`): state CETs (KEAM, GUJCET, OJEE, BCECE, TNEA), private universities, Navy/Army
   JEE-based entries, SAT, polytechnic entrances after Class 10 and olympiads; 68 in all.
 

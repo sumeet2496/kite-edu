@@ -218,7 +218,7 @@ function openTab(name) {
   $(`#tab-${name}`).classList.remove("hidden");
   $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   localStorage.setItem("kiteTab", name);
-  const run = { explore: ["explore", "plan", "fit"], apply: ["forms", "docs", "apps"], counsel: ["counsel", "tickets"], me: ["profile"] }[name] || [name];
+  const run = { explore: ["explore", "plan", "fit"], apply: ["forms", "apps"], docs: ["docs"], counsel: ["counsel", "tickets"], me: ["profile"] }[name] || [name];
   run.forEach((l) => loaders[l] && loaders[l]().catch((e) => toast(e.message)));
 }
 $$("#tabs button").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
@@ -346,16 +346,57 @@ loaders.calendar = async () => {
 };
 document.addEventListener("click", async (e) => { const b = e.target.closest("[data-done]"); if (b) { await api(`/api/reminders/${b.dataset.done}/done`, { method: "POST" }); b.remove(); } });
 
-// ---------- forms ----------
+// ---------- forms (form filler) ----------
+const dleft = (d) => (d.days <= 0 ? "closes today" : d.days === 1 ? "closes tomorrow" : `closes in ${d.days} days`);
+let FORMS = null;
 loaders.forms = async () => {
   EXAMS = EXAMS.length ? EXAMS : await api("/api/exams");
   if (!$("#guideExam").options.length) $("#guideExam").innerHTML = EXAMS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
-  const portals = await api("/api/portals");
-  $("#autofillBody").innerHTML = `<p>Autofill is ready for: ${portals.map((p) => `<b>${esc(p.name)}</b>`).join(", ")}.</p>
-    <ol><li>Install the Kite extension (folder <code>extension/</code> → chrome://extensions → Developer mode → Load unpacked).</li>
-    <li>Open the extension and paste your Kite code: <code style="user-select:all">${ME.link_code}</code></li>
-    <li>Open the official portal, click the Kite icon → <b>Fill this page</b>, and check every field. You submit, enter OTPs, solve captchas and pay yourself.</li></ol>`;
+  $("#extServer").textContent = location.origin; $("#extCode").textContent = ME.link_code || "";
+  loadDetails().catch(() => {});
+  if (consentGate($("#formCards"))) return;
+  FORMS = await api("/api/forms");
+  const st = { ready: "✅", expiring: "⏳", fix: "⚠️", expired: "⛔", missing: "⬜" };
+  $("#formCards").innerHTML = FORMS.forms.length ? FORMS.forms.map((f) => `<div class="form-card ${f.deadline && f.deadline.days <= 14 && f.percent < 100 ? "hot" : ""}">
+      <div class="fc-head"><div><h3 style="margin:0">${esc(f.exam)}</h3>
+        <div class="muted">${f.deadline ? `${f.deadline.open_now ? '<span class="pill ok">open now</span> ' : ""}${esc(f.deadline.title)} · <b>${dleft(f.deadline)}</b>${f.deadline.confirmed ? "" : ' <span class="pill warn">expected date</span>'}` : "No upcoming registration date in Kite yet"}${f.application ? ` · status: ${esc(f.application.status)}` : ""}</div></div>
+        <div class="fc-pct"><b>${f.percent}%</b><span>ready</span></div></div>
+      <div class="bar"><i style="width:${f.percent}%"></i></div>
+      ${f.missing.length ? `<div class="fc-row"><span class="muted">Missing details:</span> ${f.missing.map((m) => `<a href="#detailsCard" class="chip-link" data-field="${m.key}">${esc(m.label)}</a>`).join(" ")}</div>` : `<div class="fc-row ok-txt">✓ All the details forms usually ask for are saved</div>`}
+      <div class="fc-row"><span class="muted">Documents:</span> ${f.documents.map((d) => `<a href="#" data-go="docs" class="doc-chip s-${d.status}" title="${d.status}">${st[d.status] || ""} ${esc(d.label)}</a>`).join(" ")}</div>
+      <div class="row" style="margin:8px 0 0"><a class="btn sm" href="${esc(f.official_url)}" target="_blank" rel="noopener">Open official form ↗</a>
+        <button class="btn secondary sm" data-sheet="${f.exam_id}">Copy answers</button>
+        <button class="btn ghost sm" data-guide="${f.exam_id}">How to fill</button></div></div>`).join("")
+    : `<p class="muted">You're not tracking any exam yet. Track one in <a href="#" data-go="calendar">Dates</a> (or let Autopilot pick for you) and its form appears here.</p>`;
 };
+async function loadDetails() {
+  const d = await api("/api/form-details");
+  const p = d.profile, G = { M: "Male", F: "Female", O: "Other" };
+  $("#profileFacts").innerHTML = [["Name", p.name], ["Date of birth", p.dob], ["Gender", G[p.gender] || p.gender], ["Category", p.category], ["Mobile", p.phone], ["City", p.city], ["State", p.domicile_state], ["Class 10 %", p.marks_10], ["Class 12 %", p.marks_12]]
+    .map(([k, v]) => `<div><span class="muted">${k}</span><b>${v ? esc(String(v)) : '<a href="#" data-go="me">add</a>'}</b></div>`).join("") + `<div class="muted" style="grid-column:1/-1;font-size:12.5px">From your profile (edit in Me).</div>`;
+  $("#detailsGrid").innerHTML = d.fields.map((f) => `<div><label>${esc(f.label)}</label><input name="${f.key}" value="${esc(f.value || "")}" placeholder="${esc(f.placeholder || "")}" ${f.key === "pincode" ? 'inputmode="numeric" maxlength="6"' : ""} ${f.key === "email" ? 'type="email"' : ""}></div>`).join("");
+}
+$("#detailsForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try { await api("/api/form-details", { method: "POST", json: Object.fromEntries(new FormData(e.target)) }); toast("Form details saved ✓ Used on every form now"); loaders.forms(); } catch (err) { toast(err.message); }
+});
+document.addEventListener("click", async (e) => {
+  const f = e.target.closest("[data-field]"); if (f) { setTimeout(() => $(`#detailsGrid [name="${f.dataset.field}"]`)?.focus(), 300); if (["father_name", "mother_name", "email", "address", "pincode"].indexOf(f.dataset.field) < 0) { e.preventDefault(); openTab("me"); } }
+  const g = e.target.closest("[data-guide]"); if (g) { $("#guideExam").value = g.dataset.guide; $("#loadGuide").click(); $("#guideBody").scrollIntoView({ behavior: "smooth" }); }
+  const c = e.target.closest("[data-copy]"); if (c) { navigator.clipboard.writeText($(c.dataset.copy).textContent).then(() => toast("Copied")); }
+  const cv = e.target.closest("[data-copyval]"); if (cv) { navigator.clipboard.writeText(cv.dataset.copyval).then(() => { cv.textContent = "Copied ✓"; setTimeout(() => (cv.textContent = "Copy"), 1200); }); }
+  const sh = e.target.closest("[data-sheet]");
+  if (sh) {
+    const f = FORMS.forms.find((x) => x.exam_id === sh.dataset.sheet);
+    $("#sheetTitle").textContent = `${f.exam}: your answers`;
+    $("#sheetBody").innerHTML = `<p class="muted">Copy each value into the official form exactly as shown. Names are in CAPITALS as they appear on your Class 10 certificate.</p>
+      <div class="sheet">${f.answers.map((a) => `<div class="sh-row"><span class="muted">${esc(a.label)}</span><b>${esc(a.value)}</b><button class="btn ghost sm" data-copyval="${esc(a.value)}">Copy</button></div>`).join("")}</div>
+      ${f.missing.length ? `<p class="warn-note">Still missing: ${f.missing.map((m) => esc(m.label)).join(", ")}. Add them in Form details.</p>` : ""}
+      <p class="muted" style="font-size:12.5px">Photo and signature: download the resized versions from the Documents tab, or let the Kite extension attach them.</p>`;
+    $("#sheetDlg").showModal();
+  }
+});
+$("#sheetClose").addEventListener("click", () => $("#sheetDlg").close());
 $("#loadGuide").addEventListener("click", async () => {
   try {
     const g = await api(`/api/form-guide/${$("#guideExam").value}`);
@@ -363,20 +404,57 @@ $("#loadGuide").addEventListener("click", async () => {
       <ol class="steps">${g.steps.map((s) => `<li><b>${esc(s.title)}</b>${s.student_must_do_themselves ? ' <span class="pill">you do this yourself</span>' : ""}
         <div class="muted">${esc(s.fields.join(" · "))}</div><ul>${(s.tips || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul></li>`).join("")}</ol>
       <h3>Common mistakes</h3><ul>${g.common_mistakes.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
-      ${g.photo_spec ? `<p class="muted">Uploads: photo ${g.photo_spec.photo.min_kb}–${g.photo_spec.photo.max_kb} KB, signature ${g.photo_spec.signature.min_kb}–${g.photo_spec.signature.max_kb} KB (JPG). Use the Apply tab to resize.</p>` : ""}`;
+      ${g.photo_spec ? `<p class="muted">Uploads: photo ${g.photo_spec.photo.min_kb}–${g.photo_spec.photo.max_kb} KB, signature ${g.photo_spec.signature.min_kb}–${g.photo_spec.signature.max_kb} KB (JPG). The Documents tab resizes them for you.</p>` : ""}`;
   } catch (e) { $("#guideBody").innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
 });
 $("#chatGuide").addEventListener("click", () => { openTab("chat"); send(`How do I fill the ${$("#guideExam").selectedOptions[0].text} form?`); });
 
-// ---------- documents ----------
+// ---------- documents (vault) ----------
+let VAULT = null, QUICK_TYPE = null;
+const DOC_STATUS = { ready: ["✅", "Ready"], expiring: ["⏳", "Expiring soon"], fix: ["⚠️", "Needs a fix"], expired: ["⛔", "Expired"], missing: ["⬜", "Not uploaded"] };
 loaders.docs = async () => {
-  if (consentGate($("#docChecklist"))) return;
+  if (consentGate($("#vault"))) return;
   EXAMS = EXAMS.length ? EXAMS : await api("/api/exams");
   if (!$("#docPortal").options.length) $("#docPortal").innerHTML = EXAMS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
-  const d = await api("/api/documents");
-  $("#docChecklist").innerHTML = d.checklist.map((c) => `<li>${c.uploaded ? (c.issues.length ? "⚠️" : "✅") : "⬜"} <b>${esc(c.label)}</b>
-    ${c.issues.map((i) => `<div class="muted" style="color:var(--bad)">${esc(i)}</div>`).join("")}</li>`).join("");
+  VAULT = await api("/api/vault");
+  const s = VAULT.summary, pct = s.mandatory_total ? Math.round(100 * s.mandatory_ready / s.mandatory_total) : 0;
+  $("#docRing").innerHTML = `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="trk"/><circle cx="40" cy="40" r="34" class="val" stroke-dasharray="${2 * Math.PI * 34}" stroke-dashoffset="${2 * Math.PI * 34 * (1 - pct / 100)}"/></svg><div class="rv"><b>${s.mandatory_ready}</b><span>of ${s.mandatory_total}</span></div>`;
+  $("#docSummary").innerHTML = `${s.mandatory_ready} of ${s.mandatory_total} mandatory documents ready${s.optional_total ? ` · ${s.optional_total} optional` : ""}${s.urgent ? ` · <b style="color:var(--bad)">${s.urgent} urgent</b>` : ""}`;
+  const urgent = VAULT.items.filter((i) => i.urgent);
+  $("#docUrgent").innerHTML = urgent.length ? `<div class="urgent-box"><b>⏰ Deadlines are coming up</b>${urgent.map((i) => `<div>${esc(i.label)} is needed for <b>${esc(i.next_deadline.exam)}</b>, which ${dleft(i.next_deadline)}${i.status === "missing" && i.days_to_get > 3 ? ` (getting it usually takes about ${i.days_to_get} days)` : ""}.</div>`).join("")}</div>`
+    : (VAULT.deadlines.length ? `<p class="ok-txt" style="margin:10px 0 0">✓ Nothing urgent. Next form deadline: ${esc(VAULT.deadlines[0][0])} on ${fmtDate(VAULT.deadlines[0][1])}.</p>` : "");
+  const card = (i) => {
+    const [ic, word] = DOC_STATUS[i.status];
+    return `<div class="doc-card s-${i.status} ${i.urgent ? "urgent" : ""}">
+      <div class="dc-head"><span class="dc-ic">${ic}</span><div style="flex:1"><b>${esc(i.label)}</b> <span class="pill ${i.mandatory ? "" : "soft"}">${i.mandatory ? "Mandatory" : "Optional"}</span>
+        <div class="muted">${word}${i.filename ? ` · ${esc(i.filename)}` : ""}${i.expiry_date ? ` · valid until ${fmtDate(i.expiry_date)}` : ""}</div></div></div>
+      <div class="muted dc-why">${esc(i.why.join(" · "))}</div>
+      ${i.needed_by.length ? `<div class="dc-dl">${i.needed_by.slice(0, 3).map((d) => `<span class="${d.days <= 21 ? "hot" : ""}">📅 ${esc(d.exam)} ${dleft(d)}</span>`).join("")}</div>` : ""}
+      ${i.issues.length ? `<ul class="dc-issues">${i.issues.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${i.status === "missing" ? `<div class="muted dc-how">💡 ${esc(i.how_to_get)}${i.start_by ? ` <b>Start by ${fmtDate(i.start_by)}.</b>` : ""}</div>` : ""}
+      <div class="row dc-act"><button class="btn sm ${i.status === "missing" ? "" : "secondary"}" data-up="${i.doc_type}">${i.status === "missing" ? "Upload" : "Replace"}</button>
+        ${i.document_id ? `<button class="btn ghost sm" data-dl="${i.document_id}" data-name="${esc(i.filename || i.doc_type)}">Download</button><button class="btn ghost sm" data-del="${i.document_id}">Delete</button>` : ""}
+        ${i.document_id && ["photo", "signature"].includes(i.doc_type) && i.status === "fix" ? `<button class="btn secondary sm" data-fix="${i.document_id}">Fix size for my forms</button>` : ""}</div></div>`;
+  };
+  const mand = VAULT.items.filter((i) => i.mandatory), opt = VAULT.items.filter((i) => !i.mandatory);
+  $("#vault").innerHTML = `<h3 class="vault-h">Mandatory</h3><div class="vault-grid">${mand.map(card).join("")}</div>` + (opt.length ? `<h3 class="vault-h">Optional, but useful</h3><div class="vault-grid">${opt.map(card).join("")}</div>` : "");
+  $("#docType").innerHTML = VAULT.items.map((i) => `<option value="${i.doc_type}">${esc(i.label)}</option>`).join("");
 };
+document.addEventListener("click", async (e) => {
+  const up = e.target.closest("[data-up]"); if (up) { QUICK_TYPE = up.dataset.up; $("#quickFile").value = ""; $("#quickFile").click(); }
+  const dl = e.target.closest("[data-dl]");
+  if (dl) { const r = await api(`/api/documents/${dl.dataset.dl}/download`); const url = URL.createObjectURL(await r.blob()); const a = document.createElement("a"); a.href = url; a.download = dl.dataset.name; a.click(); }
+  const del = e.target.closest("[data-del]"); if (del && confirm("Delete this document from your vault?")) { await api(`/api/documents/${del.dataset.del}`, { method: "DELETE" }); toast("Deleted"); loaders.docs(); }
+  const fx = e.target.closest("[data-fix]");
+  if (fx) { try { const r = await api(`/api/documents/${fx.dataset.fix}/fix`, { method: "POST" }); toast(r.issues.length ? "Resized, but check: " + r.issues[0] : `Resized to ${r.size_kb} KB ✓ fits your forms`); loaders.docs(); } catch (err) { toast(err.message); } }
+});
+$("#quickFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file || !QUICK_TYPE) return;
+  const fd = new FormData(); fd.append("doc_type", QUICK_TYPE); fd.append("file", file);
+  const firstExam = (ME.my_exams || [])[0]; if (firstExam) fd.append("portal", firstExam);
+  toast("Uploading and checking…");
+  try { const r = await api("/api/documents", { method: "POST", body: fd }); toast(r.issues.length ? `Saved. ⚠️ ${r.issues[0]}` : "Saved and checked ✓"); loaders.docs(); } catch (err) { toast(err.message); }
+});
 $("#docForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   try {
@@ -399,6 +477,7 @@ $("#resizeBtn").addEventListener("click", async () => {
       <a class="btn" href="${url}" download="${f.get("doc_type")}_${f.get("portal")}.jpg" style="text-decoration:none">Download</a></div></div>`;
   } catch (err) { toast(err.message); }
 });
+document.body.appendChild($("#sheetDlg"));
 
 // ---------- applications ----------
 loaders.apps = async () => {
@@ -521,7 +600,7 @@ async function boot() {
 }
 
 // ---------- home (journey) ----------
-const TABMAP = { me: "me", explore: "explore", prep: "prep", apply: "apply", calendar: "calendar", counsel: "counsel" };
+const TABMAP = { me: "me", explore: "explore", prep: "prep", apply: "apply", forms: "apply", docs: "docs", documents: "docs", calendar: "calendar", counsel: "counsel" };
 const BUCKET = { dream: "🌟 Dream", target: "🎯 Target", safe: "🛟 Safe" };
 const ago = (t) => { const d = (Date.now() - new Date(t.replace(" ", "T") + (t.includes("Z") || t.includes("+") ? "" : "Z"))) / 6e4; return d < 1 ? "just now" : d < 60 ? `${Math.round(d)} min ago` : d < 1440 ? `${Math.round(d / 60)} h ago` : `${Math.round(d / 1440)} d ago`; };
 function ring(score, label, band) {
@@ -980,3 +1059,18 @@ function calcLoan() {
     <div><span class="muted">Total you repay</span><b>${inr(paid)}</b></div><div><span class="muted">Total interest</span><b>${inr(paid - principal)}</b></div>`;
 }
 $$("#loanCard input").forEach((i) => i.addEventListener("input", calcLoan)); calcLoan();
+
+// ---------- saved data (Me tab) ----------
+async function loadMyData() {
+  const d = await api("/api/me/data");
+  $("#dataSub").innerHTML = d.has_login
+    ? `Everything below is saved to your Kite account (<b>${esc(d.login)}</b>) in Kite's database. Log in with it on any phone or laptop and it all comes back.${d.last_update ? ` Last change: ${ago(d.last_update)}.` : ""}`
+    : `Saved on this device only for now. <b>Add an email or mobile and password above</b> so you can log in anywhere and never lose it.`;
+  $("#dataGrid").innerHTML = Object.entries(d.counts).map(([k, v]) => `<div class="${v ? "" : "zero"}"><b>${v}</b><span>${esc(k)}</span></div>`).join("");
+}
+$("#exportBtn").addEventListener("click", async () => {
+  const r = await api("/api/me/export"); const blob = new Blob([JSON.stringify(r, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "kite-my-data.json"; a.click();
+});
+const _profileLoader = loaders.profile;
+loaders.profile = async (...a) => { loadMyData().catch(() => {}); return _profileLoader ? _profileLoader(...a) : undefined; };

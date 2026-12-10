@@ -424,6 +424,75 @@ class API(unittest.TestCase):
         self.assertTrue(saved)
         self.assertTrue(all(features.branch_match(c["course"], ["Computer Science"]) for c in saved))
 
+    def test_documents_vault_form_filler_and_saved_data(self):
+        import datetime as _dt
+        import io
+        import json as _json
+        import zipfile
+        from PIL import Image
+        r = self.c.post("/api/signup", json={"name": "Neha Vault", "dob": "2008-07-07", "gender": "F", "stream": "PCM", "class_level": 12,
+                                              "category": "OBC-NCL", "domicile_state": "Maharashtra", "goals": ["engineering"], "exams": ["jee-main"],
+                                              "autopilot": False, "login": "neha.vault@example.com", "password": "vault-pass-1"})
+        h = {"x-kite-token": r.json()["token"]}
+        # a JEE Main registration deadline 10 days away makes missing documents urgent
+        soon = (_dt.date.today() + _dt.timedelta(days=10)).isoformat()
+        db.ex("INSERT INTO exam_events(exam_id,kind,title,date,end_date,confirmed,source_url) VALUES ('jee-main','registration_window','Registration (test)',?,?,1,'https://jeemain.nta.nic.in')",
+              (_dt.date.today().isoformat(), soon))
+        v = self.c.get("/api/vault", headers=h).json()
+        types = {i["doc_type"]: i for i in v["items"]}
+        for t in ("photo", "signature", "marksheet_10", "aadhaar", "caste", "ncl", "domicile", "caste_validity"):
+            self.assertTrue(types[t]["mandatory"], t)                      # OBC-NCL + Maharashtra rules
+        self.assertFalse(types["apaar"]["mandatory"])
+        self.assertTrue(types["photo"]["urgent"])
+        self.assertEqual(types["photo"]["next_deadline"]["date"], soon)
+        self.assertEqual(v["summary"]["mandatory_ready"], 0)
+        # upload an oversized landscape photo: saved, flagged, then fixed for the tracked forms
+        buf = io.BytesIO(); Image.new("RGB", (1600, 1200), (200, 180, 160)).save(buf, "PNG")
+        up = self.c.post("/api/documents", headers=h, data={"doc_type": "photo", "portal": "jee-main"}, files={"file": ("me.png", buf.getvalue(), "image/png")}).json()
+        self.assertTrue(up["issues"])
+        fixed = self.c.post(f"/api/documents/{up['id']}/fix", headers=h).json()
+        self.assertFalse([i for i in fixed["issues"] if "Size" in i or "Format" in i])
+        self.assertEqual({i["doc_type"]: i for i in self.c.get("/api/vault", headers=h).json()["items"]}["photo"]["status"], "ready")
+        f = self.c.get("/api/autofill/file/photo?portal=jee-main", headers=h)
+        self.assertEqual(f.headers["content-type"], "image/jpeg")
+        # form details and the form filler card
+        self.assertEqual(self.c.post("/api/form-details", headers=h, json={"pincode": "12ab"}).status_code, 400)
+        self.c.post("/api/form-details", headers=h, json={"father_name": "Ramesh Vault", "mother_name": "Sunita Vault", "email": "neha.vault@example.com",
+                                                           "address": "12 MG Road", "pincode": "411001", "password": "nope"})
+        forms = self.c.get("/api/forms", headers=h).json()
+        jee = next(x for x in forms["forms"] if x["exam_id"] == "jee-main")
+        ans = {a["key"]: a["value"] for a in jee["answers"]}
+        self.assertEqual((ans["full_name"], ans["father_name"], ans["dob"], ans["gender"]), ("NEHA VAULT", "RAMESH VAULT", "07/07/2008", "Female"))
+        self.assertNotIn("password", _json.dumps(forms).lower().replace("never", ""))
+        self.assertTrue(jee["deadline"]["open_now"])
+        self.assertGreater(jee["percent"], 0)
+        uni = self.c.get("/api/autofill/universal", headers=h).json()
+        self.assertIn("photo", [x["doc_type"] for x in uni["files"]])
+        self.assertIn("password", uni["never"])
+        z = zipfile.ZipFile(io.BytesIO(self.c.get("/api/extension.zip").content))
+        self.assertIn("kite-autofill/manifest.json", z.namelist())
+        # Autopilot chases deadlines: urgent upload steps and one reminder per missing document
+        run = self.c.post("/api/autopilot/run", headers=h).json()
+        self.assertTrue(any(t["tab"] == "docs" for t in run["todo"]))
+        n1 = db.q1("SELECT COUNT(*) n FROM reminders WHERE student_id=(SELECT id FROM students WHERE email='neha.vault@example.com') AND kind='custom'")["n"]
+        self.assertGreater(n1, 0)
+        self.c.post("/api/autopilot/run", headers=h)
+        n2 = db.q1("SELECT COUNT(*) n FROM reminders WHERE student_id=(SELECT id FROM students WHERE email='neha.vault@example.com') AND kind='custom'")["n"]
+        self.assertEqual(n1, n2)                                         # no duplicate reminders
+        # everything is in the database: a fresh login on another device gets it all back
+        tok2 = self.c.post("/api/auth/login", json={"login": "neha.vault@example.com", "password": "vault-pass-1"}).json()["token"]
+        h2 = {"x-kite-token": tok2}
+        self.assertNotEqual(tok2, h["x-kite-token"])
+        self.assertEqual(self.c.get("/api/form-details", headers=h2).json()["fields"][0]["value"], "Ramesh Vault")
+        self.assertEqual({i["doc_type"]: i for i in self.c.get("/api/vault", headers=h2).json()["items"]}["photo"]["status"], "ready")
+        data = self.c.get("/api/me/data", headers=h2).json()
+        self.assertTrue(data["has_login"])
+        self.assertGreaterEqual(data["counts"]["Documents"], 2)
+        ex = self.c.get("/api/me/export", headers=h2).json()
+        self.assertNotIn("password_hash", ex["profile"])
+        self.assertTrue(all("storage_path" not in d for d in ex["documents"]))
+        db.ex("DELETE FROM exam_events WHERE title='Registration (test)'")
+
     def test_institute_directory(self):
         f = self.c.get("/api/institutes/facets").json()
         self.assertGreater(f["total"], 7000)

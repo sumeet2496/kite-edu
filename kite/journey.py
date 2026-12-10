@@ -130,7 +130,7 @@ def compute(s):
         actions.append({"title": "Log your first mock test", "why": "Kite finds your weak areas", "tab": "prep"})
     missing_docs = [d["label"] for d in checklist if not d["uploaded"]]
     if checklist and missing_docs:
-        actions.append({"title": f"Upload: {missing_docs[0]}", "why": f"{len(missing_docs)} documents still missing — some take weeks to get", "tab": "apply"})
+        actions.append({"title": f"Upload: {missing_docs[0]}", "why": f"{len(missing_docs)} documents still missing — some take weeks to get", "tab": "docs"})
     actions.sort(key=lambda a: (not a.get("urgent"), a.get("date") or "9999"))
     return {"stages": stages, "current": current["id"], "next_actions": actions[:6],
             "shortlist": [catalog.PATH_BY_ID[p] for p in shortlist if p in catalog.PATH_BY_ID],

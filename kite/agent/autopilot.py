@@ -93,11 +93,53 @@ def plan_steps(s, st):
         steps.append(("ask", "Take a full mock this week", "No mock in the last two weeks; regular mocks are the best predictor of results", "prep", None))
     # documents and forms: always the student's job (Kite never submits)
     if st["consent"]:
-        from .. import documents
-        missing = [d["label"] for d in documents.checklist(s) if not d["uploaded"]]
-        if missing:
-            steps.append(("ask", f"Upload {missing[0]}", f"{len(missing)} document(s) still missing; some take weeks to get", "apply", None))
+        steps += _document_and_form_steps(s, st)
     return steps
+
+
+def _closes(days):
+    return "closes today" if days <= 0 else ("closes tomorrow" if days == 1 else f"closes in {days} days")
+
+
+def _document_and_form_steps(s, st):
+    """Documents and forms: Kite chases the deadlines (reminders, form answers ready); uploading and submitting stay with the student."""
+    from .. import autofill, documents, reminders
+    out = []
+    v = documents.vault(s)
+    missing = [i for i in v["items"] if i["mandatory"] and i["status"] in ("missing", "fix", "expired")]
+    for i in [i for i in missing if i["urgent"]][:3]:
+        d = i["next_deadline"]
+        verb = {"missing": "Upload", "fix": "Fix", "expired": "Renew"}[i["status"]]
+        why = f"The {d['exam']} form {_closes(d['days'])}"
+        if i["status"] == "missing" and i["days_to_get"] > 3:
+            why += f"; getting it usually takes about {i['days_to_get']} days"
+        out.append(("ask", f"{verb} your {i['label'].lower()}", why, "docs", None))
+    if missing and not any(i["urgent"] for i in missing):
+        out.append(("ask", f"Upload your {missing[0]['label'].lower()}", f"{len(missing)} mandatory document(s) not ready yet; some take weeks to get", "docs", None))
+    # one reminder before each form deadline for every mandatory document still missing
+    sent = set(st["prefs"].get("doc_reminders") or [])
+    for i in missing:
+        d = i["next_deadline"]
+        if not d or d["days"] < 2:
+            continue
+        key = f"{i['doc_type']}:{d['exam_id']}:{d['date']}"
+        if key in sent:
+            continue
+        when = max(dt.date.today() + dt.timedelta(days=1), dt.date.fromisoformat(d["date"]) - dt.timedelta(days=7))
+        text = f"Upload your {i['label']} in Kite: {d['exam']} ({d['title']}) is due {d['date']}."
+
+        def remind(text=text, when=when, key=key):
+            reminders.add_custom(s["id"], text, f"{when.isoformat()}T09:00")
+            st["new_doc_reminders"].append(key)
+        out.append(("auto", f"Set a reminder for your {i['label'].lower()}", f"On {when.strftime('%d %b')}, before the {d['exam']} form closes", "docs", remind))
+    # forms that close within a month and aren't ready: say exactly what's left
+    for f in (autofill.readiness(s, e) for e in st["exams"]):
+        if f and f["deadline"] and f["deadline"]["days"] <= 30 and f["percent"] < 100:
+            left = [m["label"] for m in f["missing"][:3]] + [d["label"] for d in f["documents"] if d["status"] not in ("ready", "expiring")][:2]
+            out.append(("ask", f"Get your {f['exam']} form ready ({f['percent']}% now)",
+                        f"Registration {'is open and ' if f['deadline']['open_now'] else ''}{_closes(f['deadline']['days'])}. Still needed: {', '.join(left) or 'a final check'}",
+                        "apply", None))
+    return out
 
 
 def _build_college_list(s):
@@ -134,6 +176,7 @@ def run(student_id, act=True):
     """One agent loop. act=False only plans (a preview)."""
     s = tools.get_student(student_id)
     st = _state(s)
+    st["new_doc_reminders"] = []
     steps = plan_steps(s, st)
     done, todo = [], []
     for kind, title, why, tab, fn in steps:
@@ -146,6 +189,8 @@ def run(student_id, act=True):
                 todo.append({"title": title, "why": f"Kite couldn't do this automatically ({e}); you can do it yourself", "tab": tab})
         else:
             todo.append({"title": title, "why": why, "tab": tab, "auto": kind == "auto"})
+    if st["new_doc_reminders"]:
+        tools.update_profile_fields(student_id, {"prefs": {"doc_reminders": sorted(set(st["prefs"].get("doc_reminders") or []) | set(st["new_doc_reminders"]))}})
     s = tools.get_student(student_id)
     sc = readiness.scores(s)
     upcoming = _upcoming(student_id)

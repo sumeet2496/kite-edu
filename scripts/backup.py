@@ -40,6 +40,17 @@ def main():
     for old in sorted(out_dir.glob("kite-*.db.gz"))[:-keep]:
         old.unlink()
     print(f"backup written: {tmp}.gz")
+    # uploaded documents: already encrypted and never modified, so mirror new files only
+    vault = Path(os.environ.get("KITE_VAULT_DIR") or Path(src).parent / "vault")
+    if vault.is_dir():
+        dest = out_dir / "vault"
+        dest.mkdir(exist_ok=True)
+        new = 0
+        for f in vault.glob("*.bin"):
+            if not (dest / f.name).exists():
+                shutil.copy2(f, dest / f.name)
+                new += 1
+        print(f"documents mirrored: {new} new, {len(list(dest.glob('*.bin')))} in total")
 
 
 if __name__ == "__main__":

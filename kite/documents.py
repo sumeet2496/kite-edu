@@ -14,7 +14,17 @@ from PIL import Image
 from . import db
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
-VAULT_DIR = os.path.join(DATA_DIR, "vault")
+LEGACY_VAULT_DIR = os.path.join(DATA_DIR, "vault")  # old location inside the code folder (still read)
+
+
+def vault_dir():
+    """Encrypted uploads live next to the database (e.g. ~/kite-data/vault), never inside the code folder,
+    so updating the code can't remove them and backups pick them up. KITE_VAULT_DIR overrides."""
+    if os.environ.get("KITE_VAULT_DIR"):
+        return os.environ["KITE_VAULT_DIR"]
+    if db.DB_PATH and db.DB_PATH != ":memory:":
+        return os.path.join(os.path.dirname(os.path.abspath(db.DB_PATH)), "vault")
+    return LEGACY_VAULT_DIR
 
 # How long common certificates stay valid (used when no expiry date is given).
 VALIDITY = {
@@ -38,19 +48,31 @@ def _key():
         with open(path, "wb") as f:
             f.write(Fernet.generate_key())
         os.chmod(path, 0o600)
-    return open(path, "rb").read()
+    with open(path, "rb") as f:
+        return f.read()
 
 
 def encrypt_store(raw: bytes) -> str:
-    os.makedirs(VAULT_DIR, exist_ok=True)
+    os.makedirs(vault_dir(), exist_ok=True)
     name = uuid.uuid4().hex + ".bin"
-    with open(os.path.join(VAULT_DIR, name), "wb") as f:
+    with open(os.path.join(vault_dir(), name), "wb") as f:
         f.write(Fernet(_key()).encrypt(raw))
     return name
 
 
+def remove_file(name: str):
+    for d in (vault_dir(), LEGACY_VAULT_DIR):
+        try:
+            os.remove(os.path.join(d, os.path.basename(name)))
+        except OSError:
+            pass
+
+
 def decrypt_load(name: str) -> bytes:
-    with open(os.path.join(VAULT_DIR, os.path.basename(name)), "rb") as f:
+    base = os.path.basename(name)
+    path = next((os.path.join(d, base) for d in (vault_dir(), LEGACY_VAULT_DIR) if os.path.exists(os.path.join(d, base))),
+                os.path.join(vault_dir(), base))
+    with open(path, "rb") as f:
         return Fernet(_key()).decrypt(f.read())
 
 
@@ -106,9 +128,14 @@ def resize_to_spec(raw, spec):
         best = buf.getvalue()
         if size <= hi:
             break
-    if len(best) < lo:  # too small: save at max quality with less compression (pad via subsampling off)
+    if len(best) < lo:  # too small: save at max quality with less compression
         buf = io.BytesIO()
         im.save(buf, "JPEG", quality=100, subsampling=0)
+        best = buf.getvalue()
+    if len(best) < lo:  # very plain images: pad with a JPEG comment (does not change the picture) to reach the portal's minimum
+        need = min(60000, lo - len(best) + 512)
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=100, subsampling=0, comment=b"Kite " + b" " * need)
         best = buf.getvalue()
     return best
 
@@ -205,3 +232,127 @@ def checklist(student):
         out.append({"doc_type": t, "label": label, "uploaded": bool(d),
                     "issues": db.jload(d["issues"], []) if d else [], "document_id": d["id"] if d else None})
     return out
+
+
+# ---------------- document vault: what's mandatory, why, and by when ----------------
+
+# doc_type -> (label, how to get it, typical days to get it)
+DOC_TYPES = {
+    "photo": ("Passport-size photo", "Any photo studio: recent, white or light background, face clearly visible. Kite resizes it for each portal.", 1),
+    "signature": ("Signature", "Sign in black ink on white paper and photograph or scan it. Kite resizes it for each portal.", 1),
+    "marksheet_10": ("Class 10 marksheet / certificate", "From your board's results site (or DigiLocker) and your school. It is the source of your name and date of birth on every form.", 3),
+    "marksheet_12": ("Class 12 marksheet", "From your board after results (DigiLocker has most boards). Needed at counselling and admission.", 3),
+    "aadhaar": ("Aadhaar card (photo ID)", "Download e-Aadhaar from the UIDAI site. Name and date of birth must match your Class 10 certificate.", 1),
+    "apaar": ("APAAR ID", "Created through your school or DigiLocker. Some portals now ask for it.", 7),
+    "caste": ("Caste certificate", "Apply at your tehsil / SDM office or your state's online service portal.", 30),
+    "caste_validity": ("Caste validity certificate", "Apply to your district caste scrutiny committee (Maharashtra). Takes weeks: apply early.", 60),
+    "ncl": ("Non-creamy layer certificate (current year)", "Apply at the tehsil office or state portal. Central counselling wants the central-government format.", 21),
+    "ews": ("EWS certificate (current year)", "Apply at the tehsil office or state portal; based on last year's family income.", 21),
+    "domicile": ("Domicile / nativity certificate", "Apply at the tehsil office or your state's online service portal.", 21),
+    "income": ("Income certificate", "Apply at the tehsil office or state portal. Needed for scholarships and fee waivers.", 15),
+    "pwd": ("PwD / UDID certificate", "Apply on the UDID portal (swavlambancard.gov.in) or at a government hospital board.", 30),
+    "leaving": ("School leaving / transfer certificate", "From your school after Class 12. Needed at admission.", 7),
+    "thumb": ("Left thumb impression", "Press your left thumb in blue ink on white paper and scan it (NEET asks for it).", 1),
+    "postcard_photo": ("Postcard-size photo (4\" x 6\")", "Same photo studio as your passport photo (NEET asks for it).", 1),
+}
+# words in an exam's document list -> doc_type ("category" is resolved from the student's category)
+EXAM_DOC_WORDS = [("postcard", "postcard_photo"), ("thumb", "thumb"), ("photo id", "aadhaar"), ("passport or id", "aadhaar"),
+                  ("photo", "photo"), ("signature", "signature"), ("class 10", "marksheet_10"), ("class 12", "marksheet_12"),
+                  ("non-creamy", "ncl"), ("ews", "ews"), ("community", "category"), ("category", "category"), ("domicile", "domicile"),
+                  ("nativity", "domicile"), ("citizenship", "domicile"), ("pwd", "pwd"), ("leaving", "leaving"), ("study certificate", "domicile"),
+                  ("caste", "category"), ("marksheets", "marksheet_10"), ("id", "aadhaar")]
+CATEGORY_DOCS = {"SC": ["caste"], "ST": ["caste"], "OBC-NCL": ["caste", "ncl"], "EWS": ["ews"]}
+
+
+def _exam_doc_types(exam_docs, student):
+    cat = student.get("category") or "GEN"
+    out = set()
+    for label in exam_docs or []:
+        low = label.lower()
+        t = next((t for w, t in EXAM_DOC_WORDS if w in low), None)
+        if t == "category":
+            out.update(CATEGORY_DOCS.get(cat, []))
+        elif t in ("caste", "ncl", "ews") and t not in CATEGORY_DOCS.get(cat, []):
+            continue  # a form listing e.g. "EWS certificate" only needs it from EWS students
+        elif t == "pwd" and not student.get("pwd"):
+            continue
+        elif t:
+            out.add(t)
+    return out
+
+
+def vault(student):
+    """Every document this student needs: mandatory or optional, why, status, and the earliest form deadline it's needed by."""
+    sid = student["id"]
+    today = dt.date.today()
+    cl = student.get("class_level") or 12
+    cat = student.get("category") or "GEN"
+    have = {}
+    for d in db.q("SELECT * FROM documents WHERE student_id=? ORDER BY id", (sid,)):
+        have[d["doc_type"]] = d  # latest upload wins
+    need = {}  # doc_type -> {"mandatory": bool, "why": set}
+
+    def want(t, why, mandatory=True):
+        e = need.setdefault(t, {"mandatory": False, "why": []})
+        e["mandatory"] = e["mandatory"] or mandatory
+        if why not in e["why"]:
+            e["why"].append(why)
+
+    for t in ("photo", "signature", "marksheet_10", "aadhaar"):
+        want(t, "Asked on almost every application form")
+    for t in CATEGORY_DOCS.get(cat, []):
+        want(t, f"Needed to claim {cat} seats and fee relaxations")
+    if student.get("pwd"):
+        want("pwd", "Needed to claim PwD seats and relaxations")
+    if student.get("domicile_state") == "Maharashtra":
+        want("domicile", "Maharashtra CAP state-quota seats")
+        if cat not in ("GEN", "EWS"):
+            want("caste_validity", "Maharashtra CAP needs it for reserved seats")
+    if cl >= 13:
+        want("marksheet_12", "You've finished Class 12: forms ask for your marks")
+    else:
+        want("marksheet_12", "Needed after your results, at counselling and admission", mandatory=False)
+    want("leaving", "Needed when you join a college", mandatory=False)
+    want("apaar", "Some portals now ask for it", mandatory=False)
+    want("income", "For scholarships and fee waivers", mandatory=bool(student.get("income_lakh") and student["income_lakh"] <= 8))
+
+    # tracked exams: what each form asks for, and its next deadline
+    exams = db.q("""SELECT e.id, e.name, e.documents, e.official_url FROM student_exams se JOIN exams e ON e.id=se.exam_id
+                    WHERE se.student_id=?""", (sid,))
+    deadlines = {}
+    for e in exams:
+        ev = db.q1("""SELECT kind, title, COALESCE(end_date, date) d, confirmed, source_url FROM exam_events
+                      WHERE exam_id=? AND kind IN ('registration_close','registration_window','correction') AND COALESCE(end_date, date) >= ?
+                      ORDER BY d LIMIT 1""", (e["id"], today.isoformat()))
+        for t in _exam_doc_types(db.jload(e["documents"], []), student):
+            want(t, f"{e['name']} form asks for it")
+            if ev:
+                deadlines.setdefault(t, []).append({"exam": e["name"], "exam_id": e["id"], "date": ev["d"], "title": ev["title"],
+                                                    "days": (dt.date.fromisoformat(ev["d"]) - today).days, "confirmed": bool(ev["confirmed"]),
+                                                    "source": ev["source_url"]})
+    items = []
+    for t, n in need.items():
+        label, how, days_to_get = DOC_TYPES.get(t, (t, "", 7))
+        d = have.get(t)
+        issues = db.jload(d["issues"], []) if d else []
+        status = "missing"
+        if d:
+            status = "fix" if issues else "ready"
+            if d.get("expiry_date"):
+                left = (dt.date.fromisoformat(d["expiry_date"]) - today).days
+                status = "expired" if left < 0 else ("expiring" if left < 90 and status == "ready" else status)
+        dl = sorted(deadlines.get(t, []), key=lambda x: x["date"])
+        nxt = dl[0] if dl else None
+        urgent = bool(status in ("missing", "fix", "expired") and nxt and (nxt["days"] <= 21 or nxt["days"] <= days_to_get + 7))
+        items.append({"doc_type": t, "label": label, "mandatory": n["mandatory"] or bool(dl), "why": n["why"], "status": status,
+                      "issues": issues, "document_id": d["id"] if d else None, "filename": d["filename"] if d else None,
+                      "uploaded_at": d["created_at"] if d else None, "expiry_date": d["expiry_date"] if d else None,
+                      "needed_by": dl, "next_deadline": nxt, "urgent": urgent, "how_to_get": how, "days_to_get": days_to_get,
+                      "start_by": (dt.date.fromisoformat(nxt["date"]) - dt.timedelta(days=days_to_get)).isoformat() if nxt and status == "missing" else None})
+    order = {"expired": 0, "missing": 1, "fix": 2, "expiring": 3, "ready": 4}
+    items.sort(key=lambda i: (not i["urgent"], not i["mandatory"], order[i["status"]], (i["next_deadline"] or {}).get("date") or "9999"))
+    mand = [i for i in items if i["mandatory"]]
+    return {"items": items,
+            "summary": {"mandatory_total": len(mand), "mandatory_ready": sum(1 for i in mand if i["status"] in ("ready", "expiring")),
+                        "urgent": sum(1 for i in items if i["urgent"]), "optional_total": len(items) - len(mand)},
+            "deadlines": sorted({(x["exam"], x["date"], x["days"], x["confirmed"]) for v in deadlines.values() for x in v}, key=lambda x: x[1])}

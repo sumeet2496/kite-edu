@@ -87,8 +87,7 @@ def journey_readiness(s):
     exams = db.q1("SELECT COUNT(*) n FROM student_exams WHERE student_id=?", (sid,))["n"]
     saved = db.q1("SELECT COUNT(*) n FROM saved_colleges WHERE student_id=?", (sid,))["n"]
     paths = db.q1("SELECT COUNT(*) n FROM shortlist WHERE student_id=?", (sid,))["n"]
-    checklist = documents.checklist(s) if s.get("consent_status") == "granted" else []
-    docs_ok = sum(1 for d in checklist if d["uploaded"] and not d["issues"])
+    vs = documents.vault(s)["summary"] if s.get("consent_status") == "granted" else {"mandatory_total": 0, "mandatory_ready": 0}
     apps = db.q("SELECT status FROM applications WHERE student_id=?", (sid,))
     moving = sum(1 for a in apps if a["status"] not in ("planned",))
     filled = sum(1 for k in ("stream", "category", "domicile_state", "marks_10", "dob") if s.get(k))
@@ -98,8 +97,8 @@ def journey_readiness(s):
         ("Options chosen", round(15 * min(paths, 2) / 2), 15, f"{paths} path(s) shortlisted", "Shortlist 2 courses you'd be happy with", "explore"),
         ("Exams tracked", round(15 * min(exams, 3) / 3), 15, f"{exams} exam(s) with reminders", "Track the exams for your shortlist", "explore"),
         ("College list", round(15 * min(saved, 6) / 6), 15, f"{saved} college(s) saved", "Save 6 or more colleges: a mix of dream, target and safe", "colleges"),
-        ("Documents", round(20 * (docs_ok / len(checklist))) if checklist else 0, 20,
-         f"{docs_ok}/{len(checklist)} ready" if checklist else "Not started", "Upload the documents on your checklist; some take weeks to get", "apply"),
+        ("Documents", round(20 * vs["mandatory_ready"] / vs["mandatory_total"]) if vs["mandatory_total"] else 0, 20,
+         f"{vs['mandatory_ready']}/{vs['mandatory_total']} mandatory ready", "Upload your mandatory documents; some take weeks to get", "docs"),
         ("Forms", round(20 * (moving / len(apps))) if apps else 0, 20, f"{moving}/{len(apps)} under way" if apps else "None yet",
          "Start the next application form before its deadline", "apply"),
     ]

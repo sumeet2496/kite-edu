@@ -236,7 +236,8 @@
   <button data-tab="colleges"><span class="i">🏛️</span>Colleges</button>
   <button data-tab="prep"><span class="i">📚</span>Prep</button>
   <button data-tab="chat"><span class="i">💬</span>Ask Kite</button>
-  <button data-tab="apply"><span class="i">📝</span>Apply</button>
+  <button data-tab="docs"><span class="i">📂</span>Documents</button>
+  <button data-tab="apply"><span class="i">📝</span>Forms</button>
   <button data-tab="calendar"><span class="i">📅</span>Dates</button>
   <button data-tab="counsel"><span class="i">🎯</span>Counselling</button>
   <button data-tab="me"><span class="i">👤</span>Me</button>
@@ -372,22 +373,19 @@
     </div>
   </section>
 
-  <section id="tab-apply" class="tab hidden">
-    <div class="card"><h2>Form guides</h2>
-      <p class="muted">Step-by-step help for each application form. You do OTPs, captchas, fee payment and declarations yourself.</p>
-      <div class="row"><select id="guideExam"></select><button class="btn secondary" id="loadGuide">Open guide</button>
-        <button class="btn ghost" id="chatGuide">Walk me through it in chat</button></div>
-      <div id="guideBody" style="margin-top:12px"></div></div>
-    <div class="card"><h2>Document checklist</h2><ul class="list" id="docChecklist"></ul></div>
-    <div class="card"><h2>Upload and check a document</h2>
-      <form id="docForm">
+  <section id="tab-docs" class="tab hidden">
+    <div class="card docs-hero">
+      <div class="docs-top"><div class="ring" id="docRing"></div>
+        <div><h2 style="margin:0">Your document vault</h2><p class="muted" id="docSummary" style="margin:4px 0 0">Loading…</p></div></div>
+      <div id="docUrgent"></div>
+      <p class="muted" style="font-size:12.5px;margin-bottom:0">🔒 Files are stored encrypted in your account and kept when you log in on another device. Only you can download them. Kite checks size, format, names and dates against your forms.</p>
+    </div>
+    <div id="vault" class="vault"></div>
+    <details class="card"><summary><b>Upload with extra details</b> <span class="muted">(name and dates as printed, to check for mismatches)</span></summary>
+      <form id="docForm" style="margin-top:12px">
         <div class="grid">
-          <div><label>Document</label><select name="doc_type">
-            <option value="photo">Photo</option><option value="signature">Signature</option><option value="marksheet_10">Class 10 marksheet</option>
-            <option value="marksheet_12">Class 12 marksheet</option><option value="aadhaar">Aadhaar</option><option value="apaar">APAAR ID</option>
-            <option value="caste">Caste certificate</option><option value="caste_validity">Caste validity</option><option value="ncl">Non-creamy layer</option>
-            <option value="ews">EWS certificate</option><option value="income">Income certificate</option><option value="domicile">Domicile</option><option value="pwd">PwD/UDID</option></select></div>
-          <div><label>Check against portal</label><select name="portal" id="docPortal"></select></div>
+          <div><label>Document</label><select name="doc_type" id="docType"></select></div>
+          <div><label>Check against form</label><select name="portal" id="docPortal"></select></div>
           <div><label>Name as printed on it</label><input name="name_on_doc"></div>
           <div><label>DOB as printed (if any)</label><input name="dob_on_doc" type="date"></div>
           <div><label>Issue date</label><input name="issue_date" type="date"></div>
@@ -395,9 +393,36 @@
         </div>
         <label>File</label><input type="file" name="file" required accept="image/*,application/pdf">
         <div class="row" style="margin-top:10px"><button class="btn" type="submit">Check and save (encrypted)</button>
-          <button class="btn secondary" type="button" id="resizeBtn">Fix photo/signature size</button></div>
+          <button class="btn secondary" type="button" id="resizeBtn">Just resize a photo/signature</button></div>
       </form>
-      <div id="docResult" style="margin-top:10px"></div></div>
+      <div id="docResult" style="margin-top:10px"></div></details>
+    <input type="file" id="quickFile" accept="image/*,application/pdf" class="hidden">
+  </section>
+
+  <section id="tab-apply" class="tab hidden">
+    <div class="card"><h2>📝 Form filler</h2>
+      <p class="muted" style="margin-top:0">Every application you're tracking, with its deadline and how ready you are. Kite fills each form from your profile, form details and uploaded documents. You check every field and press submit yourself (Kite never submits, pays or types OTPs and captchas).</p>
+      <div id="formCards"></div></div>
+    <div class="card" id="detailsCard"><h2>Your form details <span class="muted" style="font-size:14px;font-weight:500">(asked once, used on every form)</span></h2>
+      <div id="profileFacts" class="facts"></div>
+      <form id="detailsForm"><div class="grid" id="detailsGrid"></div>
+        <p class="muted" style="font-size:12.5px">Kite never asks for or stores your full Aadhaar number, portal passwords or bank details.</p>
+        <div class="row"><button class="btn">Save form details</button></div></form></div>
+    <div class="card" id="extCard"><h2>⚡ Fill forms automatically (Chrome / Edge on a laptop)</h2>
+      <ol class="ext-steps">
+        <li><a class="btn secondary sm" href="/api/extension.zip" download>Download Kite Form Filler</a> and unzip it.</li>
+        <li>Open <code>chrome://extensions</code>, switch on <b>Developer mode</b>, click <b>Load unpacked</b> and choose the <code>kite-autofill</code> folder.</li>
+        <li>Click the 🪁 icon → <b>Connect to Kite</b> and paste:
+          <div class="copyrow"><span class="muted">Kite address</span><code id="extServer"></code><button class="btn ghost sm" data-copy="#extServer">Copy</button></div>
+          <div class="copyrow"><span class="muted">Extension code</span><code id="extCode"></code><button class="btn ghost sm" data-copy="#extCode">Copy</button></div></li>
+        <li>Open the official form, log in yourself, click 🪁 → <b>Fill this page</b>. Kite fills what it recognises and attaches your photo and signature at the right size. Check every orange-outlined field, then continue yourself.</li>
+      </ol>
+      <p class="muted" style="font-size:12.5px;margin-bottom:0">On a phone? Use <b>Copy answers</b> on each form above and paste field by field.</p></div>
+    <div class="card"><h2>Form guides</h2>
+      <p class="muted">Step-by-step help for each application form.</p>
+      <div class="row"><select id="guideExam"></select><button class="btn secondary" id="loadGuide">Open guide</button>
+        <button class="btn ghost" id="chatGuide">Walk me through it in chat</button></div>
+      <div id="guideBody" style="margin-top:12px"></div></div>
     <div class="card"><h2>Application tracker</h2>
       <table><thead><tr><th>Application</th><th>Status</th><th>Next deadline</th><th>No.</th></tr></thead><tbody id="appBody"></tbody></table>
       <h3>Add or update</h3>
@@ -406,7 +431,7 @@
         <select name="status"><option>planned</option><option>form_started</option><option>submitted</option><option>admit_card</option><option>appeared</option><option>result</option><option>offer</option><option>accepted</option><option>rejected</option><option>joined</option></select>
         <input name="next_deadline" type="date"><input name="application_no" placeholder="Application no.">
         <button class="btn" type="submit">Save</button></form></div>
-    <div class="card"><h2>Autofill (Chrome extension)</h2><div id="autofillBody" class="muted"></div></div>
+    <dialog id="sheetDlg" class="cmp-dlg"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0" id="sheetTitle">Answers</h2><button class="btn ghost sm" id="sheetClose">Close</button></div><div id="sheetBody"></div></dialog>
   </section>
 
   <section id="tab-calendar" class="tab hidden">
@@ -440,6 +465,8 @@
       <div class="row"><button class="btn secondary" data-ask="start mock interview">Start mock interview</button>
         <button class="btn ghost" id="voiceBtn">🎙️ Voice mock interview</button></div></div>
     <div class="card" id="accountCard"><h2>Your account</h2><div id="accountBody"></div></div>
+    <div class="card" id="dataCard"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">💾 Your saved data</h2><button class="btn secondary sm" id="exportBtn">Download all my data</button></div>
+      <p class="muted" id="dataSub"></p><div class="data-grid" id="dataGrid"></div></div>
     <div class="card hidden" id="plansCard"><h2>Plans</h2><div id="plansBody" class="grid"></div></div>
     <div class="card"><h2>Privacy</h2><p class="muted">Documents are stored encrypted. Kite stores only the last 4 digits of Aadhaar and never stores portal passwords. No ads, no tracking of children for ads.</p>
       <div class="row"><button class="btn ghost" id="deleteBtn">Delete my Kite account and data</button></div></div>
