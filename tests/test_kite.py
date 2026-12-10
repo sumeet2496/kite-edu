@@ -509,11 +509,14 @@ class API(unittest.TestCase):
         q = self.c.get("/api/next-question", headers=h).json()
         self.assertEqual(q["question"]["key"], "domicile_state")       # eligibility questions come first
         q = self.c.post("/api/answer", headers=h, json={"key": "domicile_state", "value": "Maharashtra"}).json()
-        self.assertEqual(q["question"]["key"], "category")
+        self.assertEqual(q["question"]["key"], "dob")                  # category is sensitive: never asked here
+        self.assertEqual(self.c.post("/api/answer", headers=h, json={"key": "category", "value": "SC"}).status_code, 400)
         self.assertEqual(self.c.post("/api/answer", headers=h, json={"key": "marks_10", "value": "150"}).status_code, 400)
-        self.c.post("/api/answer", headers=h, json={"key": "category", "skip": True})
+        self.c.post("/api/answer", headers=h, json={"key": "dob", "skip": True})
         q = self.c.get("/api/next-question", headers=h).json()
-        self.assertNotEqual(q["question"]["key"], "category")           # skipped: asked again next week
+        self.assertNotEqual(q["question"]["key"], "dob")                # skipped: asked again next week
+        self.c.post("/api/form-details", headers=h, json={"category": "OBC-NCL", "pwd": "0"})  # category lives on the form details
+        self.assertEqual(self.c.get("/api/form-details", headers=h).json()["category"], "OBC-NCL")
         self.c.post("/api/answer", headers=h, json={"key": "dob", "value": "2008-04-04"})
         self.c.post("/api/answer", headers=h, json={"key": "marks_10", "value": "88"})
         q = self.c.get("/api/next-question", headers=h).json()

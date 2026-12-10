@@ -23,7 +23,7 @@ def _cl(s):
 QUESTIONS = [
     ("domicile_state", "Which state are you from (your domicile)?", "Most colleges keep seats for home-state students.", "select",
      [[x, x] for x in STATES], lambda s: True, lambda s: s.get("domicile_state")),
-    ("category", "Which category do you belong to?", "Reserved seats, fee waivers and lower cut-offs depend on it.", "choice",
+    ("category", "Which category do you belong to?",  # not asked here (sensitive): set on Forms -> form details "Reserved seats, fee waivers and lower cut-offs depend on it.", "choice",
      [["GEN", "General"], ["EWS", "EWS"], ["OBC-NCL", "OBC (non-creamy)"], ["SC", "SC"], ["ST", "ST"]], lambda s: True,
      lambda s: (s.get("category") or "GEN") != "GEN" or "category" in (_prefs(s).get("asked") or [])),  # the column defaults to GEN
     ("dob", "What's your date of birth?", "Exams have age limits, and every form asks for it exactly as on your Class 10 certificate.", "date",
@@ -65,6 +65,8 @@ QUESTIONS = [
     ("first_gen", "Will you be the first in your family to go to college?", "Some scholarships and mentoring are for first-generation students.", "choice",
      [["1", "Yes"], ["0", "No"]], lambda s: True, lambda s: "first_gen" in _prefs(s).get("background", {})),
 ]
+FORM_ONLY = {"category", "pwd"}  # sensitive: only on the form details, never asked up front
+QUESTIONS = [q for q in QUESTIONS if q[0] not in FORM_ONLY]
 BY_KEY = {q[0]: q for q in QUESTIONS}
 
 

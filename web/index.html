@@ -117,7 +117,7 @@
         <div class="wz-step" data-s="1"><span>2</span><div><b>What you want</b><small>Fields and interests</small></div></div>
         <div class="wz-step" data-s="2"><span>3</span><div><b>Save your progress</b><small>So Kite remembers you</small></div></div>
       </div>
-      <p class="muted wz-note">About a minute. Kite asks for anything else (marks, category, documents) later, only when it's needed.</p>
+      <p class="muted wz-note">About a minute. Kite asks for anything else (marks, exams, documents) later, only when it's needed.</p>
     </div>
     <div class="card wz-card">
       <div class="wz-bar"><i id="wzBar"></i></div>
@@ -137,11 +137,11 @@
         </div>
 
         <div class="wpage" data-p="1">
-          <h2 id="p1Title">What are you aiming for?</h2>
-          <p class="muted" id="p1Sub">Pick any that interest you. Not sure yet? Skip it, and Kite helps you discover.</p>
-          <div class="chips big" id="goalChecks"></div>
-          <label style="margin-top:18px">What do you enjoy? <span class="muted">(optional)</span></label>
-          <div class="chips" id="interestChips"></div>
+          <h2>What do you enjoy?</h2>
+          <p class="muted">Tick everything that sounds like you. Kite uses this to suggest paths you might not have thought about.</p>
+          <div class="chips big" id="interestChips"></div>
+          <div id="goalWrap"><label style="margin-top:20px">Fields you're already considering <span class="muted">(optional)</span></label>
+          <div class="chips" id="goalChecks"></div></div>
         </div>
 
         <div class="wpage" data-p="2">
@@ -167,28 +167,48 @@
 </div>
 <!-- ================= APP ================= -->
 <div id="appShell" class="hidden">
-<header class="top">
-  <a class="brand" href="/"><svg><use href="#kite"/></svg>Kite</a>
+<header class="top appbar">
+  <a class="brand" href="/home"><svg><use href="#kite"/></svg>Kite</a>
+  <nav class="menu" id="tabs">
+    <a href="/home" data-tab="home">Home</a>
+    <div class="dd"><button type="button" class="dd-btn" data-group="explore">Explore <span class="car">▾</span></button>
+      <div class="dd-menu">
+        <a href="/explore" data-tab="explore" data-sub="careers"><span>🧭</span><div><b id="mCareers">Careers and streams</b><small>Paths that fit you</small></div></a>
+        <a href="/explore/colleges" data-tab="explore" data-sub="colleges" data-only="11"><span>🎯</span><div><b>Colleges for me</b><small>Matched to your level</small></div></a>
+        <a href="/colleges" data-tab="colleges" data-only="11"><span>🏛️</span><div><b>Search colleges</b><small>Directory of every institution</small></div></a>
+        <a href="/explore/money" data-tab="explore" data-sub="money"><span>💰</span><div><b>Scholarships and fees</b><small>Aid, loans and costs</small></div></a>
+      </div></div>
+    <div class="dd"><button type="button" class="dd-btn" data-group="prep">Prepare <span class="car">▾</span></button>
+      <div class="dd-menu">
+        <a href="/prep" data-tab="prep" data-sub="plan"><span>📚</span><div><b>Study plan</b><small>Week by week to your exam</small></div></a>
+        <a href="/prep/mocks" data-tab="prep" data-sub="mocks"><span>📈</span><div><b>Mock tests</b><small>Scores and weak areas</small></div></a>
+        <a href="/prep/tools" data-tab="prep" data-sub="tools"><span>⏱️</span><div><b>Timer and rank predictor</b><small>Study streaks, likely rank</small></div></a>
+      </div></div>
+    <div class="dd"><button type="button" class="dd-btn" data-group="apply">Apply <span class="car">▾</span></button>
+      <div class="dd-menu">
+        <a href="/dates" data-tab="calendar"><span>📅</span><div><b>My exams and dates</b><small>Every deadline, with reminders</small></div></a>
+        <a href="/forms" data-tab="apply" data-only="11"><span>📝</span><div><b>Forms</b><small>Fill applications right</small></div></a>
+        <a href="/documents" data-tab="docs"><span>📂</span><div><b>Documents</b><small>Your vault and what's due</small></div></a>
+        <a href="/counselling" data-tab="counsel" data-only="11"><span>🎯</span><div><b>Counselling</b><small>Choice lists and seats</small></div></a>
+      </div></div>
+    <a href="/ask" data-tab="chat">Ask Kite</a>
+  </nav>
   <div class="spacer"></div>
   <span id="planPill" class="pill hidden"></span>
   <span id="consentPill" class="pill warn hidden">Consent pending</span>
+  <div class="dd me-dd"><button type="button" class="avatar dd-btn" id="avatarBtn" aria-label="Your account">K</button>
+    <div class="dd-menu right">
+      <a href="/me" data-tab="me" data-sub="profile"><span>👤</span><div><b>My profile</b><small>What Kite knows about you</small></div></a>
+      <a href="/me/account" data-tab="me" data-sub="account"><span>💾</span><div><b>Account and saved data</b><small>Login, export, privacy</small></div></a>
+      <a href="/" id="menuLogout"><span>↩</span><div><b>Log out</b></div></a>
+    </div></div>
+  <button type="button" class="burger" id="burger" aria-label="Menu">☰</button>
 </header>
-<nav class="tabs" id="tabs">
-  <button data-tab="home" class="active"><span class="i">🏠</span>Home</button>
-  <button data-tab="explore"><span class="i">🧭</span>Explore</button>
-  <button data-tab="colleges"><span class="i">🏛️</span>Colleges</button>
-  <button data-tab="prep"><span class="i">📚</span>Prep</button>
-  <button data-tab="chat"><span class="i">💬</span>Ask Kite</button>
-  <button data-tab="docs"><span class="i">📂</span>Documents</button>
-  <button data-tab="apply"><span class="i">📝</span>Forms</button>
-  <button data-tab="calendar"><span class="i">📅</span>Dates</button>
-  <button data-tab="counsel"><span class="i">🎯</span>Counselling</button>
-  <button data-tab="me"><span class="i">👤</span>Me</button>
-</nav>
 <main>
   <section id="tab-home" class="tab hidden">
     <div class="hello"><div><div class="muted" id="helloSub"></div><h1 id="helloName">Hi!</h1></div>
       <button class="btn" data-ask="What should I do next?" id="askNext">Ask Kite what's next</button></div>
+    <div class="dash-tiles" id="dashTiles"></div>
     <div class="card ask-card hidden" id="askCard">
       <div class="ask-top"><span class="ask-badge">🪁 Quick question from Kite</span><span class="muted" id="askProgress"></span></div>
       <h3 id="askQ"></h3><p class="muted" id="askWhy"></p>

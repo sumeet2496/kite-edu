@@ -39,6 +39,9 @@ const STATES = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhatt
   "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
 const STREAM_GOALS = { PCM: ["engineering", "science", "design", "management"], PCB: ["medicine", "pharmacy", "science"], PCMB: ["engineering", "medicine", "pharmacy", "science"],
   Commerce: ["commerce", "management", "law"], Humanities: ["law", "liberal-arts", "design", "management"] };
+const INTERESTS = { build: "🛠️ Building and fixing things", tech: "💻 Computers and coding", numbers: "🔢 Maths and numbers", heal: "🩺 Health and caring for people",
+  research: "🔬 Experiments and finding out why", create: "🎨 Drawing, design and making", words: "✍️ Reading and writing", argue: "⚖️ Debating and arguing a point",
+  people: "🤝 Working with people", lead: "🧭 Leading a team", serve: "🇮🇳 Serving the country or society", outdoors: "🌄 Being outdoors and travelling" };
 const GOAL_ICON = { engineering: "⚙️", medicine: "🩺", pharmacy: "💊", law: "⚖️", design: "🎨", management: "📈", "liberal-arts": "📖", science: "🔭", commerce: "💼" };
 const chip = (name, value, label, type = "checkbox") => `<label class="chip"><input type="${type}" name="${name}" value="${esc(value)}"><span>${esc(label)}</span></label>`;
 function showLanding() {
@@ -52,7 +55,8 @@ async function showOnboarding(cls, push = true, stream = null) {
   $("#streamChoices").innerHTML = Object.entries(STREAM_INFO).map(([k, [i, d]]) => `<button type="button" class="choice" data-stream="${k}"><span class="ci">${i}</span><b>${k}</b><div class="muted">${d}</div></button>`).join("");
   $("#goalChecks").innerHTML = GOALS.map((g) => chip("goals", g, `${GOAL_ICON[g] || ""} ${g.replace("-", " ")}`)).join("");
   try { WMETA = WMETA || await api("/api/onboarding"); } catch (e) { WMETA = { interests: {}, goal_exams: {} }; }
-  $("#interestChips").innerHTML = Object.entries(WMETA.interests).map(([k, l]) => chip("interests", k, l)).join("");
+  const ints = Object.keys(WMETA.interests || {}).length ? WMETA.interests : INTERESTS;  // never an empty step, even offline
+  $("#interestChips").innerHTML = Object.entries(ints).map(([k, l]) => chip("interests", k, l)).join("");
   if (cls) pickClass(cls);
   setPage(0);
   if (stream) { pickClass(12); pickStream(stream); setPage(1); }
@@ -62,9 +66,7 @@ function pickClass(c) {
   $("#wClass").value = c; $$("#classChoices .choice").forEach((x) => x.classList.toggle("sel", x.dataset.class === String(c)));
   $("#streamWrap").classList.toggle("hidden", +c <= 10);
   if (+c <= 10) $("#wStream").value = "";
-  $("#p1Title").textContent = +c <= 10 ? "What do you enjoy?" : "What are you aiming for?";
-  $("#p1Sub").textContent = +c <= 10 ? "Kite uses this to suggest the stream that fits you. Pick as many as you like." : "Pick any that interest you. Not sure yet? Skip it, and Kite helps you discover.";
-  $("#goalChecks").closest(".wpage").querySelector("#goalChecks").classList.toggle("hidden", +c <= 10);
+  $("#goalWrap").classList.toggle("hidden", +c <= 10);  // Class 10: no fields yet, Kite suggests a stream from interests
 }
 function pickStream(k) {
   $("#wStream").value = k; $$("#streamChoices .choice").forEach((c) => c.classList.toggle("sel", c.dataset.stream === k));
@@ -184,6 +186,10 @@ function go(path, replace = false) {
   if (location.pathname === path) return;
   history[replace ? "replaceState" : "pushState"]({}, "", path);
 }
+function splitPath(path) {
+  const parts = path.replace(/\/+$/, "").split("/");  // "", "explore", "colleges"
+  return { base: "/" + (parts[1] || ""), sub: parts[2] || null };
+}
 function route(path, push = false) {
   if (!TOKEN) {
     if (path === "/start") return showOnboarding(null, false);
@@ -194,28 +200,33 @@ function route(path, push = false) {
   }
   const m = path.match(/^\/exam\/([\w-]+)/);
   if (m) return openExam(m[1], push);
-  openTab(PATH_TAB[path] || "home", push, !PATH_TAB[path]);
+  const { base, sub } = splitPath(path);
+  openTab(PATH_TAB[base] || "home", push, !PATH_TAB[base], sub);
 }
 window.addEventListener("popstate", () => route(location.pathname));
 document.addEventListener("click", (e) => {  // in-app links (<a href="/forms">, /exam/...) open without a page reload
   const a = e.target.closest("a[href^='/']");
   if (!a || a.target || a.hasAttribute("download") || a.getAttribute("href").startsWith("/api/") || e.metaKey || e.ctrlKey) return;
   const p = new URL(a.href).pathname;
-  if (TOKEN && (PATH_TAB[p] || p.startsWith("/exam/"))) { e.preventDefault(); route(p, true); }
+  if (a.id === "menuLogout") { e.preventDefault(); return logout(false); }
+  if (TOKEN && (PATH_TAB[splitPath(p).base] || p.startsWith("/exam/"))) { e.preventDefault(); closeMenus(); route(p, true); }
 });
 const loaders = {};
-function openTab(name, push = true, replace = false) {
+function openTab(name, push = true, replace = false, subId = null) {
   if (!$(`#tab-${name}`)) name = "home";
   $$(".tab").forEach((t) => t.classList.add("hidden"));
   $(`#tab-${name}`).classList.remove("hidden");
-  $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
-  if (push || replace) go(ROUTES[name], replace);
+  const s = showSub(name, subId);
+  $$("#tabs [data-tab], .me-dd [data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === name && (!b.dataset.sub || b.dataset.sub === s)));
+  $$(".dd").forEach((d) => d.classList.toggle("active", !!d.querySelector("a.active")));
+  const def = SUBS[name] && SUBS[name][0].id;
+  if (push || replace) go(ROUTES[name] + (s && s !== def ? "/" + s : ""), replace);
   document.title = `${TITLES[name] || "Kite"} · Kite`;
   window.scrollTo(0, 0);
   const run = { explore: ["explore", "plan", "fit"], apply: ["forms", "apps"], docs: ["docs"], counsel: ["counsel", "tickets"], me: ["profile"] }[name] || [name];
   run.forEach((l) => loaders[l] && loaders[l]().catch((e) => toast(e.message)));
 }
-$$("#tabs button").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
+
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-ask]"); if (a) { openTab("chat"); send(a.dataset.ask); } });
 
 function consentGate(el) {
@@ -332,8 +343,11 @@ loaders.calendar = async () => {
     <span class="pill ${e.confirmed ? "ok" : "warn"}">${e.confirmed ? "confirmed" : "expected"}</span><br>${esc(e.title)}
     <div class="muted"><a href="${e.source_url}" target="_blank">official source</a></div></li>`).join("") || "<li class='muted'>No upcoming dates.</li>";
   EXAMS = EXAMS.length ? EXAMS : await api("/api/exams");
-  $("#myExams").innerHTML = `<div class="row">${EXAMS.map((x) => ME.my_exams.includes(x.id)
-    ? `<a class="pill ok plain" href="/exam/${x.id}">✓ ${esc(x.name)} →</a>` : `<button class="btn ghost" data-add="${x.id}">+ ${esc(x.name)}</button>`).join("")}</div>`;
+  const rel = await relevantExams();
+  const btn = (x) => ME.my_exams.includes(x.id) ? `<a class="pill ok plain" href="/exam/${x.id}">✓ ${esc(x.name)} →</a>` : `<button class="btn ghost" data-add="${x.id}">+ ${esc(x.name)}</button>`;
+  const mine = EXAMS.filter((x) => ME.my_exams.includes(x.id) || rel.has(x.id)), others = EXAMS.filter((x) => !mine.includes(x));
+  $("#myExams").innerHTML = `<p class="muted" style="margin-top:0">Exams for ${esc((ME.goals || []).join(", ") || "your stream")}. Tracked ones have dates and reminders; open one for its full page.</p>
+    <div class="row">${mine.map(btn).join("")}</div>${others.length ? `<details style="margin-top:12px"><summary class="muted">All other exams (${others.length})</summary><div class="row" style="margin-top:8px">${others.map(btn).join("")}</div></details>` : ""}`;
   const rem = await api("/api/reminders");
   $("#remBody").innerHTML = rem.slice(0, 40).map((r) => `<li><span class="date">${esc(r.send_at.replace("T", " ").slice(0, 16))}</span> <span class="pill ${r.status === "sent" ? "ok" : ""}">${r.status}</span>
     <div class="muted">${esc(r.message.split("\n")[0])}</div>${r.status === "sent" && !r.acted_on ? `<button class="btn ghost" data-done="${r.id}">Mark done</button>` : ""}</li>`).join("") || "<li class='muted'>No reminders yet — track an exam.</li>";
@@ -368,7 +382,8 @@ async function loadDetails() {
   const p = d.profile, G = { M: "Male", F: "Female", O: "Other" };
   $("#profileFacts").innerHTML = [["Name", p.name], ["Date of birth", p.dob], ["Gender", G[p.gender] || p.gender], ["Category", p.category], ["Mobile", p.phone], ["City", p.city], ["State", p.domicile_state], ["Class 10 %", p.marks_10], ["Class 12 %", p.marks_12]]
     .map(([k, v]) => `<div><span class="muted">${k}</span><b>${v ? esc(String(v)) : '<a href="#" data-go="me">add</a>'}</b></div>`).join("") + `<div class="muted" style="grid-column:1/-1;font-size:12.5px">From your profile (edit in Me).</div>`;
-  $("#detailsGrid").innerHTML = d.fields.map((f) => `<div><label>${esc(f.label)}</label><input name="${f.key}" value="${esc(f.value || "")}" placeholder="${esc(f.placeholder || "")}" ${f.key === "pincode" ? 'inputmode="numeric" maxlength="6"' : ""} ${f.key === "email" ? 'type="email"' : ""}></div>`).join("");
+  $("#detailsGrid").innerHTML = `<div><label>Category <span class="muted">(only used on your forms)</span></label><select name="category">${[["GEN", "General"], ["EWS", "EWS"], ["OBC-NCL", "OBC (non-creamy layer)"], ["SC", "SC"], ["ST", "ST"]].map(([v, l]) => `<option value="${v}" ${v === d.category ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    <div><label>Person with disability (PwD)</label><select name="pwd"><option value="0" ${d.pwd ? "" : "selected"}>No</option><option value="1" ${d.pwd ? "selected" : ""}>Yes</option></select></div>` + d.fields.map((f) => `<div><label>${esc(f.label)}</label><input name="${f.key}" value="${esc(f.value || "")}" placeholder="${esc(f.placeholder || "")}" ${f.key === "pincode" ? 'inputmode="numeric" maxlength="6"' : ""} ${f.key === "email" ? 'type="email"' : ""}></div>`).join("");
 }
 $("#detailsForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -584,6 +599,7 @@ async function refreshMe() {
   ME = await api("/api/me");
   $("#planPill").textContent = ME.payments ? { free: "Free", pro: "Pro", counselling_pro: "Counselling Pro" }[ME.plan] : "Free"; $("#planPill").classList.remove("hidden");
   $("#consentPill").classList.toggle("hidden", ME.consent_status === "granted");
+  if (typeof personalise === "function") { personalise(); narrowForStudent(); }
 }
 async function boot(to) {
   if (resetTok && !TOKEN) { showLanding(); return openAuth("reset"); }
@@ -633,7 +649,7 @@ async function loadMyColleges() {
       <b>${esc(c.college)}</b><div class="muted">${esc(c.course)} · ${esc(c.city || "")}</div>
       <div class="muted">${c.chance ? "Kite: " + esc(chanceTxt[c.chance] || c.chance) : ""}${c.closing != null ? ` · closed at ${c.metric === "percentile" ? (+c.closing).toFixed(2) + " %ile" : Math.round(c.closing).toLocaleString("en-IN")} (${c.last_year})` : ""}${c.added_by === "kite" ? ' · <span class="pill">added by Autopilot</span>' : ""}</div>
       <div class="row mc-act"><label class="cmp-chk"><input type="checkbox" data-cmp="${c.course_id}" ${CMP.has(c.course_id) ? "checked" : ""}> compare</label><select data-bucket="${c.course_id}">${Object.entries(BUCKET).map(([k, v]) => `<option value="${k}" ${k === c.bucket ? "selected" : ""}>${v}</option>`).join("")}</select><button class="btn ghost" data-unsave="${c.course_id}">Remove</button></div></div>`).join("") || '<p class="muted">None yet</p>'}</div>`).join("")}</div>`
-    : `No colleges saved yet. Save them from <a href="#" data-go="explore">Colleges that fit you</a>, or press <b>Run now</b> and Autopilot builds a balanced list once it knows your level.`;
+    : `No colleges saved yet. Save them from <a href="/explore/colleges">Colleges for me</a>, or press <b>Run now</b> and Autopilot builds a balanced list once it knows your level.`;
 }
 async function loadFeed() {
   const f = await api("/api/activity");
@@ -676,7 +692,7 @@ loaders.home = async (skipAp) => {
   const j = await api("/api/journey");
   if (!EXAMS.length) EXAMS = await api("/api/exams");
   if (!skipAp) api("/api/autopilot").then(renderAutopilot).catch(() => {});
-  loadScores().catch(() => {}); loadFeed().catch(() => {}); loadAsk().catch(() => {});
+  loadScores().catch(() => {}); loadFeed().catch(() => {}); loadAsk().catch(() => {}); loadTiles().catch(() => {});
   $("#myCollegesCard").classList.toggle("hidden", !!j.class10);
   if (!j.class10) loadMyColleges().catch(() => {});
   const h = new Date().getHours();
@@ -700,7 +716,7 @@ loaders.home = async (skipAp) => {
   $("#homeDates").innerHTML = ev.length && j.my_exams.length ? ev.map((e) => `<li><span class="date">${fmtDate(e.end_date || e.date)}</span> ${esc(e.title)} ${e.confirmed ? "" : '<span class="pill warn">expected</span>'}</li>`).join("")
     : `<li class="muted">Track your exams to see dates here.</li>`;
 };
-document.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); openTab(TABMAP[g.dataset.go] || g.dataset.go); } });
+document.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); const v = g.dataset.go; v.includes("/") ? route("/" + v, true) : openTab(TABMAP[v] || v); } });
 
 // ---------- explore ----------
 let EXPLORE = null;
@@ -743,14 +759,21 @@ function renderExplore() {
   const groups = {};
   opts.forEach((o) => (groups[o.field] = groups[o.field] || []).push(o));
   const best = opts.filter((o) => o.match > 0).slice(0, 3);
-  $("#exBody").innerHTML = `<p class="muted">${opts.length} paths${best.length ? ` · ⭐ best fit: ${best.map((b) => esc(b.name.split(" (")[0])).join(", ")}` : ""}</p>` +
-    Object.entries(groups).map(([f, items]) => `<div class="field-h">${esc(f)}</div><div class="grid">${items.map((o) => `<div class="opt">
+  const mine = (ME && ME.stream && !q && !EX_ALL) ? opts.filter((o) => o.match > 0 || o.shortlisted) : opts;
+  const rest = opts.length - mine.length;
+  const shown = {}; mine.forEach((o) => (shown[o.field] = shown[o.field] || []).push(o));
+  $("#exBody").innerHTML = `<p class="muted">${mine.length === opts.length ? `${opts.length} paths` : `<b>${mine.length} paths that fit your goals</b>`}${best.length ? ` · ⭐ best fit: ${best.map((b) => esc(b.name.split(" (")[0])).join(", ")}` : ""}</p>` +
+    Object.entries(shown).map(([f, items]) => `<div class="field-h">${esc(f)}</div><div class="grid">${items.map((o) => `<div class="opt">
       <h4>${o.match > 0 ? "⭐ " : ""}${esc(o.name)}</h4><div class="muted">${esc(o.duration)} · ${esc(o.where)}</div>
       <div class="tags">${o.exam_names.map((e) => `<span>${esc(e.name)}</span>`).join("") || "<span>No national entrance test</span>"}</div>
       <div class="muted">Leads to: ${esc(o.careers.slice(0, 4).join(", "))}</div>${o.note ? `<div class="muted">ℹ️ ${esc(o.note)}</div>` : ""}
       <div class="row">${o.shortlisted ? `<button class="btn ghost" data-unshort="${o.id}">✓ Shortlisted</button>` : `<button class="btn secondary" data-short="${o.id}">+ Shortlist</button>`}
-      <button class="btn ghost" data-ask="Tell me about ${esc(o.name.split(" (")[0])} after 12th">Ask Kite</button></div></div>`).join("")}</div>`).join("");
+      <button class="btn ghost" data-ask="Tell me about ${esc(o.name.split(" (")[0])} after 12th">Ask Kite</button></div></div>`).join("")}</div>`).join("")
+    + (rest > 0 ? `<button class="btn ghost" id="exMore" style="margin-top:12px">Show ${rest} more paths for ${esc(EXPLORE.stream || "this stream")}</button>` : "")
+    + (EX_ALL && ME && ME.stream ? `<button class="btn ghost" id="exLess" style="margin-top:12px">Show only paths that fit my goals</button>` : "");
 }
+let EX_ALL = false;
+document.addEventListener("click", (e) => { if (e.target.id === "exMore") { EX_ALL = true; renderExplore(); } if (e.target.id === "exLess") { EX_ALL = false; renderExplore(); } });
 $("#exStream").addEventListener("change", () => loaders.explore());
 $("#exSearch").addEventListener("input", () => EXPLORE && renderExplore());
 document.addEventListener("click", async (e) => {
@@ -932,6 +955,10 @@ loaders.colleges = async () => {
     $("#dirStats").textContent = `${f.total.toLocaleString("en-IN")} institutions · ${f.ranked.toLocaleString("en-IN")} ranked · ${f.linked} with Kite cut-offs & fees`;
     $("#dirState").innerHTML = `<option value="">All states</option>` + f.states.map((s) => `<option>${esc(s.state)}</option>`).join("");
     $("#dirCats").innerHTML = `<button class="dcat on" data-cat="">All</button>` + f.categories.map((c) => `<button class="dcat" data-cat="${c.id}">${CAT_ICON[c.id] || ""} ${esc(c.label)}</button>`).join("");
+    // open on the student's own field (engineering, medical, law ...), not the whole country's list
+    const G2C = { engineering: "Engineering", medicine: "Medical", pharmacy: "Pharmacy", law: "Law", management: "Management", design: "Architecture" };
+    const cat = ((ME && ME.goals) || []).map((g) => G2C[g]).find((c) => c && f.categories.some((x) => x.id === c));
+    if (cat) { DIR.cat = cat; $$(".dcat").forEach((b) => b.classList.toggle("on", b.dataset.cat === cat)); }
   }
   await dirSearch(true);
 };
@@ -1084,6 +1111,7 @@ async function loadMyData() {
   $("#dataSub").innerHTML = d.has_login
     ? `Everything below is saved to your Kite account (<b>${esc(d.login)}</b>) in Kite's database. Log in with it on any phone or laptop and it all comes back.${d.last_update ? ` Last change: ${ago(d.last_update)}.` : ""}`
     : `Saved on this device only for now. <b>Add an email or mobile and password above</b> so you can log in anywhere and never lose it.`;
+  if (!d.live) $("#dataSub").innerHTML += `<div class="warn-note" style="margin-top:8px">🧪 This is a <b>test copy</b> running on this computer (${esc(location.host)}). Real students' data lives in the database on your live site's server, backed up every day.</div>`;
   $("#dataGrid").innerHTML = Object.entries(d.counts).map(([k, v]) => `<div class="${v ? "" : "zero"}"><b>${v}</b><span>${esc(k)}</span></div>`).join("");
 }
 $("#exportBtn").addEventListener("click", async () => {
@@ -1107,7 +1135,7 @@ async function openExam(id, push = true) {
   HUB_ID = id;
   $$(".tab").forEach((t) => t.classList.add("hidden"));
   $("#tab-exam").classList.remove("hidden");
-  $$("#tabs button").forEach((b) => b.classList.remove("active"));
+  $$("#tabs [data-tab], .me-dd [data-tab], .dd").forEach((b) => b.classList.remove("active"));
   if (push) go(`/exam/${id}`);
   window.scrollTo(0, 0);
   try { HUB = await api(`/api/exam-hub/${id}`); } catch (e) { $("#examHub").innerHTML = `<div class="card"><p>${esc(e.message)}</p><a href="/dates">See all exams →</a></div>`; return; }
@@ -1168,3 +1196,110 @@ document.addEventListener("click", async (e) => {
   if (p.dataset.prog === "submitted") { body.application_no = ($("#hubAppNo") || {}).value || ""; body.fee_paid = true; }
   try { HUB = await api(`/api/exam-hub/${HUB.exam.id}/progress`, { method: "POST", json: body }); renderHub(); toast("Progress saved ✓"); } catch (err) { toast(err.message); }
 });
+
+// ---------- sub-sections: each page is split into short sections instead of one long scroll ----------
+const SUBS = {
+  home: [{ id: "today", label: "Today", has: ["#askCard", "#apCard", "#c10Card", "#stepper", "#actions", "#dashTiles", "#helloName"] },
+    { id: "progress", label: "My progress", has: ["#scoresGrid", "#feed"] },
+    { id: "lists", label: "My lists", has: ["#homeShortlist", "#myCollegesCard"] }],
+  explore: [{ id: "careers", label: "Careers and streams", has: ["#after10Card", "#exBody"] },
+    { id: "route", label: "My route", has: ["#planBody"] },
+    { id: "colleges", label: "Colleges for me", has: ["#fitCard"], only: 11 },
+    { id: "money", label: "Scholarships and fees", has: ["#scholBody", "#loanCard"] }],
+  prep: [{ id: "plan", label: "Study plan", has: ["#prepPlan", "#sylBody"] }, { id: "mocks", label: "Mock tests", has: ["#mockBody"] },
+    { id: "tools", label: "Timer and predictor", has: [".prep-top"] }],
+  apply: [{ id: "forms", label: "My forms", has: ["#formCards"] }, { id: "details", label: "Form details", has: ["#detailsCard"] },
+    { id: "autofill", label: "Auto-fill", has: ["#extCard"] }, { id: "guides", label: "Guides", has: ["#guideBody"] }, { id: "tracker", label: "Tracker", has: ["#appBody"] }],
+  calendar: [{ id: "dates", label: "Upcoming dates", has: ["#calBody"] }, { id: "exams", label: "My exams", has: ["#myExams"] }, { id: "reminders", label: "Reminders", has: ["#remBody"] }],
+  counsel: [{ id: "modeller", label: "Choice list", has: ["#cBody"] }, { id: "expert", label: "Ask a counsellor", has: ["#ticketBody"] }],
+  me: [{ id: "profile", label: "My profile", has: ["#profileBody"] }, { id: "account", label: "Account and data", has: ["#accountCard", "#dataCard", "#plansCard"] }],
+};
+const CUR_SUB = {};
+function buildSubs() {
+  for (const [tab, subs] of Object.entries(SUBS)) {
+    const sec = $(`#tab-${tab}`); if (!sec) continue;
+    const kids = [...sec.children].filter((k) => !k.classList.contains("subnav") && k.tagName !== "DIALOG" && k.tagName !== "INPUT");
+    kids.forEach((k) => {
+      const hit = subs.find((sb) => sb.has.some((sel) => k.matches(sel) || k.querySelector(sel)));
+      k.dataset.subOf = hit ? hit.id : subs[subs.length - 1].id;  // anything unlisted goes with the last section
+    });
+    const nav = document.createElement("div"); nav.className = "subnav";
+    nav.innerHTML = subs.map((sb) => `<a href="${ROUTES[tab]}${sb === subs[0] ? "" : "/" + sb.id}" data-subnav="${sb.id}" ${sb.only ? `data-only="${sb.only}"` : ""}>${esc(sb.label)}</a>`).join("");
+    sec.prepend(nav);
+  }
+}
+function showSub(tab, want) {
+  const subs = SUBS[tab]; if (!subs) return null;
+  const ok = (sb) => !sb.only || (ME && (ME.class_level || 12) >= sb.only);
+  const pick = subs.find((sb) => sb.id === want && ok(sb)) || subs.find(ok);
+  CUR_SUB[tab] = pick.id;
+  const sec = $(`#tab-${tab}`);
+  [...sec.children].forEach((k) => { if (k.dataset.subOf) k.classList.toggle("sub-hidden", k.dataset.subOf !== pick.id); });
+  $$(".subnav a", sec).forEach((a) => a.classList.toggle("on", a.dataset.subnav === pick.id));
+  return pick.id;
+}
+buildSubs();
+
+// ---------- menus ----------
+function closeMenus() { $$(".dd").forEach((d) => d.classList.remove("open")); $("#tabs").classList.remove("open"); }
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".dd-btn");
+  if (b) { const d = b.closest(".dd"), was = d.classList.contains("open"); closeMenus(); if (was) return; d.classList.add("open"); if (window.innerWidth < 900 && d.closest("#tabs")) $("#tabs").classList.add("open"); return; }
+  if (e.target.closest("#burger")) { const o = !$("#tabs").classList.contains("open"); closeMenus(); $("#tabs").classList.toggle("open", o); return; }
+  if (!e.target.closest(".dd-menu")) closeMenus();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenus(); });
+
+// ---------- show each student only what fits them ----------
+function personalise() {
+  if (!ME) return;
+  const cl = ME.class_level || 12;
+  $$("[data-only]").forEach((el) => el.classList.toggle("hidden", cl < +el.dataset.only));
+  $("#avatarBtn").textContent = (ME.name || "K").trim()[0].toUpperCase();
+  $("#mCareers").textContent = cl <= 10 ? "Streams after Class 10" : `Careers for ${ME.stream || "you"}`;
+}
+
+// ---------- dashboard: the numbers that matter, at a glance ----------
+async function loadTiles() {
+  const [d, sc, vault, forms] = await Promise.all([api("/api/dashboard"), api("/api/scores").catch(() => null),
+    api("/api/vault").catch(() => null), api("/api/forms").catch(() => null)]);
+  const ten = (ME.class_level || 12) <= 10;
+  const t = [];
+  if (d.next) t.push({ big: d.next.days <= 0 ? "Today" : d.next.days, unit: d.next.days > 0 ? "days" : "", label: d.next.title, sub: d.next.exam + (d.next.confirmed ? "" : " · expected"), href: `/exam/${d.next.exam_id}`, hot: d.next.days <= 14 });
+  else t.push({ big: "–", label: ten ? "Track an olympiad or polytechnic exam" : "Track an exam to see deadlines", href: "/dates" });
+  if (sc && sc.prep) t.push({ big: sc.prep.score, unit: "/100", label: "Prep level", sub: sc.prep.band, href: "/home/progress" });
+  if (sc) t.push({ big: sc.readiness.score, unit: "/100", label: ten ? "Class 10 readiness" : "Journey readiness", sub: sc.readiness.band, href: "/home/progress" });
+  if (vault) t.push({ big: `${vault.summary.mandatory_ready}/${vault.summary.mandatory_total}`, label: "Documents ready", sub: vault.summary.urgent ? `${vault.summary.urgent} urgent` : "Mandatory ones", href: "/documents", hot: vault.summary.urgent > 0 });
+  if (!ten && forms && forms.forms.length) { const f = forms.forms[0]; t.push({ big: f.percent + "%", label: `${f.exam} form ready`, sub: f.deadline ? `closes in ${f.deadline.days} days` : "", href: "/forms" }); }
+  if (!ten) t.push({ big: d.saved_colleges, label: "Colleges in my list", sub: `${d.exams} exam(s) tracked`, href: "/home/lists" });
+  $("#dashTiles").innerHTML = t.map((x) => `<a class="tile ${x.hot ? "hot" : ""}" href="${x.href}"><div class="tv"><b>${esc(String(x.big))}</b>${x.unit ? `<span>${x.unit}</span>` : ""}</div><div class="tl">${esc(x.label)}</div>${x.sub ? `<div class="ts">${esc(x.sub)}</div>` : ""}</a>`).join("");
+}
+
+// ---------- relevant exams for this student (goals + class) ----------
+let _REL = null;
+async function relevantExams() {
+  if (_REL && _REL.key === JSON.stringify([ME.goals, ME.class_level])) return _REL.set;
+  const meta = WMETA || (WMETA = await api("/api/onboarding").catch(() => ({ goal_exams: {} })));
+  const goals = (ME.goals && ME.goals.length) ? ME.goals : (STREAM_GOALS[ME.stream] || []);
+  const set = new Set();
+  goals.forEach((g) => (meta.goal_exams[g] || []).forEach((e) => set.add(e.id)));
+  if ((ME.class_level || 12) <= 10) ["nsejs", "ioqm", "ap-polycet", "ts-polycet", "jeecup", "dcece", "mh-poly"].forEach((e) => set.add(e));
+  _REL = { key: JSON.stringify([ME.goals, ME.class_level]), set };
+  return set;
+}
+// predictor and counselling only offer the student's own exams and routes
+const GOAL_PREDICT = { engineering: ["jee-main", "jee-advanced", "mht-cet"], science: ["jee-main", "jee-advanced"], medicine: ["neet-ug"], pharmacy: ["neet-ug", "mht-cet"], law: ["clat"], design: ["jee-main"] };
+const GOAL_ROUTES = { engineering: ["JoSAA", "MHT-CET CAP"], science: ["JoSAA"], medicine: ["MCC"], pharmacy: ["MCC", "MHT-CET CAP"], law: ["CLAT"], commerce: ["CSAS"], management: ["CSAS"], "liberal-arts": ["CSAS"], design: ["CSAS"] };
+function narrowSelect(sel, allowed) {
+  if (!sel || !allowed.size) return;
+  [...sel.options].forEach((o) => { o.hidden = !allowed.has(o.value || o.text); o.disabled = o.hidden; });
+  if (sel.selectedOptions[0]?.hidden) { const first = [...sel.options].find((o) => !o.hidden); if (first) sel.value = first.value || first.text; }
+}
+function narrowForStudent() {
+  if (!ME) return;
+  const goals = (ME.goals && ME.goals.length) ? ME.goals : (STREAM_GOALS[ME.stream] || []);
+  const pe = new Set(goals.flatMap((g) => GOAL_PREDICT[g] || [])), rt = new Set(goals.flatMap((g) => GOAL_ROUTES[g] || []));
+  $$("#tab-prep .p-exam").forEach((s) => narrowSelect(s, pe));
+  narrowSelect($("#cRoute"), rt);
+  narrowSelect($("#cExam"), new Set([...pe, ...(rt.has("CSAS") ? ["cuet-ug"] : [])]));
+}

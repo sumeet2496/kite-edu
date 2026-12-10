@@ -321,7 +321,7 @@ def my_data(s=Depends(me)):
     counts = {LABELS[t]: db.q1(f"SELECT COUNT(*) n FROM {t} WHERE student_id=?", (s["id"],))["n"] for t in LABELS}
     last = db.q1("SELECT MAX(created_at) t FROM activity WHERE student_id=?", (s["id"],))["t"]
     return {"counts": counts, "last_update": last, "since": s.get("created_at"), "has_login": bool(s.get("password_hash")),
-            "login": s.get("email") or s.get("phone")}
+            "login": s.get("email") or s.get("phone"), "live": PRODUCTION}
 
 
 @app.get("/api/me/export")
@@ -825,6 +825,22 @@ async def exam_progress(exam_id: str, req: Request, s=Depends(consented)):
     return features.exam_hub(tools.get_student(s["id"]), exam_id)
 
 
+@app.get("/api/dashboard")
+def dashboard(s=Depends(me)):
+    """Headline numbers for the student's own dashboard."""
+    today = dt.date.today()
+    nxt = db.q1("""SELECT ev.title, ev.kind, COALESCE(ev.end_date, ev.date) d, ev.confirmed, e.name exam, e.id exam_id
+                   FROM exam_events ev JOIN exams e ON e.id=ev.exam_id JOIN student_exams se ON se.exam_id=ev.exam_id AND se.student_id=?
+                   WHERE COALESCE(ev.end_date, ev.date) >= ? ORDER BY d LIMIT 1""", (s["id"], today.isoformat()))
+    if nxt:
+        nxt["days"] = (dt.date.fromisoformat(nxt["d"]) - today).days
+        nxt["confirmed"] = bool(nxt["confirmed"])
+    one = lambda sql: db.q1(sql, (s["id"],))["n"]  # noqa: E731
+    return {"next": nxt, "exams": one("SELECT COUNT(*) n FROM student_exams WHERE student_id=?"),
+            "saved_colleges": one("SELECT COUNT(*) n FROM saved_colleges WHERE student_id=?"),
+            "shortlist": one("SELECT COUNT(*) n FROM shortlist WHERE student_id=?")}
+
+
 @app.get("/api/next-question")
 def next_question(s=Depends(me)):
     """Kite asks one short question at a time instead of a long sign-up form."""
@@ -862,6 +878,7 @@ def doc_vault(s=Depends(consented)):
 def get_form_details(s=Depends(me)):
     cur = autofill.form_details(s)
     return {"fields": [{"key": k, "label": label, "placeholder": ph, "value": cur.get(k, "")} for k, label, ph in autofill.FORM_DETAILS],
+            "category": s.get("category") or "GEN", "pwd": bool(s.get("pwd")),
             "profile": {"name": s.get("name"), "dob": s.get("dob"), "gender": s.get("gender"), "category": s.get("category"),
                         "phone": s.get("phone"), "city": s.get("city"), "domicile_state": s.get("domicile_state"),
                         "marks_10": s.get("marks_10"), "marks_12": s.get("marks_12")}}
@@ -874,7 +891,12 @@ async def save_form_details(req: Request, s=Depends(me)):
     clean = {k: str(v).strip()[:200] for k, v in (b or {}).items() if k in allowed and v is not None}
     if clean.get("pincode") and not re.fullmatch(r"\d{6}", clean["pincode"]):
         raise HTTPException(400, "PIN code should be 6 digits.")
-    tools.update_profile_fields(s["id"], {"prefs": {"form": {**autofill.form_details(s), **clean}}})
+    cols = {}
+    if b.get("category") in ("GEN", "EWS", "OBC-NCL", "SC", "ST"):
+        cols["category"] = b["category"]
+    if b.get("pwd") in ("0", "1", 0, 1, True, False):
+        cols["pwd"] = 1 if str(b["pwd"]) in ("1", "True") else 0
+    tools.update_profile_fields(s["id"], {**cols, "prefs": {"form": {**autofill.form_details(s), **clean}}})
     readiness.activity(s["id"], "Updated your form details (used to fill every application)", "apply", "forms")
     return {"ok": True}
 
@@ -1269,6 +1291,10 @@ def index():
 PAGES = ["home", "explore", "colleges", "prep", "ask", "documents", "forms", "dates", "counselling", "me", "start", "login"]
 for _p in PAGES:
     app.add_api_route(f"/{_p}", index, include_in_schema=False, methods=["GET"])
+
+
+for _p in ("home", "explore", "prep", "forms", "dates", "counselling", "me"):
+    app.add_api_route(f"/{_p}/{{section}}", index, include_in_schema=False, methods=["GET"])
 
 
 @app.get("/exam/{exam_id}", include_in_schema=False)

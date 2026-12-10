@@ -444,6 +444,66 @@ def load_mcc(force=False):
     return n
 
 
+CITY_ALIAS = {"bengaluru": "Bangalore", "bangalore urban": "Bangalore", "bangalore rural": "Bangalore", "mysuru": "Mysore",
+              "belagavi": "Belgaum", "kalaburagi": "Gulbarga", "tumakuru": "Tumkur", "shivamogga": "Shimoga", "mangaluru": "Mangalore",
+              "hubballi": "Hubli", "ballari": "Bellary", "vijayapura": "Bijapur", "davanagere": "Davangere"}
+
+
+def _clean_place(p, state):
+    p = re.sub(r"[-\d.\s]+$", "", re.sub(r"\s*-\s*\d.*$", "", (p or "").strip())).strip()
+    if not p or p.lower() in (state.lower(), "india"):
+        return None
+    return CITY_ALIAS.get(p.lower(), p.title())
+
+
+def load_state(fname, exam_id, route, prefix, quota="HS", goal="engineering", metric="rank"):
+    """Official state-counselling closing ranks from a file in kite/data:
+    {year, round, state, source, rows:[{code, college, place, branch, category, closing}]}.
+    Colleges are matched to Kite's directory by name within the state, otherwise added with id <prefix><code>."""
+    f = DATA / fname
+    if not f.exists():
+        return 0
+    d = json.loads(f.read_text())
+    src, year, state, rnd = d["source"], d["year"], d["state"], d.get("round") or 1
+    have = db.q1("SELECT COUNT(*) AS n FROM cutoffs WHERE source_url=? AND year=?", (src, year))["n"]
+    if have:
+        return have
+    with db.tx() as c:
+        kite = {institutes.norm(k["name"]): k["id"] for k in c.execute("SELECT id, name FROM colleges WHERE state=?", (state,)).fetchall()}
+        cmap, cache, n = {}, {}, 0
+        for r in d["rows"]:
+            if r["code"] not in cmap:
+                name = _clean(r["college"])
+                cid = kite.get(institutes.norm(name))
+                if not cid:
+                    cid = f"{prefix}{r['code'].lower()}"
+                    if not c.execute("SELECT 1 FROM colleges WHERE id=?", (cid,)).fetchone():
+                        c.execute("INSERT INTO colleges(id,name,city,state,type,website) VALUES (?,?,?,?,?,?)",
+                                  (cid, name, _clean_place(r.get("place"), state), state, "Engineering", src))
+                cmap[r["code"]] = cid
+            cid = cmap[r["code"]]
+            branch = re.sub(r"\bDa Ta\b", "Data", r["branch"]).replace("Engg", "Engineering")
+            key = (cid, branch)
+            if key not in cache:
+                name = branch if branch.lower().startswith(("b.", "bachelor")) else f"B.E. {branch}"
+                row = next((x for x in c.execute("SELECT id, name FROM courses WHERE college_id=? AND exam_id=?", (cid, exam_id)).fetchall()
+                            if _norm_prog(x["name"]) == _norm_prog(name)), None)
+                cache[key] = row["id"] if row else c.execute(
+                    "INSERT INTO courses(college_id,name,goal,route,exam_id,metric) VALUES (?,?,?,?,?,?)",
+                    (cid, name, goal, route, exam_id, metric)).lastrowid
+            q, rd = r.get("quota") or quota, r.get("round") or rnd
+            if c.execute("SELECT 1 FROM cutoffs WHERE course_id=? AND year=? AND round=? AND category=? AND quota=? AND source_url=?",
+                         (cache[key], year, rd, r["category"], q, src)).fetchone():
+                continue  # the same branch listed twice in the source file: keep the first
+            c.execute("""INSERT INTO cutoffs(course_id,year,round,category,quota,gender_pool,closing_rank,source_url,is_sample)
+                         VALUES (?,?,?,?,?,'Gender-Neutral',?,?,0)""", (cache[key], year, rd, r["category"], q, r["closing"], src))
+            n += 1
+    institutes.load(force=True)
+    return n
+
+
 def load_all():
     return {"josaa": load_josaa(), "mhtcet": load_mhtcet(),
-            "mhtcet_pharmacy": load_mhtcet(fname="mhtcet_pharmacy.json", goal="pharmacy"), "mcc": load_mcc()}
+            "mhtcet_pharmacy": load_mhtcet(fname="mhtcet_pharmacy.json", goal="pharmacy"), "mcc": load_mcc(),
+            "kcet": load_state("kcet_2026.json", "kcet", "KCET (KEA)", "ka-"),
+            "wbjee": load_state("wbjee_2026.json", "wbjee", "WBJEE (WBJEEB)", "wb-")}
