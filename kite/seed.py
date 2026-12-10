@@ -495,11 +495,11 @@ def seed_more():
             c.execute("""INSERT OR IGNORE INTO scholarships(id,name,provider,amount,eligibility,eligibility_text,deadline,confirmed,official_url)
                          VALUES (?,?,?,?,?,?,?,0,?)""", (sid, name, prov, amt, json.dumps(rule), text, dl, url))
         from . import exams_more as em
-        for (eid, name, body, cat, url, fee, elig, docs) in em.EXAMS:
+        for (eid, name, body, cat, url, fee, elig, docs) in EXAMS + em.EXAMS:  # older databases get exams added since they were made
             c.execute("""INSERT OR IGNORE INTO exams(id,name,body,category,official_url,fee,eligibility_summary,documents,photo_spec,verified_by,is_sample)
                          VALUES (?,?,?,?,?,?,?,?,?,?,1)""",
                       (eid, name, body, cat, url, fee, elig, json.dumps(docs), json.dumps(PHOTO_STD), "seed"))
-        for (tt, tid, rule, expl, src) in em.RULES:
+        for (tt, tid, rule, expl, src) in EXTRA_RULES + em.RULES:
             if not c.execute("SELECT 1 FROM eligibility_rules WHERE target_type=? AND target_id=?", (tt, tid)).fetchone():
                 c.execute("INSERT INTO eligibility_rules(target_type,target_id,rule,explanation,source_url) VALUES (?,?,?,?,?)",
                           (tt, tid, json.dumps(rule), expl, src))
