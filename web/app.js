@@ -822,7 +822,7 @@ function renderExplore() {
       <div class="tags">${o.exam_names.map((e) => `<span>${esc(e.name)}</span>`).join("") || "<span>No national entrance test</span>"}</div>
       <div class="muted">Leads to: ${esc(o.careers.slice(0, 4).join(", "))}</div>${o.note ? `<div class="muted">ℹ️ ${esc(o.note)}</div>` : ""}
       <div class="row">${o.shortlisted ? `<button class="btn ghost" data-unshort="${o.id}">✓ Shortlisted</button>` : `<button class="btn secondary" data-short="${o.id}">+ Shortlist</button>`}
-      <button class="btn ghost" data-ask="Tell me about ${esc(o.name.split(" (")[0])} after 12th">Ask Kite</button></div></div>`).join("")}</div>`).join("")
+      <button class="btn ghost" data-cpath="${o.id}">5-year path</button><button class="btn ghost" data-ask="Tell me about ${esc(o.name.split(" (")[0])} after 12th">Ask Kite</button></div></div>`).join("")}</div>`).join("")
     + (rest > 0 ? `<button class="btn ghost" id="exMore" style="margin-top:12px">Show ${rest} more paths for ${esc(EXPLORE.stream || "this stream")}</button>` : "")
     + (EX_ALL && ME && ME.stream ? `<button class="btn ghost" id="exLess" style="margin-top:12px">Show only paths that fit my goals</button>` : "");
 }
@@ -1482,7 +1482,7 @@ function flowPanel(p) {
     case "shortlist": {
       const card = (o) => `<div class="fl-opt ${o.shortlisted ? "on" : ""}" data-name="${esc((o.name + " " + o.field + " " + o.careers.join(" ")).toLowerCase())}"><b>${o.fit ? "⭐ " : ""}${esc(o.name)}</b><div class="muted">${esc(o.duration)} · ${esc(o.careers.join(", "))}</div>
         ${o.exams.length ? `<div class="tags">${o.exams.map((e) => `<span>${esc(e)}</span>`).join("")}</div>` : ""}
-        <button class="btn sm ${o.shortlisted ? "ghost" : "secondary"}" data-fshort="${o.id}" data-on="${o.shortlisted ? 1 : 0}">${o.shortlisted ? "✓ Shortlisted" : "+ Shortlist"}</button></div>`;
+        <div class="row" style="margin:0;gap:6px"><button class="btn sm ${o.shortlisted ? "ghost" : "secondary"}" data-fshort="${o.id}" data-on="${o.shortlisted ? 1 : 0}">${o.shortlisted ? "✓ Shortlisted" : "+ Shortlist"}</button><button class="btn sm ghost" data-cpath="${o.id}">5-year path</button></div></div>`;
       const first = p.options.slice(0, 8), rest = p.options.slice(8);
       return `<p class="muted" style="margin:0 0 8px">Shortlist as many courses as you like. ⭐ = fits what you told Kite. <b>${p.count} shortlisted.</b></p>
         <input id="flSearch" placeholder="Search courses: law, design, pilot, CA…" style="margin-bottom:10px">
@@ -1615,3 +1615,18 @@ document.addEventListener("input", (e) => {
   if (q) $("#flMore")?.classList.remove("hidden");
   $$("#flowCard .fl-opt[data-name]").forEach((c) => c.classList.toggle("hidden", !!q && !c.dataset.name.includes(q)));
 });
+
+// ---------- 5-year career path for a course ----------
+document.body.appendChild($("#cpDlg"));
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-cpath]"); if (!b) return;
+  try {
+    const c = await api(`/api/career-path/${b.dataset.cpath}`);
+    $("#cpTitle").textContent = `${c.name.split(" (")[0]}: your next 5 years`;
+    $("#cpBody").innerHTML = `<ol class="cpath">${c.years.map((y) => `<li class="cp-${y.phase === "Studying" ? "study" : "work"}"><span class="cp-y">Year ${y.year}</span>
+      <div><span class="pill ${y.phase === "Studying" ? "" : "ok"}">${esc(y.phase)}</span><b>${esc(y.title)}</b><div class="muted">${esc(y.detail)}</div></div></li>`).join("")}</ol>
+      <p class="muted" style="font-size:12.5px;margin-bottom:0">${esc(c.note)}</p>`;
+    $("#cpDlg").showModal();
+  } catch (err) { toast(err.message); }
+});
+$("#cpClose").addEventListener("click", () => $("#cpDlg").close());

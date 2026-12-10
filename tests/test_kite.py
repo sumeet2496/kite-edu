@@ -709,6 +709,19 @@ class API(unittest.TestCase):
         self.assertNotIn("kcet", self.c.get("/api/me", headers=h).json()["my_exams"])
         db.ex("DELETE FROM exam_events WHERE title='Planb test exam'")
 
+    def test_quiz_ranks_for_logged_in_students_and_career_paths(self):
+        r = self.c.post("/api/signup", json={"name": "Quiz Test", "dob": "2008-01-01", "class_level": 12, "stream": "PCM",
+                                              "login": "quiz.test@example.com", "password": "quiz-pass-12"})
+        h = {"x-kite-token": r.json()["token"]}          # a session token (the kind every logged-in student has)
+        quiz = self.c.get("/api/explore", headers=h).json()["quiz"]
+        self.c.post("/api/explore/quiz", headers=h, json={"answers": [q["answers"][0] for q in quiz]})
+        opts = self.c.get("/api/explore", headers=h).json()["options"]
+        self.assertTrue(any(o["match"] > 0 for o in opts))  # the quiz answers now rank the courses
+        cp = self.c.get("/api/career-path/btech").json()
+        self.assertEqual([y["year"] for y in cp["years"]], [1, 2, 3, 4, 5])
+        self.assertEqual(cp["years"][4]["phase"], "First job or next study")
+        self.assertEqual(self.c.get("/api/career-path/nope").status_code, 404)
+
     def test_institute_directory(self):
         f = self.c.get("/api/institutes/facets").json()
         self.assertGreater(f["total"], 7000)

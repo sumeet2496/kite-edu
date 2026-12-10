@@ -24,7 +24,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from . import accounts, after10, backup, experts, features, flow, profiling, readiness, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
+from . import accounts, after10, backup, careers, experts, features, flow, profiling, readiness, agent, autofill, calibre, official_cutoffs, catalog, cms, institutes, journey, prep, counselling, db, documents, llm, payments, reminders, rules, seed, students, tools, whatsapp  # noqa: E402
 
 import logging  # noqa: E402
 import time  # noqa: E402
@@ -394,7 +394,7 @@ def get_journey(s=Depends(me)):
 
 @app.get("/api/explore")
 def explore(stream: str = None, x_kite_token: str = Header(None)):
-    s = students.student_by_token(x_kite_token)
+    s = accounts.student_for_session(x_kite_token) or students.student_by_token(x_kite_token)  # session or legacy token
     tags = db.jload(s.get("interests"), []) if s else []
     goals = db.jload(s.get("goals"), []) if s else []
     stream = stream or (s or {}).get("stream")
@@ -877,6 +877,15 @@ def _autopilot_after_change(s):
         autopilot.run(s["id"])
     except Exception:
         log.exception("autopilot after change failed")
+
+
+@app.get("/api/career-path/{path_id}")
+def career_path(path_id: str):
+    """Where a course leads over the next 5 years from joining (public)."""
+    out = careers.path_for(path_id)
+    if not out:
+        raise HTTPException(404, "Unknown course")
+    return out
 
 
 @app.get("/api/plan-b")
