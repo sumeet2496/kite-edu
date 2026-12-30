@@ -131,5 +131,12 @@ $("#simForm").addEventListener("submit", async (e) => {
 $("#simOutbox").addEventListener("click", async () => { try { const rows = await api(`/api/admin/outbox?phone=${encodeURIComponent($("#simPhone").value)}`); $("#simLog").innerHTML = rows.reverse().map((r) => `<div class="bubble k">${esc(r.body || r.text || JSON.stringify(r))}</div>`).join("") || "<p class='muted'>Empty.</p>"; } catch (e) { toast(e.message); } });
 if (TOK) open_("metrics");
 </script>
+
+<!-- Vercel Speed Insights -->
+<script>
+  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
+
 </body>
 </html>
