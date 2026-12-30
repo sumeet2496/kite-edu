@@ -23,17 +23,17 @@ For a real deployment with persistent SQLite data, use `deploy/PYTHONANYWHERE.md
 
 ### Current setup (project `kite-edu`)
 
-The Vercel project `kite-edu` uses the standalone Phase 1 build in `kite-phase1/` as its **Root Directory**. Vercel detects FastAPI from `kite-phase1/requirements.txt` and serves `kite-phase1/app.py` with zero configuration, so the root `vercel.json` does not apply.
+The Vercel project `kite-edu` deploys the repository root with zero configuration. Vercel detects FastAPI from `requirements.txt` and loads the top-level `app` object from `app.py`, which re-exports `api/index.py`. The root `vercel.json` only sets the function duration and the files to exclude from the bundle.
 
-- Set **Settings -> Build & Deployment -> Root Directory** to `kite-phase1`.
-- Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (or `SUPABASE_ANON_KEY`) to turn on browser sync. These are optional: without them the site falls back to localStorage.
-- Production URL: https://kite-edu-tawny.vercel.app (the `kite-edu` project alias).
+- Keep **Settings -> Build & Deployment -> Root Directory** empty (Auto).
+- Push to `main` to deploy. Production alias: https://kite-edu-tawny.vercel.app
+- `KITE_AUTH_BACKEND=supabase` and the Supabase keys are required for production, see the variable list below.
 
-### Full app on the repo root (optional)
+### Setup steps
 
 1. Push this repository to GitHub.
 2. Import the repository in Vercel with an empty Root Directory.
-3. Vercel detects `vercel.json` and builds `api/index.py` with `@vercel/python` (including `web/` and `kite/data/`).
+3. Vercel reads `requirements.txt`, `vercel.json` and `app.py`, and serves the FastAPI app from `api/index.py`.
 4. Add these environment variables in the Vercel project settings:
    - `KITE_ADMIN_TOKEN` (a long random secret, 24+ chars)
    - `KITE_VAULT_KEY` (a Fernet key)
@@ -74,6 +74,7 @@ Notes:
 ## Files added
 
 - `api/index.py` - Vercel entry point exporting the FastAPI `app`.
+- `app.py` - root entrypoint that re-exports `api.index:app` for Vercel's FastAPI preset.
 - `vercel.json` - build, includeFiles and route configuration.
 - `requirements-vercel.txt` - Python dependencies for Vercel (no temporalio).
 - `supabase/schema.sql` - complete Supabase tables, indexes and RLS policies.

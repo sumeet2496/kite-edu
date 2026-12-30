@@ -1,16 +1,9 @@
 {
-  "version": 2,
-  "builds": [
-    {
-      "src": "api/index.py",
-      "use": "@vercel/python",
-      "config": {
-        "includeFiles": "{web/**,kite/data/**}"
-      }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{tests/**,__MACOSX/**,Education-Agent/**,.venv/**,.venv-win/**,.git/**,.freebuff/**,data/**,deploy/**,handover/**,kite-phase1/**,kite-phase1.zip,extension/**,temporal/**,scripts/**,supabase/**,Dockerfile,*.md,*.zip}"
     }
-  ],
-  "routes": [
-    { "src": "/(.*)", "dest": "api/index.py" }
-  ],
-  "installCommand": "pip install -r requirements-vercel.txt"
+  }
 }
