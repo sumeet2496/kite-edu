@@ -186,7 +186,6 @@ def exam_hub(student, exam_id):
     docs = {d["doc_type"]: d for d in db.q("""SELECT id, doc_type, filename, created_at FROM documents WHERE student_id=? AND doc_type IN (?,?,?)
                                               ORDER BY id""", (sid, f"confirmation_{exam_id}", f"admit_{exam_id}", f"scorecard_{exam_id}"))}
     admit_ev = next((x for x in events if x["kind"] == "admit_card"), None)
-    plan = prep.current_plan(sid, exam_id)
     mocks = prep.mock_summary(sid, exam_id)
     prediction = None
     if exam_id in PREDICT_EXAMS and mocks.get("latest_percent") is not None:
@@ -206,7 +205,7 @@ def exam_hub(student, exam_id):
         "form": autofill.readiness(student, exam_id) if tracked else None,
         "admit_card": {"event": admit_ev, "uploaded": docs.get(f"admit_{exam_id}"), "download_from": e["official_url"]},
         "confirmation": docs.get(f"confirmation_{exam_id}"), "scorecard": docs.get(f"scorecard_{exam_id}"),
-        "prep": {"plan": bool(plan), "completion": (plan or {}).get("completion"), "mocks": len(mocks["tests"]),
+        "prep": {"mocks": len(mocks["tests"]),
                  "latest_percent": mocks.get("latest_percent"), "trend": mocks.get("trend")},
         "prediction": prediction, "routes": routes, "colleges": colleges, "notices": notices,
     }
@@ -241,11 +240,10 @@ def chat_suggestions(student):
         if "medicine" in goals:
             col.insert(1, "Which government medical colleges can I get?")
         groups.append({"icon": "🏛️", "title": "Colleges and counselling", "prompts": col})
-        groups.append({"icon": "📚", "title": "Preparation", "prompts": ["Make my study plan", f"I scored 150/300 in my {exams[0]['name'] if exams else 'JEE Main'} mock",
-                                                                       "How do I improve my weak subjects?"]})
+        groups.append({"icon": "📚", "title": "Preparation", "prompts": [f"I scored 150/300 in my {exams[0]['name'] if exams else 'JEE Main'} mock",
+                                                                       "How do I improve my weak subjects?", "Show my syllabus"]})
     if student.get("consent_status") == "granted":
         missing = [i for i in documents.vault(student)["items"] if i["mandatory"] and i["status"] == "missing"][:2]
         if missing:
             groups.append({"icon": "📂", "title": "Documents", "prompts": [f"How do I get my {m['label'].lower()}?" for m in missing] + ["Check my documents"]})
-    groups.append({"icon": "🎤", "title": "Coach", "prompts": ["Start a mock interview", "Give feedback on my essay", "Scholarships for me"]})
     return {"groups": groups}

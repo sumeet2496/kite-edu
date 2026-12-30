@@ -3,3 +3,4 @@ a2wsgi
 pillow
 python-multipart
 cryptography
+certifi

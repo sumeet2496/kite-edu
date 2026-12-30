@@ -1,10 +1,9 @@
-"""Exam preparation companion: syllabus map, a week-by-week study plan fitted to the
-days left, mock-test tracking with weak-area detection, and free official resources.
+"""Exam preparation companion: syllabus maps, mock-test tracking with weak-area
+detection, and free official resources.
 Syllabus outlines follow the NCERT-based official syllabi; the official bulletin is the
 final word on what's in an exam."""
 import datetime as dt
 import json
-import math
 
 from . import db
 
@@ -93,11 +92,6 @@ def syllabus(exam_id):
             + "Outline based on the official syllabus. Check the year's information bulletin for exact topics and weightage."}
 
 
-def next_exam_date(exam_id):
-    r = db.q1("SELECT MIN(date) AS d FROM exam_events WHERE exam_id=? AND kind='exam' AND date>=?", (exam_id, dt.date.today().isoformat()))
-    return r["d"] if r and r["d"] else None
-
-
 def merged_syllabus(exam_ids):
     """One syllabus for several exams: each subject once, topics merged without repeats, and which exams need it."""
     syl, need = {}, {}
@@ -110,112 +104,6 @@ def merged_syllabus(exam_ids):
                     cur.append(t)
             need.setdefault(subj, []).append(names.get(e, e))
     return syl, need
-
-
-def build_combined(student_id, exam_ids, hours_per_day=4, strong=None, weak=None, carry_progress=False):
-    """ONE plan for all the student's exams (that's how students actually study): shared subjects once,
-    exam-specific parts (e.g. CLAT legal reasoning) added, timed to the earliest exam."""
-    exam_ids = [e for e in exam_ids if e in SYLLABUS]
-    if not exam_ids:
-        raise ValueError("None of your exams has a syllabus outline yet")
-    if len(exam_ids) == 1:
-        return build_plan(student_id, exam_ids[0], None, hours_per_day, strong, weak, carry_progress=carry_progress)
-    syl, need = merged_syllabus(exam_ids)
-    dates = sorted(d for d in (next_exam_date(e) for e in exam_ids) if d)
-    return build_plan(student_id, "combined", dates[0] if dates else None, hours_per_day, strong, weak, syl=syl,
-                      extra={"exams": exam_ids, "subject_exams": need}, carry_progress=carry_progress)
-
-
-def build_plan(student_id, exam_id, exam_date=None, hours_per_day=4, strong=None, weak=None, syl=None, extra=None, carry_progress=False):
-    """Week-by-week plan: ~65% learning, ~20% revision, last ~15% full mocks + analysis.
-    Weak subjects/topics get more time; strong ones less."""
-    syl = syl or SYLLABUS.get(exam_id)
-    if not syl:
-        raise ValueError(f"No syllabus outline for {exam_id} yet")
-    old = current_plan(student_id) if carry_progress else None
-    today = dt.date.today()
-    exam_date = exam_date or (next_exam_date(exam_id) if exam_id != "combined" else None) or (today + dt.timedelta(days=120)).isoformat()
-    days = max(14, (dt.date.fromisoformat(exam_date) - today).days)
-    weeks = max(2, days // 7)
-    learn_w = max(1, round(weeks * 0.65))
-    rev_w = max(1, round(weeks * 0.2))
-    mock_w = max(1, weeks - learn_w - rev_w)
-    weak = [w.lower() for w in (weak or [])]
-    strong = [x.lower() for x in (strong or [])]
-    topics = []
-    # interleave subjects (one topic from each in turn) so every week covers all subjects
-    longest = max(len(ts) for ts in syl.values())
-    order = [(subj, ts[i]) for i in range(longest) for subj, ts in syl.items() if i < len(ts)]
-    for subj, t in order:
-        if True:
-            w = 1.0
-            if any(k in subj.lower() or k in t.lower() for k in weak):
-                w = 1.6
-            if any(k in subj.lower() or k in t.lower() for k in strong):
-                w = 0.6
-            topics.append((subj, t, w))
-    total_w = sum(t[2] for t in topics)
-    per_week = total_w / learn_w
-    plan, wk, acc, cur = [], 1, 0.0, []
-    for subj, t, w in topics:
-        cur.append({"subject": subj, "topic": t, "hours": round(w / total_w * learn_w * 7 * hours_per_day * 0.8, 1)})
-        acc += w
-        if acc >= per_week * wk and wk < learn_w:
-            plan.append({"week": wk, "phase": "Learn", "topics": cur, "mock": wk % 2 == 0})
-            cur, wk = [], wk + 1
-    if cur:
-        plan.append({"week": wk, "phase": "Learn", "topics": cur, "mock": True})
-        wk += 1
-    for i in range(rev_w):
-        plan.append({"week": wk, "phase": "Revise", "topics": [{"subject": s, "topic": f"Revise all {s} — formulas, NCERT, mistakes notebook", "hours": None}
-                                                               for s in syl], "mock": True})
-        wk += 1
-    for i in range(mock_w):
-        plan.append({"week": wk, "phase": "Mock tests", "topics": [{"subject": "All", "topic": "2–3 full-length timed mocks + analysis of every mistake", "hours": None}], "mock": True})
-        wk += 1
-    start = today
-    for p in plan:
-        p["starts"] = (start + dt.timedelta(weeks=p["week"] - 1)).isoformat()
-    daily = {"hours_per_day": hours_per_day,
-             "routine": ["New topic (theory + NCERT) — 40%", "Practice questions — 40%", "Revision of last week + mistakes notebook — 20%"],
-             "weekly": "One timed mock or sectional test every 1–2 weeks; analyse every wrong answer before moving on."}
-    data = {"exam_id": exam_id, "exam_date": exam_date, "weeks": len(plan), "days_left": days, "daily": daily, "plan": plan,
-            "resources": RESOURCES["common"] + [r for e in ((extra or {}).get("exams") or [exam_id]) for r in RESOURCES.get(e, [])],
-            "weak": weak or [], **(extra or {})}
-    progress = {}
-    if old:  # a rebalanced plan keeps the topics already ticked off
-        topics_now = {t["topic"] for w in plan for t in w["topics"]}
-        progress = {k: v for k, v in (old.get("progress") or {}).items() if v and k in topics_now}
-    pid = db.ex("INSERT INTO study_plans(student_id, exam_id, exam_date, hours_per_day, plan, progress) VALUES (?,?,?,?,?,?)",
-                (student_id, exam_id, exam_date, hours_per_day, json.dumps(data), json.dumps(progress)))
-    data["id"] = pid
-    return data
-
-
-def current_plan(student_id, exam_id=None):
-    sql = "SELECT * FROM study_plans WHERE student_id=?" + (" AND exam_id=?" if exam_id else "") + " ORDER BY id DESC LIMIT 1"
-    r = db.q1(sql, (student_id, exam_id) if exam_id else (student_id,))
-    if not r:
-        return None
-    data = db.jload(r["plan"], {})
-    data["id"] = r["id"]
-    data["progress"] = db.jload(r["progress"], {})
-    today = dt.date.today().isoformat()
-    data["this_week"] = next((p for p in reversed(data.get("plan", [])) if p["starts"] <= today), (data.get("plan") or [None])[0])
-    done = sum(1 for v in data["progress"].values() if v)
-    total = sum(len(p["topics"]) for p in data.get("plan", []) if p["phase"] == "Learn")
-    data["completion"] = round(done / total, 2) if total else 0
-    return data
-
-
-def mark_topic(student_id, plan_id, topic, done=True):
-    r = db.q1("SELECT progress FROM study_plans WHERE id=? AND student_id=?", (plan_id, student_id))
-    if not r:
-        raise ValueError("plan not found")
-    prog = db.jload(r["progress"], {})
-    prog[topic] = bool(done)
-    db.ex("UPDATE study_plans SET progress=? WHERE id=?", (json.dumps(prog), plan_id))
-    return prog
 
 
 def log_mock(student_id, exam_id, score, max_score, subject_scores=None, taken_on=None, notes=None):
@@ -252,4 +140,60 @@ def mock_summary(student_id, exam_id=None):
                        "Log subject-wise scores to see your weak areas.")}
 
 
-NOTES = _load_more()  # every exam's outline is available to syllabus views and study plans
+def official_cutoffs(student, exam_ids, matches=None, limit=40):
+    """Return sourced, non-sample cut-offs for the student's exam choices."""
+    from . import calibre, rules
+    exams = set(exam_ids)
+    if not exams:
+        return []
+    if matches is None:
+        matches = rules.college_matches(student, limit=None, include_unrated=True)
+    match_by_course = {m["course_id"]: m for m in matches if m["exam_id"] in exams}
+    marks = ",".join("?" for _ in exams)
+    courses = db.q(f"""SELECT c.id, c.name, c.exam_id, c.metric, co.name AS college, co.state
+                       FROM courses c JOIN colleges co ON co.id=c.college_id
+                       WHERE c.exam_id IN ({marks}) AND c.metric!='holistic'
+                       ORDER BY c.exam_id, co.name, c.name""", tuple(sorted(exams)))
+    rows = []
+    category = student.get("category") or "GEN"
+    for course in courses:
+        years = db.q("SELECT DISTINCT year FROM cutoffs WHERE course_id=? ORDER BY year DESC", (course["id"],))
+        chosen = None
+        for year_row in years:
+            year, cuts = rules.last_year_cutoffs(course["id"], category, year=year_row["year"],
+                                                 home_state=student.get("domicile_state") == course["state"],
+                                                 female_ok=student.get("gender") == "F")
+            official = [r for r in cuts if not r.get("is_sample") and r.get("source_url") and r.get("closing_rank") is not None]
+            vs_general = False
+            if not official and category != "GEN":
+                year, cuts = rules.last_year_cutoffs(course["id"], "GEN", year=year_row["year"],
+                                                     home_state=student.get("domicile_state") == course["state"],
+                                                     female_ok=student.get("gender") == "F")
+                official = [r for r in cuts if not r.get("is_sample") and r.get("source_url") and r.get("closing_rank") is not None]
+                vs_general = bool(official)
+            if official:
+                chosen = (year, official)
+                break
+        if not chosen:
+            continue
+        year, cuts = chosen
+        first, last = cuts[0], cuts[-1]
+        comparison = match_by_course.get(course["id"])
+        if comparison and comparison.get("chance") != "unknown":
+            chance, comparable = comparison["chance"], comparison.get("your_value") is not None
+        else:
+            estimate = calibre.value_for(student, course["exam_id"], course["metric"], crl=vs_general)
+            chance = rules.chance_band(course["metric"], estimate[1], last["closing_rank"], first["closing_rank"]) if estimate else "unknown"
+            comparable = estimate is not None
+        rows.append({
+            "exam_id": course["exam_id"], "college": course["college"], "course": course["name"],
+            "metric": course["metric"], "closing": last["closing_rank"], "year": year,
+            "round": last["round"], "quota": last["quota"], "chance": chance,
+            "comparable": comparable, "source_url": last["source_url"],
+        })
+        if len(rows) >= limit:
+            break
+    return rows[:limit]
+
+
+NOTES = _load_more()  # every exam's outline is available to syllabus and preparation views

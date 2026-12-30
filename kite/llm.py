@@ -1,15 +1,25 @@
 """Optional language layer (Google Gemini over REST). Kite's own agent engine decides
 what to do and fetches every fact from the verified database; the LLM only turns those
-facts into a natural reply and gives essay feedback. If GEMINI_API_KEY is missing or a
+facts into a natural reply. If GEMINI_API_KEY is missing or a
 call fails, callers fall back to the engine's own deterministic replies.
 
 The key is read from the environment (.env), never from code."""
 import json
 import os
+import ssl
 import urllib.error
 import urllib.request
 
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+
+def _ssl_context():
+    """Use certifi's CA bundle when available (fixes bare Python installs with no system certs)."""
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def fast_model():
@@ -24,7 +34,7 @@ def available():
     return bool(os.environ.get("GEMINI_API_KEY")) and os.environ.get("KITE_LLM", "on") != "off"
 
 
-def generate(system, user, model=None, temperature=0.3, max_tokens=2048, history=None, timeout=40):
+def generate(system, user, model=None, temperature=0.3, max_tokens=2048, history=None, timeout=40, response_json=False):
     """Returns text, or None on any failure (callers must have a fallback)."""
     if not available():
         return None
@@ -32,12 +42,15 @@ def generate(system, user, model=None, temperature=0.3, max_tokens=2048, history
     for h in history or []:
         contents.append({"role": "model" if h["role"] == "assistant" else "user", "parts": [{"text": h["content"]}]})
     contents.append({"role": "user", "parts": [{"text": user}]})
+    generation = {"temperature": temperature, "maxOutputTokens": max_tokens}
+    if response_json:
+        generation["responseMimeType"] = "application/json"  # ask Gemini for valid JSON only
     body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": contents,
-            "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens}}
+            "generationConfig": generation}
     req = urllib.request.Request(API.format(model=model or fast_model()), data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=timeout, context=_ssl_context()) as r:
             data = json.loads(r.read())
     except (urllib.error.URLError, TimeoutError, ValueError) as e:
         _log(f"gemini error: {e}")

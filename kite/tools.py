@@ -15,7 +15,8 @@ def get_student(student_id):
 
 
 def public_profile(s):
-    hidden = {"token", "parent_token", "consent_token", "password_hash"}
+    hidden = {"token", "parent_token", "consent_token", "password_hash", "supabase_uid",
+              "_supabase_uid", "_supabase_access_token"}
     out = {k: v for k, v in s.items() if k not in hidden}
     out["has_login"] = bool(s.get("password_hash"))
     for k in ("goals", "scores", "subjects", "interests", "prefs"):
@@ -199,10 +200,6 @@ def t_shortlist(sid, path_id, **_):
     return {"shortlisted": catalog.PATH_BY_ID[path_id]["name"], "exams": catalog.PATH_BY_ID[path_id]["exams"]}
 
 
-def t_study_plan(sid, exam_id, hours_per_day=4, weak=None, strong=None, **_):
-    return prep.build_plan(sid, exam_id, None, hours_per_day, strong, weak)
-
-
 def t_log_mock(sid, exam_id, score, max_score, subject_scores=None, **_):
     return prep.log_mock(sid, exam_id, score, max_score, subject_scores)
 
@@ -238,7 +235,6 @@ REGISTRY = {
                             "next_deadline": {"type": "string"}, "notes": {"type": "string"}, "fee_paid": {"type": "integer"}}),
     "explore_options": (t_explore_options, "All paths after Class 12 open to a stream, ranked by the student's interests.", {"stream": {"type": "string"}}),
     "shortlist": (t_shortlist, "Add a path (from explore_options) to the student's shortlist.", {"path_id": {"type": "string"}}),
-    "study_plan": (t_study_plan, "Build a week-by-week study plan for an exam.", {"exam_id": {"type": "string"}, "hours_per_day": {"type": "number"}}),
     "log_mock": (t_log_mock, "Log a mock test score.", {"exam_id": {"type": "string"}, "score": {"type": "number"}, "max_score": {"type": "number"}}),
     "hand_to_expert": (t_hand_to_expert, "Pass the conversation to a human Kite counsellor (hard cases, money decisions, counselling list review).",
                        {"reason": {"type": "string"}, "summary": {"type": "string"}, "choice_list_id": {"type": "integer"}}),
@@ -246,7 +242,7 @@ REGISTRY = {
 
 REQUIRED = {"update_profile": ["fields"], "add_exam": ["exam_id"], "set_reminder": ["text", "date"], "get_form_guide": ["exam_id"],
             "prepare_autofill": ["portal_id"], "model_counselling": ["route"], "search_notices": ["query"],
-            "update_application": ["target"], "shortlist": ["path_id"], "study_plan": ["exam_id"], "log_mock": ["exam_id", "score", "max_score"], "hand_to_expert": ["reason", "summary"]}
+            "update_application": ["target"], "shortlist": ["path_id"], "log_mock": ["exam_id", "score", "max_score"], "hand_to_expert": ["reason", "summary"]}
 
 PROFILE_FREE = {"search_notices", "get_calendar", "get_form_guide"}  # usable before parental consent
 

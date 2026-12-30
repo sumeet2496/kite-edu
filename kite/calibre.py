@@ -195,7 +195,7 @@ def estimate(student, exam_id):
                       (student["id"], next((t for t, ex in TRACK_EXAMS.items() if exam_id in ex), "")))
         if not d:
             return {"exam_id": exam_id, "label": m["label"], "basis": None, "confidence": None,
-                    "note": f"Log a full {m['label']} mock score or take Kite's 10-minute diagnostic to see colleges that fit you."}
+                    "note": f"Log a full {m['label']} mock score to see colleges that fit you."}
         frac = d["score"] / d["max_score"] if d["max_score"] else 0
         # A basic test can't tell a 99.9 from a 97 percentile, so it tops out modestly (all correct ~ 45% of
         # the paper). Only real mocks can lift a student into IIT/AIIMS territory.
@@ -234,7 +234,7 @@ def summary(student):
     from .rules import GOAL_EXAMS
     goals = db.jload(student.get("goals"), []) or []
     mine = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (student["id"],))]
-    exams = [e for e in mine if e in MODELS] or [e for g in goals for e in GOAL_EXAMS.get(g, []) if e in MODELS]
+    exams = [e for e in mine if e in MODELS]
     if not exams:
         exams = TRACK_EXAMS[diagnostic_track(student)]
     seen = []

@@ -3,7 +3,7 @@ in the order it actually needs the answers (eligibility first, then matching, th
 explains why. Skipped questions come back after a week."""
 import datetime as dt
 
-from . import db, rules, tools
+from . import catalog, db, rules, tools
 
 STATES = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand",
           "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan",
@@ -42,7 +42,7 @@ QUESTIONS = [
      None, lambda s: _cl(s) >= 12, lambda s: s.get("marks_12") is not None),
     ("gender", "How do you identify?", "Some seats and fee waivers are for girls; forms ask for it.", "choice",
      [["F", "Female"], ["M", "Male"], ["T", "Transgender"], ["O", "Prefer not to say"]], lambda s: True, lambda s: s.get("gender")),
-    ("study_hours", "How many hours a day can you give to preparation?", "Kite fits your study plan to it.", "choice",
+    ("study_hours", "How many hours a day can you give to preparation?", "Kite uses this for your preparation preferences.", "choice",
      [["2", "Up to 2"], ["4", "3–4"], ["6", "5–6"], ["8", "7+"]], lambda s: _cl(s) >= 11, lambda s: _prefs(s).get("study_hours")),
     ("branches", "Which engineering branches would you like?", "Autopilot builds your college list from them.", "multi",
      "branches", lambda s: "engineering" in (db.jload(s.get("goals"), []) or []), lambda s: _prefs(s).get("branches")),
@@ -70,12 +70,77 @@ QUESTIONS = [q for q in QUESTIONS if q[0] not in FORM_ONLY]
 BY_KEY = {q[0]: q for q in QUESTIONS}
 
 
+STAGE_LABELS = {
+    "exploring_colleges": "Exploring courses and colleges",
+    "colleges_selected": "Selecting colleges",
+    "studying": "Preparing for entrance exams",
+    "mocks": "Taking mock exams",
+    "exploring_other_courses": "Want to explore other course options",
+    "revising": "Revising for exams",
+    "given": "Exam given / waiting for result",
+    "counselling": "Result received / counselling",
+}
+
+STAGE_QUESTIONS = {
+    "exploring_colleges": [
+        ("stage_college_search_progress", "Where are you in exploring colleges?", "This keeps your college search stage up to date.", "choice",
+         [["starting", "Just starting to explore"], ["comparing", "Comparing options"], ["shortlisting", "Building a shortlist"], ["decided", "I know which colleges I want"]]),
+        ("stage_college_priority", "What matters most in your college search?", "Kite uses this to keep your next steps relevant.", "choice",
+         [["course", "The course or branch"], ["location", "Location"], ["fees", "Fees and scholarships"], ["eligibility", "Eligibility and cut-offs"]]),
+    ],
+    "colleges_selected": [
+        ("stage_college_shortlist_status", "What is the status of your college shortlist?", "You can keep exploring or move on whenever you are ready.", "choice",
+         [["exploring", "Still comparing and adding colleges"], ["ready", "My shortlist is ready"]]),
+    ],
+    "studying": [
+        ("stage_prep_progress", "How far along are you in preparing for your entrance exams?", "This is your own estimate of preparation progress.", "choice",
+         [["starting", "Just getting started"], ["quarter", "About a quarter of the way"], ["half", "About halfway"], ["mostly", "Most of the way"], ["complete", "Finished my first round of preparation"]]),
+        ("stage_study_schedule", "How consistent is your current study schedule?", "Kite uses this to calibrate your preparation progress.", "choice",
+         [["low", "A few days each week"], ["medium", "Most weekdays"], ["high", "Daily and consistent"]]),
+        ("stage_subjects", "Which subjects or sections need the most work?", "This calibrates where to focus your attention.", "text", None),
+    ],
+    "mocks": [],
+    "exploring_other_courses": [],
+    "revising": [
+        ("stage_revision_scope", "How much of the syllabus have you revised?", "This gives Kite a realistic revision-stage estimate.", "choice",
+         [["quarter", "About one quarter"], ["half", "About half"], ["most", "Most of it"], ["done", "Revision is complete"]]),
+        ("stage_revision_confidence", "How confident do you feel on difficult topics?", "This helps calibrate the final stage.", "choice",
+         [["low", "Not confident"], ["medium", "Somewhat confident"], ["high", "Confident"]]),
+    ],
+    "given": [
+        ("stage_exam_result", "What is your current result status?", "This calibrates progress after the exam.", "choice",
+         [["waiting", "Waiting for result"], ["result", "Have my score or rank"], ["counselling", "Moving to counselling"]]),
+        ("stage_next_plan", "What are you preparing for next?", "This keeps the next stage specific.", "choice",
+         [["counselling", "College counselling"], ["other_exam", "Another entrance exam"], ["break", "Taking a break before the next step"]]),
+    ],
+    "counselling": [
+        ("stage_counselling_status", "Where are you in the counselling process?", "This helps Kite show the next relevant admissions steps.", "choice",
+         [["registration", "Registering for counselling"], ["choices", "Filling or editing college choices"], ["allotment", "Waiting for or reviewing allotment"]]),
+        ("stage_counselling_next", "What is the next thing you need to do?", "Kite can help you keep track of the next step.", "choice",
+         [["documents", "Prepare or verify documents"], ["choices", "Finalize my choice list"], ["fees", "Pay or confirm a seat"], ["unknown", "I am not sure yet"]]),
+    ],
+}
+
+STAGE_BY_KEY = {q[0]: q for qs in STAGE_QUESTIONS.values() for q in qs}
+
+STAGE_PROFILE_KEYS = {
+    "exploring_colleges": {"domicile_state", "marks_10", "marks_12"},
+    "colleges_selected": {"domicile_state", "dob", "marks_10", "marks_12", "board"},
+    "studying": {"marks_12", "study_hours"},
+    "mocks": set(),
+    "exploring_other_courses": set(),
+    "revising": {"study_hours"},
+    "given": set(),
+    "counselling": {"domicile_state", "dob", "marks_10", "marks_12", "board"},
+}
+
+
 def _goal_exams(s):
     goals = db.jload(s.get("goals"), []) or list(rules.GOAL_EXAMS)[:3]
     ids = []
     for g in goals:
         for e in rules.GOAL_EXAMS.get(g, [])[:8]:
-            if e not in ids:
+            if e not in catalog.EXCLUDED_EXAMS and e not in ids:
                 ids.append(e)
     return ids
 
@@ -90,11 +155,28 @@ def _options(s, opts):
     return opts
 
 
+def _profile_questions(s):
+    stage = _prefs(s).get("stage")
+    keys = STAGE_PROFILE_KEYS.get(stage)
+    if keys is None:
+        return QUESTIONS
+    return [q for q in QUESTIONS if q[0] in keys]
+
+
 def pending(s):
     skipped = _prefs(s).get("skipped") or {}
     week_ago = (dt.date.today() - dt.timedelta(days=7)).isoformat()
     out = []
-    for key, q, why, typ, opts, applies, answered in QUESTIONS:
+    stage = _prefs(s).get("stage")
+    stage_answers = (_prefs(s).get("stage_answers") or {})
+    for key, question, why, typ, opts in STAGE_QUESTIONS.get(stage, []):
+        if stage_answers.get(key) is not None:
+            continue
+        if skipped.get(key, "") > week_ago:
+            continue
+        out.append({"key": key, "question": question, "why": why, "type": typ, "options": opts or []})
+    profile_questions = _profile_questions(s)
+    for key, q, why, typ, opts, applies, answered in profile_questions:
         try:
             if not applies(s) or answered(s):
                 continue
@@ -108,8 +190,15 @@ def pending(s):
 
 def next_question(s):
     p = pending(s)
-    total = sum(1 for q in QUESTIONS if _safe(q[5], s))
-    done = sum(1 for q in QUESTIONS if _safe(q[5], s) and _safe(q[6], s))
+    stage = _prefs(s).get("stage")
+    stage_answers = (_prefs(s).get("stage_answers") or {})
+    stage_total = len(STAGE_QUESTIONS.get(stage, []))
+    stage_done = sum(1 for q in STAGE_QUESTIONS.get(stage, []) if stage_answers.get(q[0]) is not None)
+    profile_questions = _profile_questions(s)
+    total = sum(1 for q in profile_questions if _safe(q[5], s))
+    done = sum(1 for q in profile_questions if _safe(q[5], s) and _safe(q[6], s))
+    total += stage_total
+    done += stage_done
     return {"question": p[0] if p else None, "remaining": len(p), "complete": round(100 * done / total) if total else 100}
 
 
@@ -122,6 +211,14 @@ def _safe(fn, s):
 
 def answer(s, key, value):
     """Save one answer to the right place. Returns the field label for the activity feed."""
+    if key in STAGE_BY_KEY:
+        if value in (None, ""):
+            raise ValueError("Please choose or type an answer (or press Skip).")
+        prefs = _prefs(s)
+        stage_answers = dict(prefs.get("stage_answers") or {})
+        stage_answers[key] = value
+        tools.update_profile_fields(s["id"], {"prefs": {"stage_answers": stage_answers}})
+        return STAGE_BY_KEY[key][1]
     if key not in BY_KEY:
         raise ValueError("unknown question")
     sid = s["id"]

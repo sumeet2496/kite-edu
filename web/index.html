@@ -3,113 +3,134 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Kite · From Class 10 to college</title>
-  <meta name="description" content="Kite takes Indian students from Class 10 to college: every option after 12th, exam and college planning, study plans, forms, documents, counselling — on the web and WhatsApp.">
-  <meta name="theme-color" content="#fbf8f3">
+  <title>Kite · Discover what you could become</title>
+  <meta name="description" content="Your future deserves more than one possibility. Explore careers, courses, and routes that fit what you enjoy.">
+  <meta name="theme-color" content="#F4F7FA">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=kite-v88">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><symbol id="kite" viewBox="0 0 64 64"><defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><path d="M32 4 54 28 32 52 10 28Z" fill="url(#kg)"/><path d="M32 4v48M10 28h44" stroke="#fff" stroke-width="2.5"/><path d="M32 4 54 28H32Z" fill="#38bdf8" opacity=".85"/><path d="M32 52c-3 4 3 6 0 10" stroke="#6366f1" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol></svg>
 
 <!-- ================= LANDING ================= -->
 <div id="landing" class="hidden">
-  <header class="top"><a class="brand" href="/"><svg><use href="#kite"/></svg>Kite</a><div class="spacer"></div>
-    <button class="btn ghost" data-login>Log in</button><a class="btn" href="/start" data-start>Start free</a></header>
+  <header class="top"><a class="brand" href="/" aria-label="Kite home">Kite<span class="brand-period">.</span></a>
+    <nav class="landing-nav" aria-label="Main navigation"><a href="#career-discovery">Explore careers</a><a href="#pathways">How to get there</a></nav><div class="spacer"></div>
+    <button class="btn ghost" data-login>Log in</button><a class="btn" href="/start" data-start>Start exploring</a></header>
   <div class="landing">
-    <section class="hero">
-      <div>
-        <span class="pill">Free for every student in India · Class 10 to college</span>
-        <h1>From Class 10 to <em>college</em>. One place, the whole way.</h1>
-        <p class="lead">Pick a stream that fits you, find colleges that match your level, prepare, fill every form right and get through counselling. Kite stays with you at every step.</p>
-        <div class="stage-pick">
-          <span class="muted">I'm in</span>
-          <button class="stage" data-start data-stream="10">🎒 Class 10</button>
-          <button class="stage" data-start data-cls="12">📘 Class 11–12</button>
-          <button class="stage" data-start data-cls="13">🔁 Drop year</button>
-        </div>
-        <div class="trust"><span>✅ Every date and cut-off linked to the official source</span><span>🔒 Private, no ads</span><span>💬 English, हिंदी, मराठी</span></div>
+    <section class="hero editorial-hero">
+      <div class="hero-copy">
+        <span class="eyebrow">CLASS 11/12? YOUR FUTURE IS YOURS TO EXPLORE.</span>
+        <h1>Discover what you could <em>become.</em></h1>
+        <h2 class="hero-answer">Your future deserves <em>more than one possibility.</em></h2>
+        <p class="lead">There's a world of careers waiting to be explored. Find what excites you, understand your options, and create a future that feels like yours.</p>
+        <div class="cta"><a class="btn lg" href="/start" data-start>Start exploring <span aria-hidden="true">↘</span></a>
+          <a class="btn secondary lg" href="#real-stories">See possibilities</a></div>
+        <p class="hero-note">No pressure to pick a future today. Just follow a curiosity.</p>
       </div>
-      <div class="hero-art">
-        <div class="phone">
-          <div class="b u">I'm in Class 10. Science or Commerce?</div>
-          <div class="b k">🧭 You enjoy maths and building things, and maths feels easy for you, so <b>Science (PCM)</b> fits best. It opens the widest range of paths after 12th. Commerce with Maths is a strong second.</div>
-          <div class="b u">I got 92 percentile in my JEE Main mock</div>
-          <div class="b k">🎯 That puts you near NIT and IIIT cut-offs. 40 colleges are a target for you, matched against official 2026 cut-offs.</div>
-        </div>
-      </div>
+      <aside class="career-board" aria-label="Careers to explore">
+        <div class="career-board-head"><span class="eyebrow">A FEW "WAIT, THAT'S A REAL JOB?" MOMENTS</span>
+          <h2>Careers you didn't know were a thing.</h2>
+          <p>Tap one. See what you could study and where it might take you.</p></div>
+        <div id="heroCareerSpotlights" class="hero-career-list"><p class="catalog-status">Finding career ideas…</p></div>
+        <div class="career-board-foot"><span>More to discover</span><a href="#career-discovery">See more <span aria-hidden="true">↗</span></a></div>
+      </aside>
     </section>
 
-    <div class="stats-strip" id="statsStrip">
-      <div><b data-stat="colleges_with_cutoffs">1,500+</b><span>colleges with real cut-offs</span></div>
-      <div><b data-stat="cutoffs">29,000+</b><span>official cut-off figures</span></div>
-      <div><b data-stat="institutions">7,500+</b><span>institutions in the directory</span></div>
-      <div><b data-stat="careers">45+</b><span>careers and courses explained</span></div>
-      <div><b data-stat="exams">40+</b><span>entrance exams tracked</span></div>
-    </div>
+    <section class="world-section" aria-labelledby="world-title">
+      <div class="section-intro"><span class="eyebrow">01 / THERE'S MORE TO EXPLORE</span>
+        <h2 class="section-title" id="world-title">JEE. NEET. What else is out there?</h2>
+        <p class="muted">There's a lot beyond the two paths you hear about most. Explore fields from design and media to finance and science, and see what catches your eye.</p></div>
+      <div id="worldIndustries" class="world-industries" aria-label="Career fields"></div>
+    </section>
 
-    <h2 class="section-title" id="how">Everything you need, in one place</h2>
-    <p class="muted">No more ten tabs, three coaching WhatsApp groups and a cousin's advice. Kite brings it together and keeps it personal.</p>
-    <div class="feature-grid">
-      <div class="feat"><span class="fi">🧭</span><b>Stream and career finder</b><span>A 1-minute quiz plus your subjects and goals, mapped to every option after 10th and 12th.</span></div>
-      <div class="feat"><span class="fi">🎯</span><b>Colleges at your level</b><span>Log a mock or take a 10-minute test. Kite shows targets, reaches and safe bets, not just famous names.</span></div>
-      <div class="feat"><span class="fi">📊</span><b>Real cut-offs</b><span>JoSAA, MCC (NEET) and MHT-CET CAP closing ranks from the official 2026 results.</span></div>
-      <div class="feat"><span class="fi">⏰</span><b>Never miss a date</b><span>Every exam's registration, admit card, exam and result dates, with reminders on WhatsApp.</span></div>
-      <div class="feat"><span class="fi">📚</span><b>Study plan and mocks</b><span>A week-by-week plan fitted to the days left. Track mocks and see your weak areas.</span></div>
-      <div class="feat"><span class="fi">📝</span><b>Forms without mistakes</b><span>Step-by-step guides, photo and signature resizing, document checks and an autofill helper.</span></div>
-      <div class="feat"><span class="fi">🗂️</span><b>Counselling made simple</b><span>Choice lists built from past cut-offs, with freeze, float and slide explained.</span></div>
-      <div class="feat"><span class="fi">💰</span><b>Scholarships and fees</b><span>Scholarships you qualify for, fee waivers and loans, matched to your family's situation.</span></div>
-      <div class="feat"><span class="fi">💬</span><b>Ask Kite, any time</b><span>Questions about exams, colleges or careers answered in plain language, day or night.</span></div>
-    </div>
+    <section id="interest-explorer" class="interest-section" aria-labelledby="interest-title">
+      <div class="section-intro"><span class="eyebrow">02 / START WITH YOU</span>
+        <h2 class="section-title" id="interest-title">What are you into?</h2>
+        <p class="muted">Pick things you enjoy, even if they don't sound like a career yet. See where they could lead.</p></div>
+      <div id="publicInterestFilters" class="interest-filters" aria-label="Filter careers by interest"></div>
+    </section>
 
-    <h2 class="section-title">One journey, from Class 10 to college</h2>
-    <p class="muted">Kite knows where you are and shows the one thing to do next.</p>
-    <div class="journey-strip">
-      <div class="jcard"><div class="n">1</div><b>Choose a stream</b><span class="muted">Science, Commerce, Humanities, diploma or ITI, matched to you.</span></div>
-      <div class="jcard"><div class="n">2</div><b>Discover careers</b><span class="muted">Every course after 12th for your stream, and where it leads.</span></div>
-      <div class="jcard"><div class="n">3</div><b>Pick exams and colleges</b><span class="muted">Eligibility from official rules and colleges at your level.</span></div>
-      <div class="jcard"><div class="n">4</div><b>Prepare</b><span class="muted">A study plan fitted to the days left, plus mock tracking.</span></div>
-      <div class="jcard"><div class="n">5</div><b>Apply</b><span class="muted">Forms, documents and fees done right and on time.</span></div>
-      <div class="jcard"><div class="n">6</div><b>Counselling</b><span class="muted">JoSAA, MCC, CAP, CSAS and CLAT choice lists.</span></div>
-      <div class="jcard"><div class="n">7</div><b>Join college</b><span class="muted">Seat acceptance, verification, hostel and scholarships.</span></div>
-    </div>
+    <section id="career-discovery" class="career-discovery" aria-labelledby="career-title">
+      <div class="section-intro"><span class="eyebrow">03 / MEET A NEW POSSIBILITY</span>
+        <h2 class="section-title" id="career-title">Meet careers you never knew were options.</h2>
+        <p class="muted">Search by career, course or field. Tap a card to see what you could study and how to start.</p></div>
+      <div class="career-controls" role="search">
+        <label class="sr-only" for="publicCareerSearch">Search careers and courses</label>
+        <input id="publicCareerSearch" type="search" placeholder="Search a career, course or field…" autocomplete="off">
+        <label class="sr-only" for="publicCareerField">Filter by field</label><select id="publicCareerField"><option value="">All fields</option></select>
+        <label class="sr-only" for="publicCareerStream">Filter by study stream</label><select id="publicCareerStream"><option value="">Any study stream</option></select>
+        <button class="btn ghost" type="button" id="clearCareerFilters">Clear filters</button>
+      </div>
+      <p class="catalog-status" id="careerStatus" role="status" aria-live="polite">Finding career ideas…</p>
+      <div id="publicCareerGrid" class="career-grid"></div>
+      <div class="career-more-wrap"><button class="btn secondary hidden" id="moreCareers" type="button">Show more careers</button></div>
+    </section>
 
-    <h2 class="section-title">Finishing Class 10?</h2>
-    <div class="after10-band">
-      <div><p class="lead" style="margin:0">Choosing a stream is the first big decision. Kite compares <b>Science (PCM, PCB, PCMB)</b>, <b>Commerce</b> (with or without maths), <b>Humanities</b>, <b>polytechnic diplomas</b>, <b>ITI</b> and <b>open schooling</b>. You see what you'd study, how hard it is and where each one leads.</p></div>
-      <button class="btn lg" data-start data-stream="10">Find my stream →</button>
-    </div>
+    <section class="industry-section" aria-labelledby="industry-title">
+      <div class="section-intro"><span class="eyebrow">04 / EXPLORE DIFFERENT INDUSTRIES</span>
+        <h2 class="section-title" id="industry-title">Pick a world to explore.</h2>
+        <p class="muted">From finance and design to law, science and media, see what kinds of careers are out there.</p></div>
+      <div id="industryList" class="industry-list"></div>
+    </section>
 
-    <h2 class="section-title">What will your marks get you?</h2>
-    <p class="muted">Type a mock or expected score. Kite estimates your percentile and rank and checks it against last year's official closing ranks. No sign-up needed.</p>
-    <div class="card predictor" id="landPred"><div class="pred-form"><select class="p-exam"><option value="jee-main">JEE Main (out of 300)</option><option value="jee-advanced">JEE Advanced (out of 360)</option><option value="neet-ug">NEET UG (out of 720)</option><option value="mht-cet">MHT-CET (out of 200)</option><option value="clat">CLAT (out of 120)</option></select>
-        <input class="p-marks" type="number" min="0" placeholder="Your marks (mock or expected)"><select class="p-cat"><option>GEN</option><option>EWS</option><option value="OBC-NCL">OBC-NCL</option><option>SC</option><option>ST</option></select>
-        <button class="btn p-go">Predict</button></div><div class="p-out"></div></div>
+    <section id="pathways" class="pathway-section" aria-labelledby="pathways-title">
+      <div class="pathway-heading"><span class="eyebrow">05 / HOW TO GET THERE</span>
+        <h2 class="section-title" id="pathways-title">Okay, I like this. Now what?</h2></div>
+      <div class="pathway-copy"><p>Check out the courses, entrance exams and colleges connected with each career. When Kite has an official source, we'll show you the link so you can check the latest details.</p>
+        <p class="pathway-caveat">Admission rules can change. Double-check with the official college or exam site. If Kite can't verify pay, skills or job outlook, it will say so.</p>
+        <a class="text-link" href="#career-discovery">Find a career to explore <span aria-hidden="true">↗</span></a></div>
+    </section>
 
-    <h2 class="section-title">Already in Class 11 or 12? Start with your stream</h2>
-    <div class="streams">
-      <button class="stream-card" data-start data-stream="PCM"><span class="big">📐</span><b>PCM</b><span class="muted">Engineering, architecture, research, defence, merchant navy, data…</span></button>
-      <button class="stream-card" data-start data-stream="PCB"><span class="big">🧬</span><b>PCB</b><span class="muted">MBBS, BDS, AYUSH, nursing, pharmacy, biotech, agriculture…</span></button>
-      <button class="stream-card" data-start data-stream="PCMB"><span class="big">🔬</span><b>PCMB</b><span class="muted">Both engineering and medical paths stay open.</span></button>
-      <button class="stream-card" data-start data-stream="Commerce"><span class="big">📊</span><b>Commerce</b><span class="muted">B.Com, CA, CS, CMA, BBA, IPM at IIMs, economics, actuarial…</span></button>
-      <button class="stream-card" data-start data-stream="Humanities"><span class="big">📚</span><b>Humanities</b><span class="muted">Law, design, liberal arts, journalism, psychology, civil services path…</span></button>
-    </div>
+    <section class="stories-section" id="real-stories" aria-labelledby="stories-title">
+      <div class="stories-intro"><span class="eyebrow">06 / REAL PEOPLE, REAL PATHS</span>
+        <h2 class="section-title" id="stories-title">They started somewhere. Then they found their thing.</h2>
+        <p>Three real journeys into careers you might not expect. Different people, different routes—no one-size-fits-all success story.</p></div>
+      <div class="story-grid">
+        <article class="story-card">
+          <span class="story-kicker">COMMERCE + MATHS → ACTUARY</span>
+          <h3>Bhavna Verma</h3>
+          <p>She chose commerce in Classes 11–12 for her love of maths. While people around her prepared for CAT, she explored actuarial work. She went on to study mathematics and build a career in insurance risk.</p>
+          <a href="https://theinterviewportal.com/2024/12/18/actuary-interview-3/" target="_blank" rel="noopener noreferrer">Read Bhavna's interview <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="story-card">
+          <span class="story-kicker">MECHANICAL ENGINEERING → INDUSTRIAL DESIGN</span>
+          <h3>Shubham Mhatugade</h3>
+          <p>Mechanical engineering taught him how things work, but he found himself drawn to how products look and feel. He switched into industrial design and now designs appliances, including refrigerators.</p>
+          <a href="https://theinterviewportal.com/2025/08/26/industrial-designer-interview-24/" target="_blank" rel="noopener noreferrer">Read Shubham's interview <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="story-card">
+          <span class="story-kicker">PRODUCT ENGINEERING → JOURNALISM</span>
+          <h3>Rithula Nisha</h3>
+          <p>After working as a product development engineer in Bengaluru, she switched fields with a practical master's in broadcast and digital journalism. She now works as a project editor covering tech, AI and cyber.</p>
+          <a href="https://www.uea.ac.uk/about/news/article/from-india-to-the-uk-newsroom-how-one-uea-international-student-switched-careers-and-landed-a-journalism-role-in-london" target="_blank" rel="noopener noreferrer">Read Rithula's story <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+      <p class="stories-note">Summaries reflect each source at publication time. These are individual journeys, not promises or instructions to follow the same path. Read the original interviews for each person's full story.</p>
+    </section>
 
-    <h2 class="section-title">Built for trust</h2>
-    <div class="grid">
-      <div class="jcard"><b>Facts from a verified database</b><span class="muted">Dates, eligibility and cut-offs are checked by a person against the official notice. Kite cites the source every time and says “expected” when a date isn't confirmed yet.</span></div>
-      <div class="jcard"><b>You stay in control</b><span class="muted">You enter OTPs, solve captchas, pay fees and accept declarations. Kite never stores portal passwords or full Aadhaar numbers.</span></div>
-      <div class="jcard"><b>Your data stays yours</b><span class="muted">Documents are encrypted, Aadhaar is stored only as its last 4 digits, and nothing is ever used for ads.</span></div>
-      <div class="jcard"><b>No promises we can't keep</b><span class="muted">No seat guarantees, no seat brokering, no essay writing — honest estimates and real coaching.</span></div>
-    </div>
-    <div class="footer">© Kite · Admissions companion for Indian students · Confirm every date on the official website before acting.</div>
+    <section class="final-cta" aria-labelledby="final-title">
+      <span class="eyebrow">CURIOUS? START WITH ONE THING.</span>
+      <h2 id="final-title">Curious? Start with one career.</h2>
+      <a class="btn lg" href="#career-discovery">Pick something that catches my eye <span aria-hidden="true">↗</span></a>
+      <p>No big decisions. Just see what feels interesting.</p>
+    </section>
+
+    <footer class="footer"><a class="brand" href="/" aria-label="Kite home">Kite<span class="brand-period">.</span></a>
+      <span>Your future is bigger than one exam.</span>
+      <span class="footer-note">Career details come from Kite's course data and linked sources.</span>
+    </footer>
   </div>
+  <dialog id="careerDialog" class="career-dialog" aria-labelledby="careerDialogTitle">
+    <div class="career-dialog-head"><div><span class="eyebrow">KITE CAREER PROFILE</span><h2 id="careerDialogTitle">Career profile</h2></div>
+      <button type="button" class="btn ghost sm" id="careerDialogClose" aria-label="Close career profile">Close</button></div>
+    <div id="careerDialogBody" class="career-dialog-body"></div>
+  </dialog>
 </div>
 
 <!-- ================= ONBOARDING WIZARD ================= -->
 <div id="onboard" class="hidden">
-  <header class="top"><a class="brand" href="/"><svg><use href="#kite"/></svg>Kite</a><div class="spacer"></div><a href="/login" class="muted" data-login>Log in</a></header>
+  <header class="top"><a class="brand" href="/" aria-label="Kite home">Kite<span class="brand-period">.</span></a><div class="spacer"></div><a href="/login" class="muted" data-login>Log in</a></header>
   <div class="wizard">
     <div class="wz-side">
       <div class="wz-steps">
@@ -124,21 +145,27 @@
       <form id="onboardForm">
         <input type="hidden" name="stream" id="wStream">
         <input type="hidden" name="class_level" id="wClass" value="">
+        <input type="hidden" name="process_stage" id="processStage">
 
         <div class="wpage on" data-p="0">
-          <h2>Where are you right now?</h2>
+          <h2>What class are you in?</h2>
           <div class="choice-grid class-grid" id="classChoices">
             <button type="button" class="choice" data-class="10"><span class="ci">🎒</span><b>Class 10</b><div class="muted">Choosing a stream</div></button>
             <button type="button" class="choice" data-class="11"><span class="ci">📘</span><b>Class 11</b><div class="muted">Planning ahead</div></button>
             <button type="button" class="choice" data-class="12"><span class="ci">🎯</span><b>Class 12</b><div class="muted">Exams and college this year</div></button>
-            <button type="button" class="choice" data-class="13"><span class="ci">🔁</span><b>Finished 12th</b><div class="muted">Drop year</div></button>
+            <button type="button" class="choice" data-class="13"><span class="ci">🔁</span><b>Drop / PP year</b><div class="muted">Preparing after finishing 12th</div></button>
           </div>
           <div id="streamWrap" class="hidden"><label style="margin-top:18px">Your stream</label><div class="choice-grid stream-grid" id="streamChoices"></div></div>
+          <div id="processStageWrap" class="hidden">
+            <label style="margin-top:18px">Where are you in your journey?</label>
+            <div class="choice-grid" id="processStageChoices"></div>
+            <div id="processStageQuestions"></div>
+          </div>
         </div>
 
         <div class="wpage" data-p="1">
-          <h2>What do you enjoy?</h2>
-          <p class="muted">Tick everything that sounds like you. Kite uses this to suggest paths you might not have thought about.</p>
+          <h2>What are you into?</h2>
+          <p class="muted">Pick anything that sounds fun or interesting—even if it doesn't feel like a career yet. Choose as many as you like; Kite will suggest paths worth checking out.</p>
           <div class="chips big" id="interestChips"></div>
           <div id="goalWrap"><label style="margin-top:20px">Fields you're already considering <span class="muted">(optional)</span></label>
           <div class="chips" id="goalChecks"></div></div>
@@ -168,7 +195,7 @@
 <!-- ================= APP ================= -->
 <div id="appShell" class="hidden">
 <header class="top appbar">
-  <a class="brand" href="/home"><svg><use href="#kite"/></svg>Kite</a>
+  <a class="brand" href="/home" aria-label="Kite home">Kite<span class="brand-period">.</span></a>
   <nav class="menu" id="tabs">
     <a href="/home" data-tab="home">Home</a>
     <div class="dd"><button type="button" class="dd-btn" data-group="explore">Explore <span class="car">▾</span></button>
@@ -178,18 +205,17 @@
         <a href="/colleges" data-tab="colleges" data-only="11"><span>🏛️</span><div><b>Search colleges</b><small>Directory of every institution</small></div></a>
         <a href="/explore/money" data-tab="explore" data-sub="money"><span>💰</span><div><b>Scholarships and fees</b><small>Aid, loans and costs</small></div></a>
       </div></div>
-    <div class="dd" data-flow="plan"><button type="button" class="dd-btn" data-group="prep">Prepare <span class="car">▾</span></button>
+    <div class="dd" data-flow="prep"><button type="button" class="dd-btn" data-group="prep">Prepare <span class="car">▾</span></button>
       <div class="dd-menu">
-        <a href="/prep" data-tab="prep" data-sub="plan"><span>📚</span><div><b>Study plan</b><small>Week by week to your exam</small></div></a>
         <a href="/prep/mocks" data-tab="prep" data-sub="mocks"><span>📈</span><div><b>Mock tests</b><small>Scores and weak areas</small></div></a>
         <a href="/prep/tools" data-tab="prep" data-sub="tools"><span>⏱️</span><div><b>Timer and rank predictor</b><small>Study streaks, likely rank</small></div></a>
       </div></div>
     <div class="dd"><button type="button" class="dd-btn" data-group="apply">Apply <span class="car">▾</span></button>
       <div class="dd-menu">
         <a href="/dates" data-tab="calendar"><span>📅</span><div><b>My exams and dates</b><small>Every deadline, with reminders</small></div></a>
-        <a href="/forms" data-tab="apply" data-only="11" data-flow="documents"><span>📝</span><div><b>Forms</b><small>Fill applications right</small></div></a>
-        <a href="/documents" data-tab="docs" data-flow="exams"><span>📂</span><div><b>Documents</b><small>Your vault and what's due</small></div></a>
-        <a href="/counselling" data-tab="counsel" data-only="11" data-flow="colleges"><span>🎯</span><div><b>Counselling</b><small>Choice lists and seats</small></div></a>
+        <a href="/forms" data-tab="apply" data-only="11" data-flow="forms"><span>📝</span><div><b>Forms</b><small>Fill applications right</small></div></a>
+        <a href="/documents" data-tab="docs" data-flow="documents"><span>📂</span><div><b>Documents</b><small>Your vault and what's due</small></div></a>
+        <a href="/counselling" data-tab="counsel" data-only="11" data-flow="results"><span>🎯</span><div><b>Counselling</b><small>Choice lists and seats</small></div></a>
       </div></div>
     <a href="/ask" data-tab="chat" data-sub="ask">Ask Kite</a>
     <a href="/ask/expert" data-tab="chat" data-sub="expert" class="expert-link">🙋 Expert <span class="soon-dot">soon</span></a>
@@ -208,7 +234,7 @@
 <main>
   <section id="tab-home" class="tab hidden">
     <div class="hello"><div><div class="muted" id="helloSub"></div><h1 id="helloName">Hi!</h1></div>
-      <button class="btn" data-ask="What should I do next?" id="askNext">Ask Kite what's next</button></div>
+      <button class="btn" data-ask="What careers might fit my interests?" id="askNext">Ask Kite about careers</button></div>
     <div class="dash-tiles" id="dashTiles"></div>
     <div class="card hil-card hidden" id="hilCard"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">🙋 A counsellor should look at this</h2><a href="/ask/expert" class="muted">All expert help →</a></div><div id="hilList"></div></div>
     <div class="card ask-card hidden" id="askCard">
@@ -222,19 +248,14 @@
         <div class="row" style="margin:0"><label class="switch" title="Run every day"><input type="checkbox" id="apToggle"><span></span> Daily</label><button class="btn" id="apRun">Run now</button></div></div>
       <p id="apBrief" class="ap-brief"></p>
       <div class="grid"><div><h3>Kite did</h3><ul class="list" id="apDone"></ul></div><div><h3>Your move</h3><div id="apTodo"></div></div></div>
-      <p class="muted" style="margin-bottom:0;font-size:12.5px">Autopilot only changes your own Kite data (tracking exams, a study plan, a college list) and you can undo any of it. It never fills or submits forms, pays fees or chooses counselling options for you.</p>
+      <p class="muted" style="margin-bottom:0;font-size:12.5px">Autopilot only changes your own Kite data (tracking exams and keeping saved colleges up to date) and you can undo any of it. It never fills or submits forms, pays fees or chooses counselling options for you.</p>
     </div>
-    <div class="grid scores-grid" id="scoresGrid"></div>
-    <div class="card"><h2>Your journey</h2><div class="stepper" id="stepper"></div><p class="muted" id="stageDesc" style="margin-bottom:0"></p></div>
-    <div class="card hidden" id="c10Card"><h2>Your Class 10 game plan</h2><div id="c10Top"></div><div id="c10List" class="c10-list"></div></div>
-    <div class="card"><h2>Do this next</h2><div id="actions"></div></div>
     <div class="grid">
-      <div class="card"><h2>My shortlist</h2><div id="homeShortlist" class="muted"></div></div>
+      <div class="card" id="homeShortlistCard"><h2>My shortlist</h2><div id="homeShortlist" class="muted"></div></div>
       <div class="card"><h2>Coming up</h2><ul class="list" id="homeDates"></ul></div>
     </div>
-    <div class="card" id="myCollegesCard"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">My college list</h2><span class="row" style="margin:0"><span class="muted" id="myCollegesCount"></span><button class="btn secondary sm" id="cmpBtn" disabled>Compare (0)</button></span></div>
+    <div class="card" id="myCollegesCard"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">My college list</h2><span class="row" style="margin:0"><span class="muted" id="myCollegesCount"></span><a class="btn secondary sm" href="/explore/colleges">+ Add / change colleges</a><button class="btn secondary sm" id="cmpBtn" disabled>Compare (0)</button></span></div>
       <div id="myColleges" class="muted" style="margin-top:10px"></div></div>
-    <div class="card"><h2>Recent updates</h2><ul class="feed" id="feed"></ul></div>
   </section>
 
   <section id="tab-explore" class="tab hidden">
@@ -243,16 +264,34 @@
       <div class="row"><button class="btn secondary" id="quiz10Btn">🎯 1-minute interest quiz</button><span class="muted" id="picks10"></span></div>
       <div id="after10Body" style="margin-top:10px"></div></div>
     <div class="card"><h2 id="exTitle">Every option after 12th</h2>
-      <p class="muted">All the common paths open to your stream, with how you get in and where they lead. Shortlist the ones you like — Kite turns them into exams, dates and a plan.</p>
+      <p class="muted">Explore paths open to your stream, what they lead to, and the college entry routes Kite can verify. Shortlist what interests you, then decide which route to follow.</p>
       <div class="row"><select id="exStream"></select><input id="exSearch" placeholder="Search: law, pilot, CA, design…" style="max-width:280px"><button class="btn secondary" id="quizBtn">🎯 1-minute discovery quiz</button></div>
       <div id="quizBox" class="hidden" style="margin-top:12px"></div>
       <div id="exBody" style="margin-top:6px"></div></div>
     <div class="card"><h2>Your eligibility and route map</h2><div id="planBody" class="muted">Loading…</div></div>
-    <div class="card" id="fitCard"><h2>Colleges that fit you</h2>
-      <p class="muted" style="margin-top:0">Kite matches colleges to <b>your</b> level, not the famous names. The more you tell it (mocks, then real results), the sharper it gets.</p>
-      <div id="levelBox"></div>
-      <div class="row" style="margin-top:14px"><select id="goalFilter" style="max-width:240px"><option value="">All my goals</option></select><button class="btn secondary" id="loadColleges">Refresh matches</button></div>
-      <div id="collegeBody" class="muted" style="margin-top:10px"></div></div>
+    <div class="card" id="fitCard"><div class="row" style="justify-content:space-between;margin:0;align-items:flex-end">
+        <div><h2 style="margin-bottom:4px">Colleges you're eligible for</h2>
+          <p class="muted" style="margin:0">Browse every college you qualify for, filter by exam, state, fee or chance, and add or change your list any time.</p></div>
+        <div class="row" style="margin:0"><span class="pill ok">All eligible</span></div>
+      </div>
+      <div id="elFilters" class="el-filters" style="margin-top:14px">
+        <input id="elQ" placeholder="Search college, city, course or exam…" autocomplete="off" style="min-width:220px;flex:2">
+        <select id="goalFilter" style="max-width:190px"><option value="">My shortlisted fields</option></select>
+        <select id="elExam" style="max-width:190px"><option value="">All exams</option></select>
+        <select id="elState" style="max-width:170px"><option value="">All states</option></select>
+        <select id="elType" style="max-width:180px"><option value="">All college types</option><option value="government">Government</option><option value="state">State colleges</option><option value="private">Private / Deemed</option></select>
+        <select id="elChance" style="max-width:160px"><option value="">All chances</option></select>
+        <select id="elFee" style="max-width:150px"><option value="">Any fee</option><option value="1">Up to ₹1L/yr</option><option value="2">Up to ₹2L/yr</option><option value="5">Up to ₹5L/yr</option><option value="10">Up to ₹10L/yr</option></select>
+        <select id="elYear" style="max-width:150px"><option value="">Latest cut-off year</option></select>
+        <select id="elSort" style="max-width:180px"><option value="nirf">Sort: Top ranked</option><option value="chance">Sort: Best fit first</option><option value="cutoff">Sort: Closing cut-off</option><option value="fee">Sort: Lowest fee</option><option value="name">Sort: Name A–Z</option></select>
+        <label class="chip" style="margin:0"><input type="checkbox" id="elHome"><span>My home state</span></label>
+        <label class="chip" style="margin:0"><input type="checkbox" id="elAllGoals"><span>All fields for my stream</span></label>
+        <button class="btn ghost sm" id="elClear" type="button">Reset</button>
+      </div>
+      <div id="elCount" class="muted" style="margin-top:10px"></div>
+      <div id="collegeBody" class="muted" style="margin-top:10px"></div>
+      <div style="text-align:center;margin-top:12px"><button class="btn secondary hidden" id="elMore" type="button">Show more colleges</button></div>
+    </div>
     <div class="card"><h2>Scholarships</h2><div id="scholBody" class="muted">Loading…</div></div>
     <div class="card" id="loanCard"><h2>💰 Fees and education loan calculator</h2>
       <p class="muted" style="margin-top:0">See the full cost of a course and what a loan would cost each month. Banks usually let you start repaying after the course (the moratorium); interest still adds up during it.</p>
@@ -278,6 +317,7 @@
         <a class="muted" id="dirSource" target="_blank" href="https://www.nirfindia.org/Rankings/2025/Ranking.html">Source: NIRF 2025, Ministry of Education ↗</a>
       </div>
       <div class="dir-search"><span>🔎</span><input id="dirQ" placeholder="Search a college, city or short name: IIT Bombay, VJTI, SRCC, Trichy…" autocomplete="off"></div>
+      <div class="muted" style="margin-top:10px;font-size:13px">Browse colleges by exam, location, fees and chance, then add only the ones you choose. <a href="/explore/colleges">Open college options →</a></div>
       <div class="dir-cats" id="dirCats"></div>
       <div class="row" style="margin-top:10px">
         <select id="dirState" style="max-width:220px"><option value="">All states</option></select>
@@ -293,7 +333,7 @@
   </section>
 
   <dialog id="cmpDlg" class="kdlg"><div class="kdlg-in"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Side by side</h2><button class="btn ghost" data-close>✕</button></div><div id="cmpBody"></div></div></dialog>
-  <dialog id="cpDlg" class="cmp-dlg"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0" id="cpTitle">5-year path</h2><button class="btn ghost sm" id="cpClose">Close</button></div><div id="cpBody" style="margin-top:12px"></div></dialog>
+  <dialog id="cpDlg" class="cmp-dlg"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0" id="cpTitle">10-year path</h2><button class="btn ghost sm" id="cpClose">Close</button></div><div id="cpBody" style="margin-top:12px"></div></dialog>
   <dialog id="cmpDlg" class="cmp-dlg"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Compare colleges</h2><button class="btn ghost sm" id="cmpClose">Close</button></div><div id="cmpBody" style="margin-top:12px"></div></dialog>
   <dialog id="authDlg" class="kdlg"><div class="kdlg-in" style="max-width:420px">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="authTitle">Log in</h2><button class="btn ghost" data-close>✕</button></div>
@@ -316,21 +356,15 @@
         <div class="goal-bar"><div class="pl"><span>Today</span><span id="todayTxt" class="muted"></span></div><div class="bar"><i id="todayBar"></i></div></div>
         <div class="spark mini-spark" id="studySpark" title="Last 14 days"></div>
         <p class="muted" id="studyWeek" style="margin:4px 0 0;font-size:13px"></p></div>
-      <div class="card predictor"><h2>🎯 Rank predictor</h2><p class="muted" style="margin-top:0">Marks to percentile and rank, checked against last year's official cut-offs.</p><div class="pred-form"><select class="p-exam"><option value="jee-main">JEE Main (out of 300)</option><option value="jee-advanced">JEE Advanced (out of 360)</option><option value="neet-ug">NEET UG (out of 720)</option><option value="mht-cet">MHT-CET (out of 200)</option><option value="clat">CLAT (out of 120)</option></select>
-        <input class="p-marks" type="number" min="0" placeholder="Your marks (mock or expected)"><select class="p-cat"><option>GEN</option><option>EWS</option><option value="OBC-NCL">OBC-NCL</option><option>SC</option><option>ST</option></select>
-        <button class="btn p-go">Predict</button></div><div class="p-out"></div></div>
+      <div class="card"><h2>Explore career routes</h2><p class="muted">Compare careers, courses, colleges and the entry routes each institution publishes. Kite shows official links where available; requirements vary by college.</p><a class="btn secondary" href="/explore" data-tab="explore">Explore careers and courses →</a></div>
     </div>
-    <div class="card"><h2>Study plan</h2>
-      <div class="grid"><div><label>Exam</label><select id="prepExam"></select></div>
-        <div><label>Hours a day</label><input id="prepHours" type="number" value="4" min="1" max="14" step="0.5"></div>
-        <div><label>Weak in (comma separated)</label><input id="prepWeak" placeholder="physics, organic chemistry"></div></div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="prepBuild">Build my plan</button></div>
-      <div id="prepPlan" style="margin-top:12px"></div></div>
     <div class="card"><h2>Mock tests</h2>
-      <div class="grid"><div><label>Exam</label><select id="mockExam"></select></div><div><label>Score</label><input id="mockScore" type="number" step="any"></div><div><label>Out of</label><input id="mockMax" type="number" step="any"></div>
+      <div class="grid"><div><label>Exam</label><select id="mockExam"></select></div><div><label>Test name (optional)</label><input id="mockName" placeholder="e.g. Full Mock 3"></div>
+        <div><label>Date taken</label><input id="mockDate" type="date"></div><div><label>Score</label><input id="mockScore" type="number" min="0" step="any"></div>
+        <div><label>Out of</label><input id="mockMax" type="number" min="1" step="any"></div>
         <div><label>Subject scores (optional)</label><input id="mockSubj" placeholder="physics 90/180, chemistry 140/180"></div></div>
       <div class="row" style="margin-top:10px"><button class="btn secondary" id="mockLog">Log mock</button></div>
-      <div id="mockBody" style="margin-top:12px"></div></div>
+      <div id="mockBody" style="margin-top:12px"></div><div id="mockCutoffs" style="margin-top:12px"></div></div>
     <div class="card"><h2>Syllabus & free resources</h2><div id="sylBody" class="muted"></div></div>
   </section>
 
@@ -343,7 +377,7 @@
         <div class="msgs" id="msgs"></div>
         <div class="quick" id="quick"></div>
         <form class="composer" id="chatForm">
-          <textarea id="chatInput" rows="1" placeholder="Ask about exams, dates, colleges, forms, documents or your study plan…"></textarea>
+          <textarea id="chatInput" rows="1" placeholder="Ask about exams, dates, colleges, forms or documents…"></textarea>
           <button class="btn send" id="sendBtn" aria-label="Send">➤</button>
         </form>
         <p class="muted chat-foot">Kite checks dates and rules against official sources and never guarantees a seat. For big money decisions it brings in a human counsellor.</p>
@@ -360,7 +394,7 @@
           <input type="hidden" name="topic"><input type="hidden" name="checkpoint"><input type="hidden" name="choice_list_id">
           <div class="ef-topic" id="efTopic"></div>
           <label>Tell the counsellor what's going on</label>
-          <textarea name="message" rows="4" placeholder="e.g. I have 92 percentile in JEE Main and I'm confused between NIT Raipur CSE and VNIT ECE…"></textarea>
+          <textarea name="message" rows="4" placeholder="e.g. I'm comparing course options and college admission routes…"></textarea>
           <div class="grid">
             <div><label>How should they reach you?</label><div class="chips" id="efChannel"></div></div>
             <div><label>Best time</label><select name="preferred_time"><option value="">Any time</option><option>Morning (9–12)</option><option>Afternoon (12–4)</option><option>Evening (4–8)</option><option>Weekend</option></select></div>
@@ -446,10 +480,10 @@
 
   <section id="tab-counsel" class="tab hidden">
     <div class="card"><h2>Counselling modeller</h2>
-      <p class="muted">Builds a choice list from past opening and closing ranks and replays last year's rounds to explain freeze, float and slide. An estimate — never a guarantee.</p>
+      <p class="muted">Compare available admission routes using published college information. Always verify requirements and dates with the official college or counselling source.</p>
       <div class="grid">
-        <div><label>Counselling</label><select id="cRoute"><option>JoSAA</option><option>MCC</option><option>CSAS</option><option>MHT-CET CAP</option><option>CLAT</option></select></div>
-        <div><label>Exam</label><select id="cExam"><option value="jee-main">JEE Main</option><option value="jee-advanced">JEE Advanced</option><option value="neet-ug">NEET UG</option><option value="cuet-ug">CUET UG</option><option value="mht-cet">MHT-CET</option><option value="clat">CLAT</option></select></div>
+        <div><label>Admission route</label><select id="cRoute"><option>CSAS</option><option>MHT-CET CAP</option><option>CLAT</option></select></div>
+        <div><label>Entrance exam</label><select id="cExam"><option value="cuet-ug">CUET UG</option><option value="mht-cet">MHT-CET</option><option value="clat">CLAT</option></select></div>
         <div><label>Your rank / percentile / score</label><input id="cValue" type="number" step="any"></div>
         <div><label>Category rank (if reserved)</label><input id="cCatRank" type="number"></div>
         <div><label>Preferred cities (comma separated)</label><input id="cCities"></div>
@@ -462,9 +496,6 @@
 
   <section id="tab-me" class="tab hidden">
     <div class="card"><h2>Profile</h2><div id="profileBody"></div></div>
-    <div class="card"><h2>Coach</h2><p class="muted">Essay feedback and mock interviews: paste your essay in Ask Kite, or start an interview. Kite gives feedback — it never writes your essay.</p>
-      <div class="row"><button class="btn secondary" data-ask="start mock interview">Start mock interview</button>
-        <button class="btn ghost" id="voiceBtn">🎙️ Voice mock interview</button></div></div>
     <div class="card" id="accountCard"><h2>Your account</h2><div id="accountBody"></div></div>
     <div class="card" id="dataCard"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">💾 Your saved data</h2><button class="btn secondary sm" id="exportBtn">Download all my data</button></div>
       <p class="muted" id="dataSub"></p><div class="data-grid" id="dataGrid"></div></div>
@@ -475,6 +506,6 @@
 </main>
 </div>
 <div id="toast" class="toast hidden"></div>
-<script src="/app.js"></script>
+<script src="/app.js?v=kite-v67"></script>
 </body>
 </html>

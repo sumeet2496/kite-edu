@@ -3,8 +3,7 @@ closing ranks, and simulates round-by-round allotment with freeze/float/slide ad
 It estimates, it never promises a seat."""
 from . import db, rules
 
-ROUTE_EXAMS = {"JoSAA": ["jee-main", "jee-advanced"], "MCC": ["neet-ug"], "CSAS": ["cuet-ug"],
-               "MHT-CET CAP": ["mht-cet"], "CLAT": ["clat"]}
+ROUTE_EXAMS = {"CSAS": ["cuet-ug"], "MHT-CET CAP": ["mht-cet"], "CLAT": ["clat"]}
 
 
 def _routes_match(course_route, route):

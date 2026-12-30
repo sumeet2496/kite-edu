@@ -126,8 +126,8 @@ def whatsapp_onboarding(s, text):
         except ValueError:
             err = "Please send your date of birth as DD-MM-YYYY, e.g. 14-08-2009."
     elif step == "class_level":
-        val = int(t) if t in ("9", "10", "11", "12", "13") else None
-        err = None if val else "Please reply 9, 10, 11, 12 or 13."
+        val = 13 if t.lower() in ("pp", "drop", "drop year", "dropper") else (int(t) if t in ("9", "10", "11", "12") else None)
+        err = None if val else "Please reply 9, 10, 11, 12 or PP for a drop/PP year."
     elif step == "stream":
         val = {"pcm": "PCM", "pcb": "PCB", "pcmb": "PCMB", "commerce": "Commerce", "humanities": "Humanities", "arts": "Humanities"}.get(t.lower())
         err = None if val else "Please reply PCM, PCB, PCMB, Commerce or Humanities."
@@ -135,7 +135,8 @@ def whatsapp_onboarding(s, text):
         val = {"gen": "GEN", "general": "GEN", "open": "GEN", "ews": "EWS", "obc": "OBC-NCL", "obc-ncl": "OBC-NCL", "sc": "SC", "st": "ST"}.get(t.lower())
         err = None if val else "Please reply GEN, EWS, OBC-NCL, SC or ST."
     elif step == "goals":
-        opts = ["engineering", "medicine", "pharmacy", "law", "design", "management", "liberal-arts", "science", "commerce"]
+        opts = ["technology", "health-sciences", "pharmacy", "law", "design", "management", "liberal-arts", "science",
+                "commerce", "agriculture", "education", "hospitality", "aviation", "public-service", "sports"]
         val = [o for o in opts if o in t.lower() or o.split("-")[0] in t.lower()]
         err = None if val else "Reply with one or more of: " + ", ".join(opts)
     elif step == "language":

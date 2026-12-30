@@ -27,7 +27,8 @@ In rough priority order. Each item says where to look.
 - Form filler extension: test on real portals in season and add `portal_field_maps` where label matching misses fields.
 - Password-reset email needs an SMTP provider (`KITE_SMTP_*`); PythonAnywhere free blocks most outbound SMTP, so
   WhatsApp or a paid plan may be needed.
-- Payments are switched off (`KITE_PAYMENTS`); the Razorpay code path exists in `kite/payments.py` if ever needed.
+- Payments remain switched off (`KITE_PAYMENTS=off`) until Cashfree sandbox checkout, webhook signature verification,
+  and duplicate-event handling have been verified with merchant credentials.
 
 ## 4. Engineering
 - `kite/app.py` (~1.4k lines) and `web/app.js` (~1.6k lines) are large single files; split by area when convenient

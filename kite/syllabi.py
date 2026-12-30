@@ -1,5 +1,5 @@
 """Syllabus outlines for every exam Kite tracks (topic lists following each exam's official syllabus).
-They feed the syllabus view and the week-by-week study plan. The official information bulletin is always
+They feed the syllabus view and exam-preparation guidance. The official information bulletin is always
 the final word on exact topics, weightage and pattern."""
 from .prep import BIOL, CHEM, MATH, PHY
 

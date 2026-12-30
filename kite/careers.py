@@ -1,5 +1,4 @@
-"""A 5-year career path for every course in the catalog: what the student does each year from joining,
-where internships, exams and first jobs fit, and what they could be doing by year 5.
+"""A typical 10-year course and career path from joining, including study milestones and possible next steps.
 Typical paths only (no salaries, no promises): real careers vary by college, city and effort."""
 import re
 
@@ -58,14 +57,14 @@ def _years(duration):
     return max(1, min(6, round(float(m.group(1))))) if m else 3
 
 
-def five_year_path(path):
-    """Year 1 to year 5 from joining: study years, then the first steps of a career."""
+def ten_year_path(path):
+    """Project study years, the transition to work or further study, and early career growth."""
     f = FIELD.get(path["field"], {"study": ["Core subjects of the course", "Specialise and take an internship", "Projects and placements"],
                                   "next": "A first job in the field, or higher studies"})
     years = _years(path.get("duration"))
     careers = path.get("careers") or []
     out = []
-    for y in range(1, 6):
+    for y in range(1, 11):
         if y <= years:
             study = f["study"]
             # spread the field's study milestones across the course's years
@@ -77,13 +76,13 @@ def five_year_path(path):
                         "detail": f["next"]})
         else:
             role = careers[min(len(careers) - 1, y - years - 1)] if careers else "a growing role"
-            out.append({"year": y, "phase": "Growing", "title": f"Build experience: {role}",
-                        "detail": "More responsibility, a specialisation, or a move into "
+            out.append({"year": y, "phase": "Career growth", "title": f"Build experience: {role}",
+                        "detail": "A possible next step is more responsibility, a specialisation, or a move into "
                                   + (", ".join(careers[1:3]) if len(careers) > 2 else "a related role")})
     return {"path_id": path["id"], "name": path["name"], "duration": path.get("duration"), "years": out,
-            "note": "A typical path, not a promise: it depends on your college, effort and choices along the way."}
+            "note": "A typical 10-year illustration, not a promise. Course length and career steps vary by programme, college, and your choices."}
 
 
 def path_for(path_id):
-    p = catalog.PATH_BY_ID.get(path_id)
-    return five_year_path(p) if p else None
+    p = catalog.DISCOVERY_PATH_BY_ID.get(path_id)
+    return ten_year_path(p) if p else None

@@ -3,11 +3,13 @@ and why, gives chance bands from past cut-offs, and builds the two-year route pl
 import datetime as dt
 import json
 
-from . import db
+from . import catalog, db
 
 TODAY = lambda: dt.date.today()
 
 GOAL_EXAMS = {
+    "technology": ["cuet-ug", "mah-bba-bca-cet", "ipu-cet", "set-symbiosis", "bitsat", "mht-cet"],
+    "health-sciences": ["cuet-ug", "mht-cet", "kcet", "wbjee"],
     "engineering": ["jee-main", "jee-advanced", "mht-cet", "bitsat", "plaksha"],
     "medicine": ["neet-ug"],
     "pharmacy": ["mht-cet", "neet-ug", "cuet-ug"],
@@ -17,6 +19,12 @@ GOAL_EXAMS = {
     "liberal-arts": ["ashoka", "flame", "krea", "cuet-ug"],
     "science": ["cuet-ug", "jee-main", "neet-ug"],
     "commerce": ["cuet-ug", "ipmat-indore"],
+    "agriculture": ["cuet-ug", "mht-cet"],
+    "education": ["ncet", "cuet-ug"],
+    "hospitality": ["nchm-jee"],
+    "aviation": [],
+    "public-service": ["cuet-ug"],
+    "sports": ["cuet-ug"],
 }
 
 from .data_more import GOAL_EXAMS_MORE  # noqa: E402
@@ -235,7 +243,7 @@ def last_year_cutoffs(course_id, category, year=None, home_state=None, female_ok
     return year, rows
 
 
-def college_matches(student, goal=None, max_fee=None, limit=60, include_unrated=False):
+def college_matches(student, goal=None, max_fee=None, limit=60, include_unrated=False, cutoff_year=None):
     """Courses that fit the student's level. Rank-based courses appear only when Kite has evidence of
     the student's calibre (real result, logged full mocks, or the diagnostic); see calibre.py."""
     from . import calibre
@@ -264,6 +272,8 @@ def college_matches(student, goal=None, max_fee=None, limit=60, include_unrated=
     subjects = set(p.get("subjects") or [])
     needs = {"engineering": "Mathematics", "architecture": "Mathematics", "medicine": "Biology"}  # e.g. no B.Tech seat without Class 12 Maths
     for r in rows:
+        if r["exam_id"] in catalog.EXCLUDED_EXAMS:
+            continue
         if r["goal"] not in goals:
             continue
         if subjects and needs.get(r["goal"]) and needs[r["goal"]] not in subjects:
@@ -276,10 +286,10 @@ def college_matches(student, goal=None, max_fee=None, limit=60, include_unrated=
             continue
         home = p.get("domicile_state") == r["state"]
         fem = p.get("gender") == "F"
-        cy, cuts = last_year_cutoffs(r["id"], cat, home_state=home, female_ok=fem)
+        cy, cuts = last_year_cutoffs(r["id"], cat, year=cutoff_year, home_state=home, female_ok=fem)
         vs_general = False
         if not cuts and cat != "GEN":  # no cut-off published for the category: compare overall rank with the General cut-off
-            cy, cuts = last_year_cutoffs(r["id"], "GEN", home_state=home, female_ok=fem)
+            cy, cuts = last_year_cutoffs(r["id"], "GEN", year=cutoff_year, home_state=home, female_ok=fem)
             vs_general = bool(cuts)
         val = student_metric(dict(p, category="GEN") if vs_general else p, r["exam_id"], r["metric"])
         basis, rng = ("result" if val is not None else None), None
@@ -298,8 +308,9 @@ def college_matches(student, goal=None, max_fee=None, limit=60, include_unrated=
                 band = "target"
         over_budget = bool(budget and r["fee_lakh_per_year"] and r["fee_lakh_per_year"] > budget)
         out.append({
-            "course_id": r["id"], "college": r["college"], "course": r["name"], "city": r["city"], "state": r["state"],
-            "type": r["type"], "nirf_rank": r["nirf_rank"], "route": r["route"], "exam_id": r["exam_id"], "metric": r["metric"],
+            "course_id": r["id"], "college_id": r["college_id"], "college": r["college"], "course": r["name"], "goal": r["goal"],
+            "city": r["city"], "state": r["state"], "type": r["type"], "nirf_rank": r["nirf_rank"], "route": r["route"],
+            "exam_id": r["exam_id"], "metric": r["metric"],
             "fee_lakh_per_year": r["fee_lakh_per_year"], "fee_note": r.get("fee_note"), "fee_source": r.get("fee_source"), "over_budget": over_budget,
             "your_value": round(val, 2) if isinstance(val, float) else val, "your_range": rng, "basis": basis, "last_year": cy,
             "vs_general_cutoff": vs_general,
@@ -318,33 +329,137 @@ def college_matches(student, goal=None, max_fee=None, limit=60, include_unrated=
     return out[:limit]
 
 
+FIELD_GOAL = {
+    "Engineering": "engineering", "Medicine": "medicine", "Law": "law", "Design": "design", "Management": "management",
+    "Humanities": "liberal-arts", "Media": "liberal-arts", "Education": "liberal-arts", "Science": "science",
+    "Commerce": "commerce", "Hospitality": "management",
+}
+
+
+def student_goals(student, include_shortlist=True):
+    """Combined goals from profile + shortlisted courses (and saved colleges)."""
+    from . import catalog
+    goals = set(db.jload(student.get("goals"), []) or [])
+    if include_shortlist and student.get("id"):
+        for r in db.q("SELECT path_id FROM shortlist WHERE student_id=?", (student["id"],)):
+            p = catalog.PATH_BY_ID.get(r["path_id"]) or {}
+            goals |= {g for k, g in FIELD_GOAL.items() if k in p.get("field", "")}
+            if "Pharm" in p.get("name", ""):
+                goals.add("pharmacy")
+        for r in db.q("SELECT DISTINCT c.goal FROM saved_colleges sc JOIN courses c ON c.id=sc.course_id WHERE sc.student_id=?", (student["id"],)):
+            if r["goal"]:
+                goals.add(r["goal"])
+    return sorted(goals)
+
+
+def _is_private_type(ctype):
+    t = (ctype or "").lower()
+    return "private" in t or "deemed" in t
+
+
+def _college_type_category(ctype):
+    t = (ctype or "").lower()
+    if _is_private_type(t):
+        return "private"
+    if "state" in t:
+        return "state"
+    return "government"
+
+
+def eligible_colleges(student, q=None, goal=None, exam=None, state=None, college_type=None, chance=None,
+                      max_fee=None, sort="nirf", page=1, limit=50, all_goals=False, college_id=None, cutoff_year=None):
+    """Complete filterable list of colleges & courses the student is eligible for (works before and after mocks)."""
+    from . import calibre
+    goals = list(GOAL_EXAMS) if all_goals else ([goal] if goal else (student_goals(student) or list(GOAL_EXAMS)))
+    s2 = dict(student, goals=json.dumps(goals))
+    rows = college_matches(s2, max_fee=max_fee, limit=None, include_unrated=True, cutoff_year=cutoff_year)
+    exam_names = {e["id"]: e["name"] for e in db.q("SELECT id, name FROM exams")}
+    for r in rows:
+        r["exam_name"] = exam_names.get(r["exam_id"], r["exam_id"] or r["route"])
+
+    goal_counts, exam_counts, state_counts, chance_counts, type_counts = {}, {}, {}, {}, {"government": 0, "state": 0, "private": 0}
+    for r in rows:
+        goal_counts[r["goal"]] = goal_counts.get(r["goal"], 0) + 1
+        if r["exam_id"]:
+            exam_counts[r["exam_id"]] = exam_counts.get(r["exam_id"], 0) + 1
+        if r["state"]:
+            state_counts[r["state"]] = state_counts.get(r["state"], 0) + 1
+        chance_counts[r["chance"]] = chance_counts.get(r["chance"], 0) + 1
+        tk = _college_type_category(r["type"])
+        type_counts[tk] += 1
+
+    filtered = rows
+    if goal and all_goals:
+        filtered = [r for r in filtered if r["goal"] == goal]
+    if college_id:
+        filtered = [r for r in filtered if r["college_id"] == college_id]
+    if exam:
+        filtered = [r for r in filtered if r["exam_id"] == exam]
+    if state:
+        filtered = [r for r in filtered if r["state"] == state]
+    if college_type in ("government", "state", "private"):
+        filtered = [r for r in filtered if _college_type_category(r["type"]) == college_type]
+    if chance:
+        filtered = [r for r in filtered if r["chance"] == chance]
+    if q:
+        ql = q.strip().lower()
+        filtered = [r for r in filtered if ql in f"{r['college']} {r['city'] or ''} {r['state'] or ''} {r['course']} {r['route'] or ''} {r['exam_name'] or ''}".lower()]
+
+    chance_order = {"safe": 0, "target": 1, "reach": 2, "holistic": 3, "unknown": 4, "unlikely": 5}
+    if sort == "chance":
+        filtered.sort(key=lambda x: (chance_order.get(x["chance"], 9), not x["preferred"], x["over_budget"], x["nirf_rank"] or 9999))
+    elif sort == "cutoff":
+        filtered.sort(key=lambda x: (x["closing_last_round"] is None,
+                                     (-x["closing_last_round"] if x["metric"] == "percentile" else x["closing_last_round"]) if x["closing_last_round"] is not None else 0,
+                                     x["nirf_rank"] or 9999))
+    elif sort == "fee":
+        filtered.sort(key=lambda x: (x["fee_lakh_per_year"] is None, x["fee_lakh_per_year"] or 9999, x["nirf_rank"] or 9999))
+    elif sort == "name":
+        filtered.sort(key=lambda x: (x["college"].lower(), x["course"].lower()))
+    else:  # nirf / top colleges first
+        filtered.sort(key=lambda x: (x["nirf_rank"] is None, x["nirf_rank"] or 9999, not x["preferred"],
+                                     chance_order.get(x["chance"], 9), x["college"], x["course"]))
+
+    page = max(1, int(page or 1))
+    limit = max(1, min(200, int(limit or 50)))
+    total = len(filtered)
+    start = (page - 1) * limit
+    has_level = calibre.summary(student)["has_signal"] if student.get("id") else False
+    return {
+        "items": filtered[start:start + limit],
+        "total": total,
+        "total_eligible": len(rows),
+        "page": page,
+        "limit": limit,
+        "has_more": start + limit < total,
+        "has_level": has_level,
+        "domicile_state": student.get("domicile_state"),
+        "facets": {
+            "goals": [{"id": g, "count": goal_counts[g]} for g in sorted(goal_counts, key=lambda k: -goal_counts[k])],
+            "exams": [{"id": eid, "name": exam_names.get(eid, eid), "count": n} for eid, n in sorted(exam_counts.items(), key=lambda x: -x[1])],
+            "states": [{"state": st, "count": n} for st, n in sorted(state_counts.items(), key=lambda x: (-x[1], x[0]))],
+            "types": [{"id": k, "count": v} for k, v in type_counts.items() if v],
+            "cutoff_years": [{"year": y} for y in db.q("SELECT DISTINCT year FROM cutoffs WHERE year IS NOT NULL ORDER BY year DESC", ())],
+            "chances": [{"id": c, "count": chance_counts[c]} for c in ("safe", "target", "reach", "holistic", "unknown", "unlikely") if chance_counts.get(c)],
+        },
+    }
+
+
 def route_plan(student):
     """Two-year plan: milestones from today to college joining, from verified dates and fixed journey steps."""
-    p = _profile(student)
     year = admission_year(student)
     elig = check_eligibility(student)
-    chosen = [r["exam_id"] for r in elig["results"] if r["matches_goals"] and r["status"] != "not_eligible"]
-    my = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (student["id"],))] if student.get("id") else []
+    chosen = [r["exam_id"] for r in elig["results"] if r["exam_id"] not in catalog.EXCLUDED_EXAMS
+              and r["matches_goals"] and r["status"] != "not_eligible"]
+    my = [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (student["id"],))
+          if r["exam_id"] not in catalog.EXCLUDED_EXAMS] if student.get("id") else []
     exam_ids = sorted(set(chosen) | set(my))
     events = get_calendar(exam_ids)
-    milestones = []
-    cl = p.get("class_level") or 12
-    if cl == 11:
-        milestones += [
-            {"when": f"{year-2}-06", "title": "Finalise goals and shortlist exams", "why": "Route map built from your profile"},
-            {"when": f"{year-2}-09", "title": "Olympiad registrations (NSEP/NSEC/NSEB/IOQM) and summer programme research", "why": "Strengthens applications"},
-            {"when": f"{year-1}-01", "title": "Start certificates: caste, domicile, income/EWS, non-creamy layer", "why": "Takes weeks; validity dates matter"},
-            {"when": f"{year-1}-03", "title": "Document check: name and DOB match across Class 10 marksheet, Aadhaar, APAAR ID", "why": "Mismatches block forms"},
-        ]
-    milestones += [
-        {"when": f"{year-1}-07", "title": "Private university applications (essays, portfolios) open", "why": "Ashoka, FLAME, Krea, Plaksha rounds"},
-        {"when": f"{year}-02", "title": "Class 12 board exams", "why": "Board marks decide 75% JoSAA criterion and many cut-offs"},
-        {"when": f"{year}-06", "title": "Counselling season: JoSAA, MCC, CSAS, state CAP", "why": "Kite builds and explains choice lists"},
-        {"when": f"{year}-08", "title": "Seat acceptance, document verification, fees, hostel", "why": "Joining"},
+    milestones = [
+        {"when": "Start here", "title": "Explore career paths and compare courses", "why": "Use your interests, subjects and priorities to shortlist options"},
+        {"when": "Before applying", "title": "Check each college's official requirements", "why": "Entry routes, documents and dates vary by course and institution"},
+        {"when": "After selection", "title": "Review the official offer and joining steps", "why": "Confirm fees, verification and deadlines with the college"},
     ]
-    if any(p.get("marks_12") is not None and float(p["marks_12"]) < 75 for _ in [0]) and "jee-main" in exam_ids:
-        milestones.append({"when": "now", "title": f"Class 12 marks ({p['marks_12']}%) are below the 75% JoSAA criterion",
-                           "why": "Raise board marks or be in top 20 percentile of your board"})
     return {"admission_year": year, "exams": exam_ids, "eligibility": elig["results"], "events": events,
             "milestones": milestones}
 

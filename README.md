@@ -1,15 +1,35 @@
-# 🪁 Kite — your companion from Class 11 to your college seat
+# Kite — There's more to a career than engineering or medicine.
 
-Kite is one admissions companion for Indian students and their parents. A student picks their stream, and Kite stays with them through the whole journey:
+Kite helps Indian students already preparing for JEE or NEET explore other career paths without dismissing the effort they have invested. Discover options beyond engineering and medicine, understand relevant courses and admission routes, and keep more possibilities on the table—without pressure to change your plan.
 
-**Discover → Choose → Prepare → Documents → Apply → Exams → Counselling → Join college**
+**Discover careers → Compare courses → Find colleges → Check entry routes → Prepare applications → Join**
 
-- **Explore**: about 50 paths after 12th across every stream (engineering, medicine, law, design, commerce, CA/CS, defence, hotel management, liberal arts and more). A 1-minute interest quiz ranks them.
-- **Plan**: eligibility from official rules, colleges with chance bands, and a route map with every date linked to its official source.
-- **Prep**: week-by-week study plans fitted to the days left, mock-test tracking, weak-area advice and free official resources.
+- **Explore**: career and course paths across technology, design, business, law, science, agriculture, public service, hospitality and more. An interest quiz helps students find options to investigate.
+- **Compare colleges**: browse by course, state, fees, institution type and published cut-off information. Estimates are clearly distinguished from official requirements.
+- **Understand admissions**: follow official links for exams, portfolios, merit criteria and college-specific application steps where those routes are documented.
 - **Apply**: step-by-step form guides, a Chrome autofill extension that never submits, photo and signature resizing, and an encrypted document vault with checks.
-- **Counselling**: JoSAA, MCC, CSAS, MHT-CET CAP and CLAT choice lists, plus freeze/float/slide simulation, with a human counsellor for big decisions.
+- **Stay on track**: see the next useful action for the student's current stage, without assuming that every student is preparing for an exam.
 - **Ask Kite**: chat on the web and WhatsApp in English, Hindi and Marathi.
+
+## Zero-login career explorer (`/`)
+
+The page at `/` is Kite's zero-login career discovery flow for PCM, PCB and PCMB students. There are no accounts, passwords, payments or uploads on this page.
+
+**Flow (multi-page):** Home (`/`) → Quiz (`/quiz`: 6 questions — up to 2 interests first, then stream, current status, exam pain point, work style, top priority) → Paths (`/paths`: grouped Kite Match feed with top 3 matches, 3 strong alternatives, then other eligible paths — 28 pathways with a match score, typical starting salary, hiring companies, a three-word reality check and a save shortlist; opening any path shows the entry route and a typical 10-year timeline) → Stories (`/stories`: 12 switcher profiles) → My plan (`/plan`: email + optional WhatsApp/Telegram handle → Gemini plan → download) → Coming soon (`/coming-soon`: features on the build list, clearly marked as not live yet). Every page has its own URL and shares the top navigation; "Start Exploring →" on Home starts a clean quiz at `/quiz`.
+
+- **Frontend:** `web/explore.html` (Home), `web/quiz.html`, `web/paths.html`, `web/stories.html`, `web/plan.html`, `web/coming-soon.html`, shared `web/explore.css`, `web/explore.js` (page-aware), and the deterministic scoring engine `web/scoring.js` (plain HTML/CSS/JS, no build step). FastAPI serves each page at `/quiz`, `/paths`, `/stories`, `/plan` and `/coming-soon` (see `EXPLORER_PAGES` in `kite/app.py`). `scoreCareers(answers, careers)` in `web/scoring.js` applies the stream eligibility filter, scores each career out of 12 (interests +4, work style +3, pain point +2, priority +2, dropper boost +1) and returns `{ topMatches, strongAlternatives, otherEligible }` with `matchPercent` clamped to 62–98. The Python `explore_leads.recommend()` mirrors the same rules so plans agree with the feed.
+- **Content:** `web/data/careers.json` (28 pathways: role routes, `salary`, `companies`, `reality`, `study`, `goals`, plus quiz fields `vibe`, `work_style`, `priority_tags`) and `web/data/stories.json` (12 switcher profiles with `previous_track`, `role`, `org`, `salary`, `quote`). Change a file, then bump the `CACHE` name in `web/sw.js` (currently `kite-v88`).
+- **Deep links:** `/?stream=pcb`, `/?stream=pcm&vibe=law`, `/?status=neet`, plus optional `pain=facts|abstract|competition|no-doc-eng`, `work=desk|creative|hands-on|lab` and `goal=earning|early|stability|creative` (combine freely; `vibe` accepts a comma list). Pre-selects quiz answers; when all six answers are present the results open directly. A deep link replaces saved answers for the fields it names and leaves the rest empty, so a Telegram link never mixes with an old quiz result. The URL is kept in sync as the quiz is completed, and answers survive a refresh.
+- **Shortlist:** saved in `localStorage` as `kite.shortlist.v1`. After 1+ saved path, a sticky bar appears: "Get your shortlist + 2027 exam deadline alerts." The same list feeds the plan request and the CSV export.
+- **Local setup:** run the normal app (`.venv/bin/uvicorn kite.app:app --port 8000`) and open `http://localhost:8000`.
+- **Leads API:** `POST /api/leads` accepts `contact` (email, required), optional `handle` (WhatsApp/Telegram), `stream`, `status`, `pain_point`, `work_style`, `vibes`, `goal`, `shortlisted_career_ids` and `feature_interest` (`deadlines`, `roadmap`, `autofill`, `mentorship`). Throttled to 8 per IP per hour.
+- **Plan API:** `POST /api/plan` takes the same fields and generates the plan server-side with Gemini (`kite/llm.py`: `GEMINI_API_KEY`, `GEMINI_MODEL`). If Gemini is unavailable or fails, Kite returns a deterministic data-driven plan (`plan_source: kite-template`). Gemini output that is returned uses `plan_source: gemini`. Throttled to 5 plans per IP per hour. The plan text is stored in the same lead row (`plan`, `plan_source`, `plan_requested`).
+- **Where leads are stored:** every lead/plan is written to the `explore_leads` table in the SQLite database at `KITE_DB` (default `data/kite.db`). When `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`) are set, the server also upserts the lead into Supabase table `public.explore_leads` (keyed on `email`, via REST with the secret key). Run `supabase/migrations/0002_explore_leads.sql` and then `0003_explore_quiz_fields.sql` in the Supabase SQL editor first. Without those variables the mirror is skipped silently and the local SQLite row still works. Never expose the secret key to the frontend.
+- **Plan download:** the "Download my plan" button builds a standalone printable HTML file in the browser from the returned Markdown (`kite-plan-YYYY-MM-DD.html`); no server round-trip is needed.
+- **CSV export:** `curl -H "x-admin-token: $KITE_ADMIN_TOKEN" http://localhost:8000/api/leads/export -o kite-leads.csv` (401 without the admin token). Columns: `id, contact, handle, stream, status, pain_point, work_style, goal, vibes, shortlisted_career_ids, feature_interest, plan_requested, plan_source, created_at`. The plan body stays in SQLite/Supabase, not in the CSV.
+- **Stories:** `web/data/stories.json` holds the 12 provided profiles. Cards show initials, previous track, current role and organisation, salary and quote — there is no "Illustrative" label and no `photo`/`verified` fields. Keep `story_ids` on each pathway in sync with `career_ids` in the stories file (drawers fall back to same-vibe stories when a path has no direct link).
+- **Salary disclaimer:** salary ranges are typical entry estimates shown on cards, in the drawer, in the plan and in both footers — never guarantees.
+- **Tests:** `.venv/bin/python -m unittest tests.test_kite` covers lead validation, storage, plan generation (Gemini mock + template fallback), Supabase mirror payload/skip, CSV export and the career/story data files.
 
 ## Multi-agent design
 
@@ -19,10 +39,9 @@ Every message goes through an orchestrator (`kite/agent/engine.py`) to a special
 |---|---|
 | Explorer | options after 12th, shortlists |
 | Planner | eligibility, route map, colleges, calendar, reminders |
-| Prep | syllabus, study plan, mock tests |
+| Prep | syllabus, mock tests and official resources for supported entry routes |
 | Forms | form walkthroughs, autofill, documents |
 | Counselling | choice lists, round simulation |
-| Coach | essay feedback and mock interviews (never writes essays) |
 | QA | answers from verified notices, always with the source |
 | Expert | hands off to a human counsellor |
 
@@ -52,7 +71,7 @@ Official data loaded on every start (idempotent):
 
 `kite/official_cutoffs.py` loads the first two; it replaces secondary-portal copies of the same year and creates colleges that weren't in Kite yet. `kite/institutes.py` builds the directory and links it to Kite's colleges.
 
-**How matches work:** `kite/calibre.py` estimates the student's level from (best first) their real result, logged full mocks, or a 12-question diagnostic. Rank-based matches stay hidden until there is evidence; estimates are ranges, and the diagnostic can never make JEE Advanced/IIT seats a target. Not loaded yet: PwD and minority pools, MHT-CET all-India (JEE) seats, state medical quotas (85%), COMEDK general merit (only the regional KKR list is published), other states' counselling. Delhi University and most CUET colleges publish no official college-wise cut-off scores.
+**Product scope:** JEE Main, JEE Advanced, NEET UG, and course paths that depend on them are excluded from student-facing discovery, exam tracking, score entry, and college matching. Some legacy source records remain in the database for historical/reference purposes; they are filtered from public career guidance. College requirements and dates must be verified against each institution's current official notice.
 
 Other cut-offs can still be imported with `python -m kite.importer` and approved in the admin console.
 
@@ -76,7 +95,10 @@ GEMINI_MODEL=gemini-2.5-flash
 KITE_ADMIN_TOKEN=change-me-admin
 KITE_UNLOCK_ALL=1             # unlock paid features while testing
 WHATSAPP_TOKEN=... WHATSAPP_PHONE_ID=...   # otherwise messages go to a simulated outbox
-RAZORPAY_KEY_ID=... RAZORPAY_KEY_SECRET=...  # otherwise test mode
+SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... SUPABASE_SECRET_KEY=...
+CASHFREE_APP_ID=... CASHFREE_SECRET_KEY=... CASHFREE_ENVIRONMENT=sandbox
+KITE_AUTH_BACKEND=supabase              # only after applying supabase/migrations
+KITE_PAYMENTS=off                       # turn on only after Cashfree sandbox/webhooks are verified
 ```
 
 ## From Class 10
@@ -90,13 +112,13 @@ admission → head start). Each stream links to the paths it opens after 12th.
 ## Autopilot, scores and saved lists
 
 - **Autopilot** (`kite/agent/autopilot.py`) manages the journey in an observe → plan → act → report loop. It takes only safe,
-  reversible steps inside Kite (tracking eligible exams, making a study plan, building a dream/target/safe college list once it
+  reversible steps inside Kite (tracking eligible exams, building a dream/target/safe college list once it
   knows the student's level) and lists the rest as the student's next moves. It never fills or submits forms, pays, or picks
   counselling choices. It runs at sign-up, from the Home page or chat ("plan my week"), and daily for students who leave it on
   (scheduler thread, or `scripts/daily.py` on PythonAnywhere).
 - **Prep level and journey readiness** (`kite/readiness.py`): two 0–100 scores with a breakdown and the single biggest gain,
   saved daily in `score_history` for a trend line.
-- **Saved data per account:** college list (`saved_colleges`), course shortlist, tracked exams, plans, mocks and an activity feed
+- **Saved data per account:** college list (`saved_colleges`), course shortlist, tracked exams, mock scores and an activity feed
   (`activity`) of what the student and Autopilot changed.
 - **Student tools** (`kite/features.py`): a public marks-to-rank predictor (JEE Main/Advanced, NEET, MHT-CET, CLAT) checked
   against last year's official closing ranks; a study timer with daily goal and streak (logged hours feed the prep level);
@@ -113,7 +135,7 @@ admission → head start). Each stream links to the paths it opens after 12th.
 - **Saved data**: everything lives in the SQLite database per account; Me → "Your saved data" shows it, exports it as JSON, and a
   login on any device restores it.
 - **Step-by-step dashboard** (`kite/flow.py`): one step at a time, top to bottom: interests -> shortlist courses -> pick exams
-  -> discover and save colleges -> study plan -> check your chances (mock scores, only once an exam is within four months) ->
+  -> discover and save colleges -> check your chances (mock scores, only once an exam is within four months) ->
   documents -> forms -> exam day -> results and counselling (Class 10: interests -> stream -> boards -> Class 11 admission -> head
   start). The current step opens on the dashboard with everything needed to finish it; later steps stay locked, menu items for
   preparing and applying appear only when reached, and Autopilot acts only on steps the student has reached.
@@ -121,8 +143,9 @@ admission → head start). Each stream links to the paths it opens after 12th.
   colleges out of reach, Autopilot adds colleges the same exams can still get them (marked "Plan B"), tracks the home-state exam
   as a backup, and recommends other courses that match the student's interests through different exams. Removed colleges and
   untracked exams are never re-added; switching course stays the student's choice.
-- **Syllabus for every exam** (`kite/syllabi.py`): outlines for all 66 tracked exams with a test (incl. SAT, state CETs,
-  olympiads, polytechnic entrances, SSB for defence entries); every one can drive a study plan.
+- **Syllabus for every exam** (`kite/syllabi.py`): outlines and official resources for all 66 tracked exams (incl. SAT, state CETs,
+  olympiads, polytechnic entrances, SSB for defence entries). The legacy week-by-week planner has been retired; the new
+  preparation-planning experience remains part of the product specification and is not implemented yet.
 - **Human in the loop** (`kite/experts.py`) — **coming soon** by default (`KITE_EXPERTS=on` switches the desk on once counsellors
   are available):: Kite's agents do routine work, but at set checkpoints a counsellor is brought in:
   before a counselling choice list is locked, before responding to a seat offer, when a certificate has a name or date mismatch,
@@ -136,14 +159,29 @@ admission → head start). Each stream links to the paths it opens after 12th.
 
 ## Accounts
 
-Students sign up with an email or mobile number and a password (at the end of onboarding, or later from the Me tab for older accounts). Passwords are stored as salted scrypt hashes; login sessions last 60 days (`KITE_SESSION_DAYS`) and only their SHA-256 hash is stored. Password reset sends a 30-minute, single-use link by email (SMTP) or WhatsApp. Failed logins are throttled. Everything is free: paid plans are switched off (`KITE_PAYMENTS=off`).
+Students sign up with an email or mobile number and a password. The default local backend stores salted scrypt password hashes and hashed 60-day sessions. Failed logins are throttled.
+
+### Supabase authentication and student profiles
+
+The app can use Supabase Auth and Postgres for new account credentials and student profiles. Apply `supabase/migrations/0001_auth_and_student_profiles.sql` in the Supabase Dashboard's **SQL Editor** (or with the Supabase CLI), then configure these values in the local `.env` or production environment:
+
+```
+KITE_AUTH_BACKEND=supabase
+SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+SUPABASE_SECRET_KEY=YOUR_SERVER_ONLY_SECRET_KEY
+```
+
+The publishable key is used only for server-to-Supabase requests. The secret key is server-only and bypasses RLS; never put it in frontend code. Keep email confirmation enabled in Supabase Auth and configure its SMTP and redirect URLs before launch. The app stores Supabase access and refresh tokens in HttpOnly, SameSite cookies; production cookies require HTTPS. The migration creates per-user RLS for profiles, and prevents users from assigning roles to themselves. Provision administrators only through trusted SQL or a server-only process.
+
+**Migration status:** Supabase-backed signup, login and profile persistence are implemented behind `KITE_AUTH_BACKEND=supabase`. Existing SQLite operational data (applications, conversations, saved lists and other student records) has not yet been migrated; legacy access is disabled unless `KITE_AUTH_ALLOW_LEGACY=1` is deliberately enabled during a transition. Do not switch a production instance until the Supabase project is configured, the migration is applied, test accounts pass isolation checks, and existing student records have a reviewed migration plan. Local development defaults to SQLite so existing offline tests remain repeatable.
 
 ## Going live
 
 **Free:** follow [deploy/FREE_HOSTING.md](deploy/FREE_HOSTING.md) (Oracle Cloud Always Free + DuckDNS + Brevo, one setup script).
 
 1. **Host** the Docker image anywhere that gives you a persistent disk: Render, Railway, Fly.io or a small VPS (Hetzner, DigitalOcean, Lightsail Mumbai). Mount the disk at `/data`.
-2. **Configure** the variables in `.env.example`. With `KITE_ENV=production` the server refuses to start until the admin token, vault key, `https://` public URL and database path are set.
+2. **Configure** the variables in `.env.example`. With `KITE_ENV=production` the server refuses to start until the admin token, vault key, `https://` public URL, persistent database path, and Supabase URL/publishable/secret keys are set.
 3. **Email:** set the `KITE_SMTP_*` values (Brevo, Amazon SES, Zoho…) so password-reset emails go out. Without them reset links only appear in the server log.
 4. **Domain + HTTPS:** point your domain at the host; all the hosts above issue certificates automatically.
 5. **Backups:** run `python scripts/backup.py` daily (the host's cron/scheduled job) and copy `/data/backups` off the server (rclone to S3/R2/Backblaze). Restoring is just un-gzipping a backup to `KITE_DB`.

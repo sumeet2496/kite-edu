@@ -27,6 +27,8 @@ def main():
         f"KITE_BACKUP_DIR={data / 'backups'}",
         f"KITE_ADMIN_TOKEN={secrets.token_urlsafe(32)}",
         f"KITE_VAULT_KEY={Fernet.generate_key().decode()}",
+        "KITE_AUTH_BACKEND=supabase",
+        "SUPABASE_URL=", "SUPABASE_PUBLISHABLE_KEY=", "SUPABASE_SECRET_KEY=",
         "KITE_PAYMENTS=off",
         "KITE_SCHEDULER=off",
         "# Optional: password-reset email and Gemini phrasing",

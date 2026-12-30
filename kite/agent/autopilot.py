@@ -2,13 +2,13 @@
 
 Each run is one observe → plan → act → report loop:
 
-  observe   read the student's state (profile, goals, exams, plan, mocks, saved colleges, documents, dates)
+  observe   read the student's state (profile, goals, exams, mocks, saved colleges, documents, dates)
   plan      list every useful step, each marked AUTO (safe, reversible, inside Kite) or ASK (needs the student)
   act       carry out the AUTO steps through the same tools the chat agent uses, and log each one
   report    a short brief for the week: what Kite did, what the student should do, what's coming up
 
 AUTO steps only ever change the student's own Kite data, and each can be undone from the app
-(untrack an exam, remove a saved college, delete a plan). Kite never fills or submits a portal
+(untrack an exam or remove a saved college). Kite never fills or submits a portal
 form, pays, picks counselling choices or contacts anyone for the student: those are always ASK.
 Runs on demand ("Run Autopilot"), right after sign-up, from chat, and daily for students who
 switched it on."""
@@ -29,7 +29,6 @@ def _state(s):
         "exams": [r["exam_id"] for r in db.q("SELECT exam_id FROM student_exams WHERE student_id=?", (sid,))],
         "paths": [r["path_id"] for r in db.q("SELECT path_id FROM shortlist WHERE student_id=?", (sid,))],
         "saved": db.q1("SELECT COUNT(*) n FROM saved_colleges WHERE student_id=?", (sid,))["n"],
-        "plan": prep.current_plan(sid),
         "last_mock": (db.q1("SELECT MAX(taken_on) d FROM mock_tests WHERE student_id=?", (sid,)) or {}).get("d"),
         "has_level": False if (s.get("class_level") or 12) <= 10 else calibre.summary(s)["has_signal"],
     }
@@ -71,18 +70,6 @@ def plan_steps(s, st):
         return steps
     if not st["goals"] and not st["paths"]:
         steps.append(("ask", "Shortlist 2 courses you like", "Kite turns them into exams, colleges and a plan", "explore", None))
-    # college list: Kite builds it from the shortlisted courses and keeps it topped up (the student removes what they don't want)
-    from .. import flow
-    kite_saved = db.q1("SELECT COUNT(*) n FROM saved_colleges WHERE student_id=? AND added_by='kite'", (st["sid"],))["n"]
-    removed = set((st["prefs"].get("removed_colleges") or []))
-    if st["paths"] and st["saved"] < 6 and kite_saved < 8:
-        cands = [c for c in flow.college_candidates(s) if c["course_id"] not in removed][: 6 - st["saved"]]
-        if cands:
-            def fill(cands=cands):
-                for c in cands:
-                    db.ex("INSERT OR IGNORE INTO saved_colleges(student_id, course_id, bucket, added_by, note) VALUES (?,?,?,?,?)",
-                          (st["sid"], c["course_id"], {"reach": "dream", "safe": "safe"}.get(c["chance"], "target"), "kite", "Added by Kite from your courses"))
-            steps.append(("auto", f"Build your college list ({len(cands)} added)", "Colleges for the courses you shortlisted; remove any you don't want", "home", fill))
     # exams: whatever the saved colleges admit through (no separate step for the student)
     if st["consent"]:
         elig = {r["exam_id"]: r["status"] for r in rules.check_eligibility(s)["results"]}
@@ -95,24 +82,8 @@ def plan_steps(s, st):
         for e in needed[:5]:
             steps.append(("auto", f"Track {name(e)}", "Colleges on your list admit through it; dates and reminders are on", "calendar",
                           (lambda e=e: tools.run("add_exam", st["sid"], {"exam_id": e}))))
-    # study plan for the main exam
-    plan_exam = next((e for e in st["exams"] if e in prep.SYLLABUS), None)
-    if not st["plan"] and plan_exam:
-        hours = float(st["prefs"].get("study_hours") or 4)
-        all_ex = [e for e in st["exams"] if e in prep.SYLLABUS] or [plan_exam]
-        label = "all your exams" if len(all_ex) > 1 else name(plan_exam)
-        steps.append(("auto", f"Make a study plan for {label}", f"One week-by-week plan, {hours:g} hours a day", "prep",
-                      lambda: prep.build_combined(st["sid"], all_ex, hours_per_day=hours)))
     # level and mocks
-    soon = db.q1("""SELECT MIN(ev.date) d FROM exam_events ev JOIN student_exams se ON se.exam_id=ev.exam_id AND se.student_id=?
-                    WHERE ev.kind='exam' AND ev.date >= ?""", (st["sid"], dt.date.today().isoformat()))["d"]
-    near = bool(soon) and (dt.date.fromisoformat(soon) - dt.date.today()).days <= 120
-    if not st["has_level"] and st["plan"] and near:  # mock scores only once the plan exists and an exam is close
-        steps.append(("ask", "Log your mock scores as you take them", "Kite adjusts your study plan and college list from them", "prep/mocks", None))
-    elif st["has_level"] and st["saved"] == 0:
-        steps.append(("auto", "Build your college list", "A balanced mix of dream, target and safe colleges at your level", "colleges",
-                      lambda: _build_college_list(s)))
-    if st["plan"] and (not st["last_mock"] or st["last_mock"] < (dt.date.today() - dt.timedelta(days=14)).isoformat()):
+    if st["exams"] and (not st["last_mock"] or st["last_mock"] < (dt.date.today() - dt.timedelta(days=14)).isoformat()):
         steps.append(("ask", "Take a full mock this week", "No mock in the last two weeks; regular mocks are the best predictor of results", "prep", None))
     # documents and forms: always the student's job (Kite never submits)
     steps += _adapt_after_mocks(s, st)
@@ -174,38 +145,16 @@ def _adapt_after_mocks(s, st):
     m = prep.mock_summary(sid)
     if not m["tests"]:
         return out
-    plan = st["plan"]
     weak = sorted(m.get("weak_subjects") or [])
-    if plan and weak and sorted(plan.get("weak") or []) != weak:
-        exams = plan.get("exams") or [plan.get("exam_id")]
-        hours = float(plan.get("daily", {}).get("hours_per_day") or 4)
-        out.append(("auto", f"Rebalance your study plan towards {', '.join(weak)}", "Your recent mocks show these need more time; topics you've finished stay ticked", "prep",
-                    lambda: prep.build_combined(sid, exams, hours_per_day=hours, weak=weak, carry_progress=True)))
     if st["has_level"] and st["saved"]:
         from .. import backup
         pb = backup.plan_b(s)
+        fc = pb.get("fit_check") or {}
+        if fc.get("alert"):
+            out.append(("ask", f"Review {len(fc['difficult'])} difficult college(s) at your mock score",
+                        fc["headline"], "home/lists", None))
         if pb["trigger"]:
-            # Plan B, acted on: Kite adds colleges the same exams can get the student into, and tracks the home-state exam.
-            # Both are reversible (remove / untrack), and Kite never re-adds what the student removed.
-            removed = set(st["prefs"].get("removed_colleges") or [])
-            safe = [c for c in (pb.get("same_exams") or []) if c["course_id"] not in removed][:3]
-            planb_count = db.q1("SELECT COUNT(*) n FROM saved_colleges WHERE student_id=? AND note LIKE 'Plan B%'", (sid,))["n"]
-            if safe and planb_count < 4:
-                def add_safe(safe=safe):
-                    for c in safe:
-                        db.ex("INSERT OR IGNORE INTO saved_colleges(student_id, course_id, bucket, added_by, note) VALUES (?,?,?,?,?)",
-                              (sid, c["course_id"], "safe", "kite", f"Plan B: in reach at your mock level ({c['chance']})"))
-                out.append(("auto", f"Plan B: add {len(safe)} college(s) your exams can get you", pb["reason"], "home/lists", add_safe))
-            he = pb.get("home_exam")
-            done_exams = set(st["prefs"].get("plan_b_exams") or [])
-            if he and he["id"] not in done_exams:
-                def track_home(he=he):
-                    tools.run("add_exam", sid, {"exam_id": he["id"]})
-                    tools.update_profile_fields(sid, {"prefs": {"plan_b_exams": sorted(done_exams | {he["id"]})}})
-                out.append(("auto", f"Plan B: track {he['name']} as a backup", he["why"], f"exam/{he['id']}", track_home))
-            if pb.get("other_paths"):
-                names = ", ".join(p["name"].split(" (")[0] for p in pb["other_paths"][:2])
-                out.append(("ask", "Look at other courses that match what you enjoy", f"For example {names}. Shortlist one and Kite adds its colleges and exams", "home", None))
+            out.append(("ask", "Review Plan B alternatives", pb["reason"], "home", None))
     if m.get("trend") == "dropping" and len(m["tests"]) >= 3:
         out.append(("ask", "Your last mocks dropped", "Slow down on new topics this week: revise, redo mistakes and take one full mock", "prep/mocks", None))
     return out
@@ -286,7 +235,7 @@ def _build_college_list(s):
     return {"saved": sum(len(v) for v in picks.values())}
 
 
-def run(student_id, act=True, _again=True):
+def run(student_id, act=True):
     """One agent loop. act=False only plans (a preview). If acting changed the picture (e.g. a college list was just built,
     so there are now exams to track), Kite looks once more straight away."""
     s = tools.get_student(student_id)
@@ -296,7 +245,7 @@ def run(student_id, act=True, _again=True):
     if not st["class10"]:  # step by step: Kite only acts on steps the student has reached in the flow
         from .. import flow
         reached = set(flow.compute(s)["reached"])
-        needs = (("Track ", "colleges"), ("Make a study plan", "plan"), ("Build your college list", "colleges"))  # the choosing steps
+        needs = (("Track ", "colleges"),)  # only reached choosing steps may act
         steps = [x for x in steps if x[0] != "auto" or next((stp for pre, stp in needs if x[1].startswith(pre)), None) in reached | {None}]
     done, todo = [], []
     for kind, title, why, tab, fn in steps:
@@ -311,10 +260,6 @@ def run(student_id, act=True, _again=True):
             todo.append({"title": title, "why": why, "tab": tab, "auto": kind == "auto"})
     if st["new_doc_reminders"]:
         tools.update_profile_fields(student_id, {"prefs": {"doc_reminders": sorted(set(st["prefs"].get("doc_reminders") or []) | set(st["new_doc_reminders"]))}})
-    if act and _again and any(d["title"].startswith(("Build your college list", "Plan B: add")) for d in done):
-        second = run(student_id, act=True, _again=False)  # the new colleges' entrance exams get tracked in the same go
-        done += second["done"]
-        todo = second["todo"]
     s = tools.get_student(student_id)
     sc = readiness.scores(s)
     upcoming = _upcoming(student_id)
@@ -347,9 +292,6 @@ def _brief(s, done, todo, upcoming, sc):
         lines.append(f"Next date: {u['title']} in {u['in_days']} days" + ("" if u["confirmed"] else " (expected)") + ".")
     from .. import flow
     reached = set(flow.compute(s)["reached"]) if (s.get("class_level") or 12) > 10 else set()
-    if sc.get("prep") and "plan" in reached:  # prep level only once colleges are chosen and a plan exists
-        lines.append(f"Prep level {sc['prep']['score']}/100 ({sc['prep']['band']}). Biggest gain: {sc['prep']['tip']['text'].lower()}.")
-        lines.append(f"Journey readiness {sc['readiness']['score']}/100.")
     return " ".join(lines)
 
 

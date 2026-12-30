@@ -16,11 +16,15 @@ A free, agentic admissions companion for Indian students, **from Class 10 to col
 and Kite takes them one step at a time:
 
 > interests → shortlist courses → Kite builds the college list and tracks the entrance exams those colleges need →
-> one combined study plan → documents → forms → exam day → results → counselling
+> mock scores and preparation progress → documents → forms → exam day → results → counselling
 
-Kite's **Autopilot** agent keeps acting in the background: tracks exams, builds/updates the college list, makes and
-rebalances the study plan from mock scores, chases document deadlines, raises a **Plan B** when mocks fall short close to
-the exam, drafts the counselling choice list after results. It never submits forms, pays, or decides for the student.
+Kite's **Autopilot** agent keeps acting in the background: tracks exams, builds/updates the college list, monitors mock
+scores, chases document deadlines, raises **Plan B** suggestions when mocks fall short,
+and drafts the counselling choice list after results. The student chooses whether to add any suggested colleges or exams.
+It never submits forms, pays, or decides for the student.
+
+The legacy week-by-week study-plan generator and its saved plans have been removed. Personalized preparation plans remain
+in the product specification but are not available in the current app.
 
 Everything shown (dates, cut-offs, eligibility) comes from Kite's own database with a link to the official source.
 Gemini is optional and only rephrases chat replies.
@@ -79,12 +83,23 @@ An alternative self-hosted kit (Docker + Caddy on Oracle Cloud Always Free) is i
 | `KITE_EXPERTS` | `on` opens the human counsellor desk; default shows "coming soon" |
 | `KITE_EXPERT_SLA` | Reply-time promise shown to students |
 | `KITE_PARENT_FEATURES` | `on` = parent consent links for under-18s (default off) |
-| `KITE_PAYMENTS` | Payments are off; everything is free |
+| `KITE_AUTH_BACKEND` | `supabase` to use Supabase Auth; default `sqlite` for local development |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase project URL, publishable key, and server-only secret key |
+| `KITE_PAYMENTS` | Payments are off by default; set `on` only after verifying Cashfree sandbox and webhooks |
+| `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY` | Cashfree PG credentials; secret stays server-side |
+| `CASHFREE_ENVIRONMENT`, `CASHFREE_API_VERSION` | Cashfree environment (`sandbox` by default) and API version |
+| `CASHFREE_WEBHOOK_SECRET` | Optional webhook signing secret; defaults to the Cashfree secret key |
 | `KITE_SMTP_*`, `KITE_MAIL_FROM` | Email for password resets (optional) |
 | `GEMINI_API_KEY` | Optional chat phrasing. **Rotate the key that was used during development** |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | Optional WhatsApp reminders |
 
 `python scripts/make_env.py <pythonanywhere-username>` writes a production `.env` with a fresh vault key and admin token.
+
+For Supabase, create a project, copy its Project URL and API keys into `.env`, apply
+`supabase/migrations/0001_auth_and_student_profiles.sql` in the Supabase SQL Editor, then set
+`KITE_AUTH_BACKEND=supabase`. Keep the secret key server-only. For Cashfree, create sandbox API keys in the
+Cashfree merchant dashboard, put the App ID and secret in `.env`, configure a payment-status webhook to
+`https://<your-domain>/webhook/cashfree`, and keep `KITE_PAYMENTS=off` until sandbox checkout and webhook delivery pass.
 
 ## Where things stand (Dec 2026)
 

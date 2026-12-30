@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kite Ops — data review, expert desk, metrics</title>
+  <title>Kite — Operations</title>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css">
+  <meta name="theme-color" content="#F4F7FA">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=kite-v88">
   <style>
     pre { white-space: pre-wrap; font-size: 12px; background: var(--bg); padding: 8px; border-radius: 8px; max-height: 260px; overflow: auto; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
@@ -16,7 +17,7 @@
   </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="/"><img src="/icon.svg" width="28" height="28" alt="">Kite Ops</a><div class="spacer"></div>
+<header class="top"><a class="brand" href="/" aria-label="Kite home">Kite<span class="brand-period">.</span></a><span class="pill">Operations</span><div class="spacer"></div>
   <input id="tok" type="password" placeholder="Admin token" style="max-width:200px"><button class="btn" id="save">Connect</button></header>
 <nav class="tabs" id="tabs">
   <button data-tab="metrics" class="active">📊 Metrics</button><button data-tab="changes">✅ Data review</button>

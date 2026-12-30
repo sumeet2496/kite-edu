@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>My plan — Kite</title>
+  <meta name="description" content="Generate your free personalised career plan with Kite. Add your email, download the plan, zero login.">
+  <meta name="theme-color" content="#F4F7FA">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/explore.css?v=kite-v88">
+</head>
+<body data-page="plan">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Kite home">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2.4 27.6 14 16 29.6 4.4 14Z" fill="#0F1B2D"/>
+        <path d="M16 8.4 21.6 14 16 20.6 10.4 14Z" fill="#F4F7FA"/>
+        <path d="M16 29.6c-1.2 1.5-3.3 1.9-5.1 1.2" fill="none" stroke="#0E7490" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="wordmark">kite</span>
+    </a>
+    <div class="nav-actions">
+      <button class="shortlist-pill" type="button" id="navShortlist" hidden>Shortlist <b id="navShortlistCount">0</b></button>
+      <a class="btn primary nav-quiz" href="/quiz">Take the Quiz</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="section page-plan" id="plan" aria-labelledby="planTitle">
+    <div class="wrap">
+      <div class="plan-card">
+        <div class="plan-head">
+          <p class="eyebrow">Personalised plan</p>
+          <h1 id="planTitle">Generate My Personalized Plan</h1>
+          <p>Your stream, interests and shortlist become a printable 2-page A4 roadmap: your top 3 paths, exam map, a 6-month plan and calm answers for your parents. Written for you, downloadable as a PDF in one tap.</p>
+        </div>
+
+        <div id="planFormWrap">
+          <div class="plan-shortlist">
+            <p class="plan-label">Your shortlist</p>
+            <div class="lead-chips" id="planShortlist"><p class="empty-chips">Tap “Save” on any path to add it to your plan. You can also generate a plan without one.</p></div>
+          </div>
+          <form id="planForm" novalidate>
+            <div class="plan-row">
+              <div class="plan-row-full">
+                <label class="sr-only" for="planName">Your name (optional)</label>
+                <input id="planName" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Your name (printed on the roadmap)">
+              </div>
+              <div>
+                <label class="sr-only" for="planEmail">Email address</label>
+                <input id="planEmail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Email address (required)" required>
+              </div>
+              <div>
+                <label class="sr-only" for="planHandle">WhatsApp number (optional)</label>
+                <input id="planHandle" name="whatsapp" type="text" autocomplete="off" maxlength="80" placeholder="WhatsApp number (optional)">
+              </div>
+            </div>
+            <button class="btn primary lg" type="submit" id="planSubmit">Generate my 2-page roadmap <span aria-hidden="true">→</span></button>
+            <p class="form-note" id="planError" role="alert" hidden></p>
+            <p class="privacy">No account, no password. We save your email and plan so you don't lose them. Salaries in the plan are typical estimates.</p>
+          </form>
+        </div>
+
+        <div id="planResult" hidden>
+          <div class="plan-confirm">
+            <span class="done-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div>
+              <h3 id="planConfirmTitle">Your plan is ready.</h3>
+              <p id="planConfirmText"></p>
+            </div>
+          </div>
+          <div class="plan-summary" id="planSummary"></div>
+          <div class="plan-actions">
+            <button class="btn light" type="button" id="downloadPlan"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0 4-4m-4 4-4-4M4 16.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Print / Save PDF</button>
+            <button class="btn outline-light" type="button" id="regeneratePlan">Edit details</button>
+          </div>
+          <article class="plan-output" id="planOutput" aria-label="Your personalised plan"></article>
+          <p class="plan-fine">Typical starting salaries are estimates, not promises. Always confirm exam dates, eligibility and fees on the official notice.</p>
+        </div>
+      </div>
+      <div class="plan-help">
+        <p>Need more options first? <a href="/paths">Browse the 28 paths</a> or <a href="/stories">read switcher stories</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="/" aria-label="Kite home">
+        <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.4 27.6 14 16 29.6 4.4 14Z" fill="#0F1B2D"/><path d="M16 8.4 21.6 14 16 20.6 10.4 14Z" fill="#F4F7FA"/></svg>
+        <span class="wordmark">kite</span>
+      </a>
+      <p>Your career doesn't end at medicine or engineering.</p>
+    </div>
+    <div class="foot-nav">
+      <nav class="foot-links" aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/quiz">Quiz</a>
+        <a href="/paths">Paths</a>
+        <a href="/stories">Stories</a>
+        <a href="/plan">My plan</a>
+        <a href="/coming-soon">Coming soon</a>
+      </nav>
+      <p class="foot-streams">
+        <span>Explore by stream:</span>
+        <a href="/paths?stream=pcm">PCM</a>
+        <a href="/paths?stream=pcb">PCB</a>
+        <a href="/paths?stream=pcmb">PCMB</a>
+      </p>
+    </div>
+  </div>
+  <div class="wrap foot-fine">
+    <p>Kite is a free exploration guide. Starting salary ranges are typical estimates, not guarantees. Exam dates, eligibility and fees change — always check the official notice linked on each path.</p>
+    <p>Zero login • 100% Free • Built for PCM, PCB &amp; PCMB</p>
+  </div>
+</footer>
+
+<aside class="sticky-bar" id="stickyBar" aria-label="Shortlist" hidden>
+  <div class="sticky-in">
+    <p><b id="stickyCount">1 path</b> shortlisted. Get your shortlist + 2027 exam deadline alerts.</p>
+    <button class="btn primary sm" type="button" id="stickyCta">Get my plan</button>
+    <button class="sticky-x" type="button" id="stickyClose" aria-label="Dismiss">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</aside>
+
+<div class="plan-modal" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planModalTitle" hidden>
+  <div class="plan-modal-bar">
+    <div class="plan-modal-head">
+      <h2 class="sr-only" id="planModalTitle">Your 2-page career roadmap</h2>
+      <p class="eyebrow">Your 2-page roadmap</p>
+      <p class="plan-modal-meta" id="planModalMeta"></p>
+    </div>
+    <div class="plan-modal-actions">
+      <button class="btn primary sm" type="button" id="printRoadmap">Print / Save PDF</button>
+      <button class="icon-btn" type="button" id="closePlanModal" aria-label="Close roadmap">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <p class="plan-modal-tip">Tip: choose “Save as PDF” in the print dialog. Set margins to None. This roadmap is laid out as exactly 2 A4 pages.</p>
+  <div class="plan-pages" id="planPages"></div>
+</div>
+
+<script src="/scoring.js?v=kite-v88" defer></script>
+<script src="/explore.js?v=kite-v88" defer></script>
+</body>
+</html>

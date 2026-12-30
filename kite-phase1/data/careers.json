@@ -1,0 +1,1734 @@
+[
+  {
+    "id": "ipm",
+    "title": "Integrated Programme in Management",
+    "degree": "IPM · BBA + MBA",
+    "category": "Management & Finance",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "IPMAT · JIPMAT",
+    "duration": "5 years",
+    "roles": [
+      "Strategy analyst",
+      "Management consultant",
+      "Product manager"
+    ],
+    "vibes": [
+      "business"
+    ],
+    "edge": "You already sit with numbers every week. IPMAT's quantitative section rewards that fluency, and the programme folds an MBA into the same five years.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Science students from PCM, PCB and PCMB can apply. The test itself is quantitative, so keep practising maths even if biology is your favourite subject."
+      },
+      {
+        "step": "Exam",
+        "detail": "IPMAT (IIM Indore and IIM Rohtak) and JIPMAT (IIM Bodh Gaya and IIM Jammu). Each institute publishes its own pattern."
+      },
+      {
+        "step": "College types",
+        "detail": "IIMs that run a five-year integrated management programme, plus other universities with their own integrated BBA–MBA."
+      }
+    ],
+    "story_ids": [
+      "arjun"
+    ],
+    "official_url": "https://www.iimidr.ac.in",
+    "source_note": "A summary of Kite's course catalog. The current IPMAT or JIPMAT bulletin is the source of truth.",
+    "salary": "₹8–16 LPA",
+    "companies": [
+      "HUL",
+      "ITC",
+      "Accenture",
+      "Zomato"
+    ],
+    "reality": "Numbers, strategy, decisions",
+    "study": "Five years of management: accounting, marketing, finance and strategy, with summer internships that often turn into job offers.",
+    "goals": [
+      "earning",
+      "stability"
+    ],
+    "vibe": "business",
+    "work_style": "Desk",
+    "priority_tags": [
+      "High pay",
+      "Stability"
+    ]
+  },
+  {
+    "id": "bba-bms",
+    "title": "Business Administration",
+    "degree": "BBA · BMS",
+    "category": "Management & Finance",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "CUET UG · NPAT · SET",
+    "duration": "3–4 years",
+    "roles": [
+      "Business analyst",
+      "Marketing associate",
+      "Founder's office"
+    ],
+    "vibes": [
+      "business"
+    ],
+    "edge": "Lab work taught you to test an idea before you believe it. That habit is the whole of a good business degree: hypothesis, evidence, decision.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Open to science students. A few colleges prefer Mathematics in Class 12 for honours or BMS — read that college's CUET subject map."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG for central universities including Delhi University BMS. NPAT, SET and state or university tests for private schools."
+      },
+      {
+        "step": "College types",
+        "detail": "Central universities, Symbiosis, NMIMS and state universities. Compare the programme, not just the city."
+      }
+    ],
+    "story_ids": [
+      "ishaan",
+      "arjun",
+      "yash"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "University eligibility is decided by the admitting college. Check its current CUET subject list.",
+    "salary": "₹4–8 LPA",
+    "companies": [
+      "Deloitte",
+      "KPMG",
+      "HDFC Bank",
+      "Nykaa"
+    ],
+    "reality": "Clients, decks, spreadsheets",
+    "study": "Three years of business basics — marketing, finance, operations and HR — plus internships and placement interviews.",
+    "goals": [
+      "earning",
+      "early"
+    ],
+    "vibe": "business",
+    "work_style": "Desk",
+    "priority_tags": [
+      "High pay",
+      "Early work"
+    ]
+  },
+  {
+    "id": "law-integrated",
+    "title": "Integrated Law",
+    "degree": "BA LL.B · BBA LL.B · B.Sc LL.B",
+    "category": "Law & Policy",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "CLAT · AILET",
+    "duration": "5 years",
+    "roles": [
+      "Corporate lawyer",
+      "Policy associate",
+      "In-house counsel"
+    ],
+    "vibes": [
+      "law"
+    ],
+    "edge": "Science trains you to separate evidence from opinion. Clients pay for exactly that: a clean argument that survives contact with facts.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "CLAT asks for Class 12 in any stream. Consortium rules use a minimum of 45% marks (40% for SC and ST). Appearing students can apply. Confirm the year's bulletin."
+      },
+      {
+        "step": "Exam",
+        "detail": "CLAT UG for National Law Universities. AILET for NLU Delhi. Several states and private law schools run their own tests."
+      },
+      {
+        "step": "College types",
+        "detail": "National Law Universities, NLU Delhi, state law colleges and private law schools. B.Sc LL.B is offered only where a university lists it — do not assume every NLU does."
+      }
+    ],
+    "story_ids": [],
+    "official_url": "https://consortiumofnlus.ac.in",
+    "source_note": "CLAT eligibility here follows the Consortium summary already stored in Kite. Read the current CLAT and AILET notices before you apply.",
+    "salary": "₹6–15 LPA",
+    "companies": [
+      "AZB & Partners",
+      "Khaitan & Co",
+      "Trilegal",
+      "Cyril Amarchand Mangaldas"
+    ],
+    "reality": "Reading, arguing, drafting",
+    "study": "Five years of law: constitutional law, contracts, criminal law, drafting, moot courts and internships with firms or courts.",
+    "goals": [
+      "earning",
+      "stability"
+    ],
+    "vibe": "law",
+    "work_style": "Desk",
+    "priority_tags": [
+      "High pay",
+      "Stability"
+    ]
+  },
+  {
+    "id": "bdes",
+    "title": "Design",
+    "degree": "B.Des · Product, Communication, Interaction",
+    "category": "Design & Creative",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "UCEED · NID DAT",
+    "duration": "4 years",
+    "roles": [
+      "Product designer",
+      "UX designer",
+      "Design researcher"
+    ],
+    "vibes": [
+      "design"
+    ],
+    "edge": "You have spent years looking closely at how systems behave. Product design is that same attention, pointed at objects and interfaces people actually use.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Kite's catalog lists B.Des as open across streams. UCEED and NID publish their own subject rules each year — those brochures win if they disagree with a summary."
+      },
+      {
+        "step": "Exam",
+        "detail": "UCEED for B.Des at participating IITs. NID DAT for the National Institutes of Design. A portfolio often matters after the written test."
+      },
+      {
+        "step": "College types",
+        "detail": "IIT design departments that admit through UCEED, NIDs, and other design schools with their own tests."
+      }
+    ],
+    "story_ids": [
+      "zoya"
+    ],
+    "official_url": "https://www.uceed.iitb.ac.in",
+    "source_note": "Confirm stream rules on the current UCEED information brochure and the NID admissions page.",
+    "salary": "₹4–8 LPA",
+    "companies": [
+      "Zomato",
+      "Swiggy",
+      "Dream11",
+      "Flipkart"
+    ],
+    "reality": "Sketching, prototyping, portfolios",
+    "study": "Four years of design studio work — user research, wireframes, prototyping, visual design and a portfolio that gets you hired.",
+    "goals": [
+      "creative",
+      "earning"
+    ],
+    "vibe": "design",
+    "work_style": "Creative",
+    "priority_tags": [
+      "Creative",
+      "High pay"
+    ]
+  },
+  {
+    "id": "nift",
+    "title": "Fashion and Textile Design",
+    "degree": "B.Des at NIFT",
+    "category": "Design & Creative",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "NIFT",
+    "duration": "4 years",
+    "roles": [
+      "Fashion designer",
+      "Textile designer",
+      "Design entrepreneur"
+    ],
+    "vibes": [
+      "design"
+    ],
+    "edge": "Chemistry already taught you materials: fibre, dye, finish. Fashion design at NIFT turns that into clothes people wear.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "NIFT B.Des programmes take students from any stream. NIFT B.F.Tech is a different degree and expects Physics, Chemistry and Mathematics."
+      },
+      {
+        "step": "Exam",
+        "detail": "The NIFT entrance test, followed by a situation test or studio round for the programmes that require one."
+      },
+      {
+        "step": "College types",
+        "detail": "NIFT campuses across India. Private fashion schools run separate admissions."
+      }
+    ],
+    "story_ids": [
+      "zoya"
+    ],
+    "official_url": "https://www.nift.ac.in",
+    "source_note": "B.Des and B.F.Tech have different subject rules. Use the current NIFT prospectus.",
+    "salary": "₹4–7 LPA",
+    "companies": [
+      "Myntra",
+      "Nykaa",
+      "Aditya Birla Fashion",
+      "Reliance Brands"
+    ],
+    "reality": "Fabric, sketches, collections",
+    "study": "Four years of fashion and textile design: draping, pattern making, materials, collections and industry internships.",
+    "goals": [
+      "creative"
+    ],
+    "vibe": "design",
+    "work_style": "Creative",
+    "priority_tags": [
+      "Creative"
+    ]
+  },
+  {
+    "id": "architecture",
+    "title": "Architecture",
+    "degree": "B.Arch",
+    "category": "Design & Creative",
+    "streams": [
+      "PCM",
+      "PCMB"
+    ],
+    "eligibility": "PCM Eligible",
+    "no_jee_neet": false,
+    "exams": "NATA · JEE Main Paper 2",
+    "duration": "5 years",
+    "roles": [
+      "Architect",
+      "Urban designer",
+      "Sustainability consultant"
+    ],
+    "vibes": [
+      "design"
+    ],
+    "edge": "Physics and maths are the grammar of structures. Architecture adds judgement about light, climate and how people move through a building.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "B.Arch needs Mathematics in Class 12. PCM and PCMB students qualify on that count. PCB without maths does not."
+      },
+      {
+        "step": "Exam",
+        "detail": "NATA, run by the Council of Architecture. Some colleges also consider JEE Main Paper 2. This path is not 'no JEE' — Paper 2 is a real route."
+      },
+      {
+        "step": "College types",
+        "detail": "Council of Architecture–approved colleges. Check the approval list, not a brochure photo."
+      }
+    ],
+    "story_ids": [
+      "karan"
+    ],
+    "official_url": "https://www.nata.in",
+    "source_note": "Mathematics requirement and approved colleges: Council of Architecture and the current NATA information.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "Studio Lotus",
+      "Morphogenesis",
+      "L&T",
+      "CP Kukreja Architects"
+    ],
+    "reality": "Drawings, models, site visits",
+    "study": "Five years of architecture: design studios, structures, building services, site visits and a compulsory internship before registration.",
+    "goals": [
+      "creative",
+      "stability"
+    ],
+    "vibe": "design",
+    "work_style": "Creative",
+    "priority_tags": [
+      "Creative",
+      "Stability"
+    ]
+  },
+  {
+    "id": "bpt",
+    "title": "Physiotherapy",
+    "degree": "BPT",
+    "category": "Healthcare",
+    "streams": [
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "PCB Eligible",
+    "no_jee_neet": false,
+    "exams": "CUET UG · state CET",
+    "duration": "4.5 years",
+    "roles": [
+      "Physiotherapist",
+      "Sports rehab specialist",
+      "Clinical lead"
+    ],
+    "vibes": [
+      "healthcare",
+      "people"
+    ],
+    "edge": "You already know muscle, nerve and joint from biology. Physiotherapy is that knowledge used to get a person walking again.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Physiotherapy is a biology route: PCB or PCMB. Boards and colleges set their own subject minimums."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG or a state entrance at many colleges. Some states still use NEET ranks for allied-health seats. There is no single national rule, so the green 'no NEET' badge stays off."
+      },
+      {
+        "step": "College types",
+        "detail": "Medical universities, state colleges and private institutes with a physiotherapy department."
+      }
+    ],
+    "story_ids": [
+      "tanvi",
+      "sara",
+      "pooja"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Allied-health admission rules differ by state. Verify the college and the state notice for this year.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "Apollo Hospitals",
+      "Fortis",
+      "Max Healthcare",
+      "Cloudnine"
+    ],
+    "reality": "Bones, movement, recovery",
+    "study": "Anatomy, exercise therapy, electrotherapy and clinical postings in orthopaedics, neurology and sports rehab.",
+    "goals": [
+      "stability",
+      "early"
+    ],
+    "vibe": "healthcare",
+    "work_style": "Hands-on",
+    "priority_tags": [
+      "Stability",
+      "Early work"
+    ]
+  },
+  {
+    "id": "bmlt",
+    "title": "Medical Laboratory Technology",
+    "degree": "BMLT · B.Sc MLT",
+    "category": "Healthcare",
+    "streams": [
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "PCB Eligible",
+    "no_jee_neet": false,
+    "exams": "CUET UG · state CET",
+    "duration": "3–4 years",
+    "roles": [
+      "Lab technologist",
+      "Diagnostics specialist",
+      "Hospital lab supervisor"
+    ],
+    "vibes": [
+      "healthcare",
+      "science"
+    ],
+    "edge": "Practical chemistry and biology are the job. Diagnostic labs run on people who can run a test and trust the result.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "PCB or PCMB. Colleges list Physics, Chemistry and Biology as the usual Class 12 combination."
+      },
+      {
+        "step": "Exam",
+        "detail": "University entrance, CUET UG, or a state paramedical CET. A few states pull allied seats from NEET — check before you skip that form."
+      },
+      {
+        "step": "College types",
+        "detail": "Medical colleges and health-science universities with a laboratory-technology programme."
+      }
+    ],
+    "story_ids": [
+      "sara"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Confirm the admitting university's subject list. Do not rely on a coaching poster.",
+    "salary": "₹2.5–5 LPA",
+    "companies": [
+      "Dr Lal PathLabs",
+      "Metropolis",
+      "Apollo",
+      "SRL Diagnostics"
+    ],
+    "reality": "Samples, tests, reports",
+    "study": "Clinical biochemistry, haematology, microbiology and pathology — mostly lab work with hospitals and diagnostic labs.",
+    "goals": [
+      "stability",
+      "early"
+    ],
+    "vibe": "healthcare",
+    "work_style": "Lab",
+    "priority_tags": [
+      "Stability",
+      "Early work"
+    ]
+  },
+  {
+    "id": "optometry",
+    "title": "Optometry",
+    "degree": "B.Optom",
+    "category": "Healthcare",
+    "streams": [
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "PCB Eligible",
+    "no_jee_neet": false,
+    "exams": "CUET UG · institute test",
+    "duration": "4 years",
+    "roles": [
+      "Optometrist",
+      "Vision clinic lead",
+      "Eye-care researcher"
+    ],
+    "vibes": [
+      "healthcare"
+    ],
+    "edge": "Optics from physics plus anatomy from biology is the whole brief: how an eye focuses, and how a lens corrects it.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "PCB or PCMB at the colleges Kite lists under allied health. Read the institute's own Class 12 subject rule."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG, a state CET, or the institute's test. NEET is not the universal gate; it is used for some state seats."
+      },
+      {
+        "step": "College types",
+        "detail": "Medical universities, dedicated optometry schools and private health-science campuses."
+      }
+    ],
+    "story_ids": [],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Check the current prospectus of the optometry school you want. Rules are not identical nationwide.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "Lenskart",
+      "Titan Eye+",
+      "Apollo",
+      "Sankara Nethralaya"
+    ],
+    "reality": "Eyes, lenses, tests",
+    "study": "Optics, ocular anatomy, refraction and contact lenses, with clinical training in eye hospitals and optical clinics.",
+    "goals": [
+      "stability",
+      "early"
+    ],
+    "vibe": "healthcare",
+    "work_style": "Hands-on",
+    "priority_tags": [
+      "Stability",
+      "Early work"
+    ]
+  },
+  {
+    "id": "radiology",
+    "title": "Medical Imaging Technology",
+    "degree": "B.Sc Radiology · Imaging Technology",
+    "category": "Healthcare",
+    "streams": [
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "PCB Eligible",
+    "no_jee_neet": false,
+    "exams": "CUET UG · state CET",
+    "duration": "3–4 years",
+    "roles": [
+      "Radiographer",
+      "CT/MRI technologist",
+      "Imaging supervisor"
+    ],
+    "vibes": [
+      "healthcare",
+      "science"
+    ],
+    "edge": "You are comfortable with physics and with the human body. Imaging sits exactly on that border: the machine and the patient.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "PCB or PCMB for the programmes grouped under allied health in Kite's catalog."
+      },
+      {
+        "step": "Exam",
+        "detail": "State paramedical counselling or CUET UG, depending on the college. Some government seats follow NEET. Confirm the state."
+      },
+      {
+        "step": "College types",
+        "detail": "Teaching hospitals and medical universities. Look for a degree, not a short certificate, if you want a technologist role."
+      }
+    ],
+    "story_ids": [],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Imaging-technology seats are regulated differently in each state. Use the official counselling notice.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "Apollo",
+      "Fortis",
+      "Max Healthcare",
+      "Narayana Health"
+    ],
+    "reality": "Machines, scans, patients",
+    "study": "Radiation physics, X-ray, CT and MRI technology, patient positioning and safety in hospital imaging departments.",
+    "goals": [
+      "stability",
+      "early"
+    ],
+    "vibe": "healthcare",
+    "work_style": "Hands-on",
+    "priority_tags": [
+      "Stability",
+      "Early work"
+    ]
+  },
+  {
+    "id": "nutrition",
+    "title": "Clinical Nutrition and Dietetics",
+    "degree": "B.Sc Nutrition · Dietetics",
+    "category": "Healthcare",
+    "streams": [
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "PCB Eligible",
+    "no_jee_neet": true,
+    "exams": "CUET UG",
+    "duration": "3–4 years",
+    "roles": [
+      "Clinical dietitian",
+      "Sports nutritionist",
+      "Public-health nutritionist"
+    ],
+    "vibes": [
+      "healthcare",
+      "people"
+    ],
+    "edge": "Biochemistry is the subject. You already started it in Class 11. The degree turns it into food, wards and advice people can follow.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "PCB or PCMB is the natural fit. The admitting university sets the subject combination on its CUET page."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG at central and many state universities. Private universities may add their own process."
+      },
+      {
+        "step": "College types",
+        "detail": "Home-science colleges, medical universities and central universities offering a nutrition degree."
+      }
+    ],
+    "story_ids": [
+      "tanvi"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Dietitian titles can require a further qualification. Read the university page and the professional body's current rule.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "Cloudnine",
+      "Apollo",
+      "Cult.fit",
+      "HealthifyMe"
+    ],
+    "reality": "Food, patients, plans",
+    "study": "Food science, biochemistry, diet planning and clinical nutrition — hospital wards, sports nutrition and community health.",
+    "goals": [
+      "early",
+      "stability"
+    ],
+    "vibe": "healthcare",
+    "work_style": "Hands-on",
+    "priority_tags": [
+      "Early work",
+      "Stability"
+    ]
+  },
+  {
+    "id": "bpharm",
+    "title": "Pharmacy",
+    "degree": "B.Pharm",
+    "category": "Pharmacy & Life Sciences",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "State CET · CUET UG",
+    "duration": "4 years",
+    "roles": [
+      "Pharmacist",
+      "Clinical research associate",
+      "Regulatory affairs"
+    ],
+    "vibes": [
+      "healthcare",
+      "science"
+    ],
+    "edge": "Organic chemistry is the language of medicines. You are already literate in it, whether your third subject was maths or biology.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Kite lists B.Pharm for PCM, PCB and PCMB. State councils and colleges still publish their own subject minimums."
+      },
+      {
+        "step": "Exam",
+        "detail": "State pharmacy admissions (such as MHT-CET in Maharashtra, KCET, WBJEE) or CUET UG. This is not the NEET MBBS counselling route."
+      },
+      {
+        "step": "College types",
+        "detail": "Pharmacy colleges and universities. Later, M.Pharm at institutes including NIPERs is a separate exam."
+      }
+    ],
+    "story_ids": [
+      "rhea"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Use your state's current CET cell notice for pharmacy. Do not import another state's rule.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "Sun Pharma",
+      "Cipla",
+      "Dr. Reddy's",
+      "Lupin"
+    ],
+    "reality": "Drugs, labs, rules",
+    "study": "Pharmaceutics, pharmacology, medicinal chemistry and pharmacy practice, plus dispensing and industry training.",
+    "goals": [
+      "stability",
+      "early"
+    ],
+    "vibe": "healthcare",
+    "work_style": "Lab",
+    "priority_tags": [
+      "Stability",
+      "Early work"
+    ]
+  },
+  {
+    "id": "biotech",
+    "title": "Biotechnology",
+    "degree": "B.Sc Biotechnology",
+    "category": "Pharmacy & Life Sciences",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "CUET UG",
+    "duration": "3–4 years",
+    "roles": [
+      "Research assistant",
+      "Bioprocess analyst",
+      "Quality associate"
+    ],
+    "vibes": [
+      "science",
+      "healthcare"
+    ],
+    "edge": "You can already read a process: inputs, conditions, result. Biotechnology is that instinct applied to cells and fermenters.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "B.Sc Biotechnology in Kite's catalog is open to PCM, PCB and PCMB. This card is the science degree, not B.Tech Biotechnology."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG for central and participating universities. B.Tech Biotechnology at engineering colleges is a different exam and is outside this card."
+      },
+      {
+        "step": "College types",
+        "detail": "Central and state universities and autonomous science colleges."
+      }
+    ],
+    "story_ids": [
+      "rhea"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "If a college asks for JEE, it is admitting a B.Tech. Read the degree name on the form.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "Biocon",
+      "Dr. Reddy's",
+      "Syngene",
+      "Serum Institute"
+    ],
+    "reality": "Cells, pipettes, process",
+    "study": "Molecular biology, genetics, bioprocess engineering and lab projects in wet labs and biotech companies.",
+    "goals": [
+      "early",
+      "stability"
+    ],
+    "vibe": "science",
+    "work_style": "Lab",
+    "priority_tags": [
+      "Early work",
+      "Stability"
+    ]
+  },
+  {
+    "id": "microbiology",
+    "title": "Microbiology",
+    "degree": "B.Sc Microbiology",
+    "category": "Pharmacy & Life Sciences",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "CUET UG",
+    "duration": "3–4 years",
+    "roles": [
+      "Microbiologist",
+      "Quality-control analyst",
+      "Public-health lab scientist"
+    ],
+    "vibes": [
+      "science"
+    ],
+    "edge": "Sterile technique, staining, and why a culture fails: your practicals already started this career.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Science stream. Biology in Class 12 makes the first year easier; some colleges still accept PCM. Check the subject map."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG, or the university's own science admissions."
+      },
+      {
+        "step": "College types",
+        "detail": "University microbiology departments and life-science colleges."
+      }
+    ],
+    "story_ids": [
+      "riya",
+      "neha",
+      "rhea"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Subject combinations are set by the university, not by Kite.",
+    "salary": "₹3–5 LPA",
+    "companies": [
+      "Nestlé",
+      "Britannia",
+      "Sun Pharma",
+      "SGS"
+    ],
+    "reality": "Cultures, sterility, testing",
+    "study": "Microbial genetics, immunology, industrial microbiology and food safety testing — lots of lab hours.",
+    "goals": [
+      "early",
+      "stability"
+    ],
+    "vibe": "science",
+    "work_style": "Lab",
+    "priority_tags": [
+      "Early work",
+      "Stability"
+    ]
+  },
+  {
+    "id": "genetics",
+    "title": "Genetics",
+    "degree": "B.Sc Genetics",
+    "category": "Pharmacy & Life Sciences",
+    "streams": [
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "PCB Eligible",
+    "no_jee_neet": true,
+    "exams": "CUET UG",
+    "duration": "3–4 years",
+    "roles": [
+      "Genetics lab scientist",
+      "Clinical research coordinator",
+      "Bioinformatics associate"
+    ],
+    "vibes": [
+      "science"
+    ],
+    "edge": "Inheritance, variation, and molecular logic are already on your syllabus. The degree goes further into labs and data.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "PCB or PCMB. Treat a college that asks only for maths as a different programme and read its page."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG or university entrance for a B.Sc. Medical genetics as a clinical specialty is a later, separate path."
+      },
+      {
+        "step": "College types",
+        "detail": "Universities with a genetics or life-sciences department."
+      }
+    ],
+    "story_ids": [
+      "riya"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "A B.Sc is not a licence to practise medicine. Clinical roles need further qualified study.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "MedGenome",
+      "Strand Life Sciences",
+      "Tata Memorial Centre",
+      "MapmyGenome"
+    ],
+    "reality": "DNA, data, labs",
+    "study": "Genetics, molecular biology, bioinformatics and lab techniques used in diagnostics and research.",
+    "goals": [
+      "early",
+      "stability"
+    ],
+    "vibe": "science",
+    "work_style": "Lab",
+    "priority_tags": [
+      "Early work",
+      "Stability"
+    ]
+  },
+  {
+    "id": "forensic",
+    "title": "Forensic Science",
+    "degree": "B.Sc Forensic Science",
+    "category": "Forensic Science",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "CUET UG · university test",
+    "duration": "3–4 years",
+    "roles": [
+      "Forensic analyst",
+      "Scene investigator",
+      "Quality specialist"
+    ],
+    "vibes": [
+      "science",
+      "law"
+    ],
+    "edge": "Forensics is chemistry, biology and careful notes. Science students walk in already able to write down what they observed, not what they hoped.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Kite groups forensic science with other science degrees open to PCM, PCB and PCMB. Individual universities may prefer biology."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG or the university's own entrance. Government forensic labs hire later, usually after a master's, through their own recruitment."
+      },
+      {
+        "step": "College types",
+        "detail": "Central and state universities. A degree from a college is not the same thing as a post in a forensic science laboratory."
+      }
+    ],
+    "story_ids": [],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Lab jobs are competitive and often need a postgraduate degree. Say that plainly when you plan.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "State Forensic Science Labs",
+      "Central FSL",
+      "SGS",
+      "Private investigation firms"
+    ],
+    "reality": "Evidence, labs, reports",
+    "study": "Forensic chemistry, toxicology, fingerprints, crime-scene documentation and evidence analysis, plus lab and field training.",
+    "goals": [
+      "stability",
+      "early"
+    ],
+    "vibe": "science",
+    "work_style": "Lab",
+    "priority_tags": [
+      "Stability",
+      "Early work"
+    ]
+  },
+  {
+    "id": "psychology",
+    "title": "Psychology",
+    "degree": "B.Sc Psychology · B.A. Psychology",
+    "category": "People & Psychology",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "CUET UG",
+    "duration": "3–4 years",
+    "roles": [
+      "UX researcher",
+      "Counsellor (after a master's)",
+      "People analyst"
+    ],
+    "vibes": [
+      "people",
+      "science"
+    ],
+    "edge": "A science classroom already made you slow down and look for a cause. Psychology asks for the same discipline with people instead of experiments only.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "B.A. Psychology is open across streams in Kite's catalog. B.Sc Psychology colleges often prefer a science Class 12. Read which degree the form is for."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG for Delhi University and other central universities. Private universities may use their own process."
+      },
+      {
+        "step": "College types",
+        "detail": "Central universities, state universities and liberal-arts schools. Practising as a clinical psychologist needs a further degree. The bachelor's is the start."
+      }
+    ],
+    "story_ids": [],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Titles such as clinical psychologist are regulated and need postgraduate study. The bachelor's does not confer that title.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "Wysa",
+      "Mithra",
+      "Schools & colleges",
+      "NGOs"
+    ],
+    "reality": "People, behaviour, data",
+    "study": "Cognition, development, social psychology, research methods and statistics — for roles in UX research, HR and counselling (after a master's).",
+    "goals": [
+      "early",
+      "stability"
+    ],
+    "vibe": "people",
+    "work_style": "Hands-on",
+    "priority_tags": [
+      "Early work",
+      "Stability"
+    ]
+  },
+  {
+    "id": "bca",
+    "title": "Computer Applications",
+    "degree": "BCA",
+    "category": "Data & Computing",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "CUET UG · university CET",
+    "duration": "3–4 years",
+    "roles": [
+      "Software developer",
+      "Web developer",
+      "IT analyst"
+    ],
+    "vibes": [
+      "data"
+    ],
+    "edge": "You do not need an engineering entrance to ship software. You need logic, practice, and a college that will actually teach you to build.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Kite lists BCA for every stream, with a warning: many colleges want Mathematics in Class 12. PCB students should shortlist colleges whose brochure accepts biology without maths."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG, a state BCA CET, or a university test such as IPU CET or SET. Not JEE Main."
+      },
+      {
+        "step": "College types",
+        "detail": "Universities and colleges running a BCA or a related computing degree."
+      }
+    ],
+    "story_ids": [
+      "ishaan",
+      "zoya"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "The mathematics rule is college-specific. Open the prospectus before you pay an application fee.",
+    "salary": "₹4–8 LPA",
+    "companies": [
+      "TCS",
+      "Infosys",
+      "Wipro",
+      "Zomato"
+    ],
+    "reality": "Code, debug, ship",
+    "study": "Programming, databases, web development and projects. Less maths-heavy than engineering, more hands-on building.",
+    "goals": [
+      "earning",
+      "early"
+    ],
+    "vibe": "data",
+    "work_style": "Desk",
+    "priority_tags": [
+      "High pay",
+      "Early work"
+    ]
+  },
+  {
+    "id": "data-science",
+    "title": "Data Science",
+    "degree": "B.Sc Data Science",
+    "category": "Data & Computing",
+    "streams": [
+      "PCM",
+      "PCMB"
+    ],
+    "eligibility": "PCM Eligible",
+    "no_jee_neet": true,
+    "exams": "CUET UG · university test",
+    "duration": "3–4 years",
+    "roles": [
+      "Data analyst",
+      "Analytics associate",
+      "Junior data scientist"
+    ],
+    "vibes": [
+      "data"
+    ],
+    "edge": "Statistics starts from the maths you already take. This degree is that skill, aimed at messy real tables instead of textbook sums.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Mathematics in Class 12. PCM and PCMB. A PCB student without maths should look at colleges that explicitly waive it — many will not."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG or the university's own admission test. This is a science degree, not a JEE seat."
+      },
+      {
+        "step": "College types",
+        "detail": "Universities and autonomous colleges. Ignore any campus that promises a job title in the advertisement."
+      }
+    ],
+    "story_ids": [
+      "ishaan",
+      "aditya"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Syllabus quality varies wildly. Read the course list, not the placement banner.",
+    "salary": "₹6–12 LPA",
+    "companies": [
+      "Deloitte",
+      "Tiger Analytics",
+      "Flipkart",
+      "Swiggy"
+    ],
+    "reality": "Maths, code, models",
+    "study": "Statistics, Python, machine learning and real datasets. You will write code and explain results.",
+    "goals": [
+      "earning",
+      "early"
+    ],
+    "vibe": "data",
+    "work_style": "Desk",
+    "priority_tags": [
+      "High pay",
+      "Early work"
+    ]
+  },
+  {
+    "id": "economics",
+    "title": "Economics",
+    "degree": "B.Sc Economics · B.A. (Hons) Economics",
+    "category": "Data & Computing",
+    "streams": [
+      "PCM",
+      "PCMB"
+    ],
+    "eligibility": "PCM Eligible",
+    "no_jee_neet": true,
+    "exams": "CUET UG",
+    "duration": "3–4 years",
+    "roles": [
+      "Economic analyst",
+      "Policy researcher",
+      "Consulting analyst"
+    ],
+    "vibes": [
+      "business",
+      "data"
+    ],
+    "edge": "Calculus and graphs are already your tools. Honours economics at strong colleges is built for students who can use them.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Top honours programmes usually want Mathematics in Class 12. PCM and PCMB students have it. Kite's wider economics entry includes other streams, but this card is the maths route."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG for most central universities. A few institutes, including ISI for its own degrees, run a separate paper."
+      },
+      {
+        "step": "College types",
+        "detail": "Delhi University colleges, other central universities, and specialised institutes such as GIPE."
+      }
+    ],
+    "story_ids": [
+      "yash",
+      "aditya"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Delhi University and each university publish the CUET subjects they will accept. Use that page.",
+    "salary": "₹5–10 LPA",
+    "companies": [
+      "CRISIL",
+      "EY",
+      "HDFC Bank",
+      "Goldman Sachs"
+    ],
+    "reality": "Data, policy, markets",
+    "study": "Micro and macro economics, statistics, econometrics and policy analysis with lots of graphs and data.",
+    "goals": [
+      "earning",
+      "early"
+    ],
+    "vibe": "business",
+    "work_style": "Desk",
+    "priority_tags": [
+      "High pay",
+      "Early work"
+    ]
+  },
+  {
+    "id": "agriculture",
+    "title": "Agriculture",
+    "degree": "B.Sc (Hons) Agriculture",
+    "category": "Agriculture & Environment",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "CUET UG · ICAR",
+    "duration": "4 years",
+    "roles": [
+      "Agriculture officer",
+      "Agri-business analyst",
+      "Farm advisor"
+    ],
+    "vibes": [
+      "science"
+    ],
+    "edge": "Crop science is chemistry, biology and field judgement. Science students are not visiting this subject. They are continuing it outdoors.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Kite lists agriculture degrees for PCM, PCB and PCMB. ICAR and each agricultural university publish the combination they accept."
+      },
+      {
+        "step": "Exam",
+        "detail": "ICAR's all-India quota uses CUET UG. States run their own counselling on top."
+      },
+      {
+        "step": "College types",
+        "detail": "Agricultural universities and ICAR-affiliated colleges."
+      }
+    ],
+    "story_ids": [],
+    "official_url": "https://icar.org.in",
+    "source_note": "ICAR's current CUET instruction is the document that matters for the all-India quota.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "ITC",
+      "Bayer",
+      "Mahindra Agri",
+      "AgriMark"
+    ],
+    "reality": "Crops, fields, business",
+    "study": "Agronomy, soil science, plant protection and farm management, with field visits and rural exposure.",
+    "goals": [
+      "stability",
+      "early"
+    ],
+    "vibe": "science",
+    "work_style": "Hands-on",
+    "priority_tags": [
+      "Stability",
+      "Early work"
+    ]
+  },
+  {
+    "id": "food-tech",
+    "title": "Food Technology",
+    "degree": "B.Sc / B.Tech Food Technology",
+    "category": "Agriculture & Environment",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "CUET UG · state CET",
+    "duration": "4 years",
+    "roles": [
+      "Food technologist",
+      "Quality manager",
+      "Product developer"
+    ],
+    "vibes": [
+      "science"
+    ],
+    "edge": "Food plants run on chemistry and microbiology. You have both languages, or one of them solidly, from school labs.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Science stream. B.Sc seats and B.Tech seats are different admissions — read the degree on the form."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG for many universities. Engineering-style B.Tech seats may use a state CET. This card is the science and agri route, not a JEE rank list."
+      },
+      {
+        "step": "College types",
+        "detail": "Agricultural universities, food-science colleges and technical universities that list a food-technology degree."
+      }
+    ],
+    "story_ids": [
+      "neha"
+    ],
+    "official_url": "https://icar.org.in",
+    "source_note": "If the form says B.Tech and asks for JEE or a state engineering CET, follow that notice, not this summary.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "Nestlé",
+      "Britannia",
+      "HUL",
+      "ITC"
+    ],
+    "reality": "Food, labs, safety",
+    "study": "Food chemistry, processing, preservation, quality testing and packaging for food and dairy companies.",
+    "goals": [
+      "stability",
+      "early"
+    ],
+    "vibe": "science",
+    "work_style": "Lab",
+    "priority_tags": [
+      "Stability",
+      "Early work"
+    ]
+  },
+  {
+    "id": "environmental",
+    "title": "Environmental Science",
+    "degree": "B.Sc Environmental Science",
+    "category": "Agriculture & Environment",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "CUET UG",
+    "duration": "3–4 years",
+    "roles": [
+      "Environmental analyst",
+      "Sustainability associate",
+      "Field researcher"
+    ],
+    "vibes": [
+      "science"
+    ],
+    "edge": "Climate, water and pollution are school science with consequences. The degree adds law, field work and measurement.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "PCM, PCB or PCMB. Universities set domain subjects inside CUET."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG for participating universities."
+      },
+      {
+        "step": "College types",
+        "detail": "Central and state universities. Campus jobs in sustainability are a later step, usually with a master's or a portfolio of field projects."
+      }
+    ],
+    "story_ids": [
+      "riya"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Use the university's CUET subject mapping for the exact domain papers.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "TERI",
+      "WWF-India",
+      "SGS",
+      "Tata Steel"
+    ],
+    "reality": "Field, data, climate",
+    "study": "Ecology, pollution monitoring, environmental law and field surveys — with data collection and reporting.",
+    "goals": [
+      "early",
+      "stability"
+    ],
+    "vibe": "science",
+    "work_style": "Hands-on",
+    "priority_tags": [
+      "Early work",
+      "Stability"
+    ]
+  },
+  {
+    "id": "nursing",
+    "title": "Nursing",
+    "degree": "B.Sc Nursing",
+    "category": "Healthcare",
+    "streams": [
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "PCB Eligible",
+    "no_jee_neet": true,
+    "exams": "CUET UG · State CET",
+    "duration": "4 years",
+    "roles": [
+      "ICU nurse",
+      "Staff nurse",
+      "Community health nurse"
+    ],
+    "vibes": [
+      "healthcare",
+      "people"
+    ],
+    "edge": "Biology, anatomy and patient care are already your subjects. Nursing puts them to work on day one in a hospital.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "PCB or PCMB. Many colleges admit through CUET UG or state nursing entrance tests; some government seats use NEET, so check each college's current notice."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG, state nursing CETs or university entrance. Candidates with NEET scores may also be eligible at some institutes."
+      },
+      {
+        "step": "College types",
+        "detail": "Government nursing colleges, AIIMS and hospital-attached nursing institutes. Look for INC-recognised programmes."
+      }
+    ],
+    "story_ids": [
+      "tanvi",
+      "sara"
+    ],
+    "official_url": "https://www.indiannursingcouncil.org",
+    "source_note": "Nursing admission rules differ by college and state. Verify on the institution's current notice.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "Apollo",
+      "Fortis",
+      "Max Healthcare",
+      "AIIMS"
+    ],
+    "reality": "Patients, shifts, care",
+    "study": "Anatomy, physiology, pharmacology, nursing practice and long hospital shifts across wards and ICUs.",
+    "goals": [
+      "stability",
+      "early"
+    ],
+    "vibe": "healthcare",
+    "work_style": "Hands-on",
+    "priority_tags": [
+      "Stability",
+      "Early work"
+    ]
+  },
+  {
+    "id": "occupational-therapy",
+    "title": "Occupational Therapy",
+    "degree": "BOT · B.Sc Occupational Therapy",
+    "category": "Healthcare",
+    "streams": [
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "PCB Eligible",
+    "no_jee_neet": true,
+    "exams": "CUET UG · State CET",
+    "duration": "4–4.5 years",
+    "roles": [
+      "Pediatric occupational therapist",
+      "Rehab therapist",
+      "Geriatric care specialist"
+    ],
+    "vibes": [
+      "healthcare",
+      "people"
+    ],
+    "edge": "Science gave you anatomy and biology. Occupational therapy turns that into helping children and patients do everyday tasks again.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "PCB or PCMB. Colleges list Biology as required; check the institute's current eligibility."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG, state paramedical or university entrance tests. Some seats may use NEET ranks."
+      },
+      {
+        "step": "College types",
+        "detail": "Medical universities, rehab institutes and hospital-attached OT departments. Confirm AIOTA recognition."
+      }
+    ],
+    "story_ids": [
+      "pooja"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Admission rules differ by state and institute. Use the college's current notice.",
+    "salary": "₹3–6 LPA",
+    "companies": [
+      "Motherhood Hospital",
+      "Rainbow Children's Hospital",
+      "Apollo",
+      "CMC Vellore"
+    ],
+    "reality": "Children, therapy, progress",
+    "study": "Anatomy, neurology, child development and hands-on rehabilitation to help patients with daily activities.",
+    "goals": [
+      "stability",
+      "early"
+    ],
+    "vibe": "healthcare",
+    "work_style": "Hands-on",
+    "priority_tags": [
+      "Stability",
+      "Early work"
+    ]
+  },
+  {
+    "id": "zoology",
+    "title": "Zoology",
+    "degree": "B.Sc Zoology",
+    "category": "Pure Science & Research",
+    "streams": [
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "PCB Eligible",
+    "no_jee_neet": true,
+    "exams": "CUET UG",
+    "duration": "3–4 years",
+    "roles": [
+      "Wildlife biologist",
+      "Ecologist",
+      "Research assistant"
+    ],
+    "vibes": [
+      "science"
+    ],
+    "edge": "Biology is already your subject. Zoology takes it into the field, labs and conservation, not only medicine.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "PCB or PCMB. Some colleges accept PCM; the admitting university sets the subject list."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG for central universities, or the university's own science admission."
+      },
+      {
+        "step": "College types",
+        "detail": "Central and state universities with zoology or life-science departments."
+      }
+    ],
+    "story_ids": [
+      "riya"
+    ],
+    "official_url": "https://cuet.nta.nic.in",
+    "source_note": "Field and wildlife roles often need a master's degree. Check university pages for current subject rules.",
+    "salary": "₹4–8 LPA",
+    "companies": [
+      "WWF-India",
+      "Wildlife Institute of India",
+      "ATREE",
+      "State Forest Departments"
+    ],
+    "reality": "Animals, field, data",
+    "study": "Animal diversity, ecology, evolution, genetics and field surveys with labs and outdoor projects.",
+    "goals": [
+      "early",
+      "stability"
+    ],
+    "vibe": "science",
+    "work_style": "Lab",
+    "priority_tags": [
+      "Early work",
+      "Stability"
+    ]
+  },
+  {
+    "id": "statistics",
+    "title": "Statistics & Actuarial Science",
+    "degree": "B.Sc Statistics",
+    "category": "Data & Computing",
+    "streams": [
+      "PCM",
+      "PCMB"
+    ],
+    "eligibility": "PCM Eligible",
+    "no_jee_neet": true,
+    "exams": "CUET UG · ISI / CMI entrance",
+    "duration": "3 years",
+    "roles": [
+      "Actuarial analyst",
+      "Data analyst",
+      "Risk analyst"
+    ],
+    "vibes": [
+      "data",
+      "business"
+    ],
+    "edge": "Calculus and probability are already your tools. Statistics turns them into risk, insurance and data jobs without JEE.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Mathematics in Class 12. PCM and PCMB qualify; PCB without maths usually does not."
+      },
+      {
+        "step": "Exam",
+        "detail": "CUET UG for many universities. ISI and CMI run their own entrance tests for their statistics programmes."
+      },
+      {
+        "step": "College types",
+        "detail": "Central universities, ISI, CMI and autonomous colleges with strong statistics departments."
+      }
+    ],
+    "story_ids": [
+      "aditya"
+    ],
+    "official_url": "https://www.isical.ac.in",
+    "source_note": "Actuarial qualification needs professional exams from the Institute of Actuaries of India alongside your degree.",
+    "salary": "₹6–12 LPA",
+    "companies": [
+      "Milliman",
+      "Swiss Re",
+      "Deloitte",
+      "Fidelity"
+    ],
+    "reality": "Probability, models, risk",
+    "study": "Probability, inference, regression, computing and actuarial maths, with real data projects.",
+    "goals": [
+      "earning",
+      "early"
+    ],
+    "vibe": "data",
+    "work_style": "Desk",
+    "priority_tags": [
+      "High pay",
+      "Early work"
+    ]
+  },
+  {
+    "id": "chartered-accountancy",
+    "title": "Chartered Accountancy",
+    "degree": "B.Com + CA",
+    "category": "Management & Finance",
+    "streams": [
+      "PCM",
+      "PCB",
+      "PCMB"
+    ],
+    "eligibility": "Any Science Stream",
+    "no_jee_neet": true,
+    "exams": "CA Foundation · CUET UG",
+    "duration": "3–4 years",
+    "roles": [
+      "Chartered accountant",
+      "Audit associate",
+      "Tax consultant"
+    ],
+    "vibes": [
+      "business"
+    ],
+    "edge": "Science trained your logical reasoning and comfort with numbers. CA rewards exactly that, and the exams start right after Class 12.",
+    "route": [
+      {
+        "step": "Eligibility",
+        "detail": "Open to any stream after Class 12. Register with ICAI for CA Foundation, and take a B.Com degree alongside."
+      },
+      {
+        "step": "Exam",
+        "detail": "ICAI CA Foundation, then Intermediate and Final. CUET UG for B.Com at Delhi University and other central universities."
+      },
+      {
+        "step": "College types",
+        "detail": "ICAI-registered coaching plus any recognised B.Com college; articleship training happens at CA firms."
+      }
+    ],
+    "story_ids": [
+      "arjun",
+      "yash"
+    ],
+    "official_url": "https://www.icai.org",
+    "source_note": "ICAI's current scheme and exam dates are the source of truth. Check icai.org before you register.",
+    "salary": "₹7–12 LPA",
+    "companies": [
+      "Deloitte",
+      "PwC",
+      "EY",
+      "KPMG"
+    ],
+    "reality": "Ledgers, audit, tax",
+    "study": "Accounting, taxation, audit, corporate law and finance, alongside three years of practice through articleship.",
+    "goals": [
+      "earning",
+      "stability"
+    ],
+    "vibe": "business",
+    "work_style": "Desk",
+    "priority_tags": [
+      "High pay",
+      "Stability"
+    ]
+  }
+]

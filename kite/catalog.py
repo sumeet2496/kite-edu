@@ -23,11 +23,11 @@ PATHS = [
     # ---------------- Engineering & technology ----------------
     dict(id="btech", name="B.Tech / B.E. (Engineering)", field="Engineering & Technology", streams=MATHS, duration="4 years",
          exams=["jee-main", "jee-advanced", "bitsat", "mht-cet", "comedk", "kcet", "wbjee", "ts-eapcet", "ap-eapcet", "viteee", "srmjeee", "met"],
-         where="IITs, NITs, IIITs, state engineering colleges, private universities",
+         where="State engineering colleges and private universities (entry routes vary by institution)",
          careers=["Software engineer", "Core engineer (mechanical, civil, electrical, chemical)", "Data scientist", "Product manager", "Researcher", "Entrepreneur"],
          tags=["build", "tech", "numbers"], note="Branch choice matters as much as college: compare both."),
     dict(id="barch", name="B.Arch (Architecture)", field="Engineering & Technology", streams=MATHS, duration="5 years",
-         exams=["nata", "jee-main"], where="NITs/SPAs (via JEE Main Paper 2), CoA-approved architecture colleges (via NATA)",
+         exams=["nata", "jee-main"], where="CoA-approved architecture colleges (check each institution's current route)",
          careers=["Architect", "Urban planner", "Interior and landscape designer", "Sustainability consultant"],
          tags=["create", "build"], note="Needs PCM with Maths; drawing aptitude is tested."),
     dict(id="bplan", name="B.Planning (Urban Planning)", field="Engineering & Technology", streams=MATHS, duration="4 years",
@@ -152,6 +152,9 @@ PATHS = [
 from .data_more import MORE_PATHS  # noqa: E402
 PATHS += MORE_PATHS
 PATH_BY_ID = {p["id"]: p for p in PATHS}
+EXCLUDED_EXAMS = frozenset({"jee-main", "jee-advanced", "neet-ug"})
+DISCOVERY_PATHS = [p for p in PATHS if not p.get("exams") or any(e not in EXCLUDED_EXAMS for e in p["exams"])]
+DISCOVERY_PATH_BY_ID = {p["id"]: p for p in DISCOVERY_PATHS}
 
 INTEREST_LABELS = {  # tag -> what a student would tick on the sign-up form
     "build": "🛠️ Building and fixing things", "tech": "💻 Computers and coding", "numbers": "🔢 Maths and numbers",
@@ -177,13 +180,15 @@ def options_for(stream, tags=None, goals=None):
     """Paths open to a stream, ranked by quiz tags and goals."""
     tags = tags or []
     out = []
-    for p in PATHS:
+    for p in DISCOVERY_PATHS:
         if stream and stream not in p["streams"]:
             continue
         score = sum(2 for t in p["tags"] if t in tags)
         if goals:
-            fieldmap = {"engineering": "Engineering", "medicine": "Medicine", "law": "Law", "design": "Design", "management": "Management",
-                        "liberal-arts": "Humanities", "science": "Science", "commerce": "Commerce", "pharmacy": "Pharm"}
+            fieldmap = {"technology": "Engineering", "health-sciences": "Medicine", "law": "Law", "design": "Design", "management": "Management",
+                        "liberal-arts": "Humanities", "science": "Science", "commerce": "Commerce", "pharmacy": "Pharm",
+                        "agriculture": "Agriculture", "education": "Education", "hospitality": "Hospitality",
+                        "aviation": "Aviation", "public-service": "Government", "sports": "Sports"}
             if any(fieldmap.get(g, "~") in p["field"] for g in goals):
                 score += 3
         out.append({**p, "match": score})

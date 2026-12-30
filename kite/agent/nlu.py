@@ -88,8 +88,6 @@ INTENTS = {
     "counselling": [r"counsell?ing", r"choice (list|filling)", r"josaa", r"csas", r"\bmcc\b", r"\bcap round", r"seat allot",
                     r"काउंसलिंग|समुपदेशन", r"preference list"],
     "freeze_float": [r"freeze", r"float", r"slide", r"फ्रीज"],
-    "essay": [r"essay", r"\bsop\b", r"statement of purpose", r"personal statement", r"निबंध"],
-    "interview": [r"interview", r"\bmock\b", r"मुलाखत|इंटरव्यू"],
     "expert": [r"(talk|speak|connect).*(human|person|counsell?or|expert)", r"\bexpert\b", r"real person", r"call me"],
     "payments": [r"\b(upgrade|pro plan|pricing|price|subscribe|payment for kite|plans?)\b"],
     "thanks": [r"^(thanks|thank you|ty|dhanyavad|धन्यवाद|shukriya)"],
@@ -97,7 +95,8 @@ INTENTS = {
     "options": [r"after (12|12th|class 12|twelfth)", r"(career|course) options?", r"what (can|should) i (do|study|become)", r"which course",
                 r"options for (pcm|pcb|pcmb|commerce|arts|humanities|science)", r"courses? (for|in|after)", r"\bexplore\b", r"discover", r"careers?\b",
                 r"12वी नंतर|12वीं के बाद|करियर"],
-    "prep": [r"study plan", r"time ?table", r"syllabus", r"how (do i|to|should i) (prepare|study|start preparing)", r"\bprepar", r"revision",
+    "prep": [r"\b(study|prep(aration)?)\s*(plan|schedule)\b", r"\bstudy plan\b", r"time ?table", r"syllabus",
+             r"how (do i|to|should i) (prepare|study|start preparing)", r"\bprepar", r"revision",
              r"tips (for|to crack)", r"crack", r"तयारी", r"weak (in|at)"],
     "mock_log": [r"(i )?(scored|got) \d+\s*(/|out of)\s*\d+", r"mock (test )?(score|result)", r"\bmock\b.*\d+\s*(/|out of)"],
     "profile": [r"my profile", r"what do you know about me", r"मेरी जानकारी"],
@@ -244,8 +243,6 @@ def understand(text, today=None):
     exams = find_all(EXAMS, t)
     routes = find_all(ROUTES, t)
     # sensible tie-breaks
-    if "essay" in scores and re.search(r"\b(write|draft|compose|rewrite)\b", low):
-        scores["essay_write_request"] = 10
     if "counselling" in scores and "freeze_float" in scores:
         scores["freeze_float"] += 1
     if "form_guide" in scores and "documents" in scores and re.search(r"photo|signature|kb|size|resize", low):
@@ -266,17 +263,14 @@ def understand(text, today=None):
         scores.pop("help", None)
     if "mock_log" in scores:
         scores["mock_log"] += 3
-        scores.pop("interview", None)
     if "options" in scores and "route_plan" in scores:
         scores["options"] += 1
-    if "prep" in scores and re.search(r"study plan|time ?table|syllabus|prepar", text, re.I):
+    if "prep" in scores and re.search(r"time ?table|syllabus|prepar", text, re.I):
         scores["prep"] += 3
     if "prep" in scores and "form_guide" in scores:
         scores["prep"] += 1
     if "route_plan" in scores and "eligibility" in scores:
         scores["eligibility"] += 1
-    if len(t.split()) > 120:   # a pasted essay or long answer
-        scores["long_text"] = 5
     intent = max(scores, key=scores.get) if scores else None
     return {
         "text": t, "intent": intent, "scores": scores, "exams": exams, "routes": routes,

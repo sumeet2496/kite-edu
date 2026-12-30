@@ -27,9 +27,6 @@ def recent_activity(sid, limit=12):
 
 
 def _main_exam(sid):
-    plan = prep.current_plan(sid)
-    if plan and plan.get("exam_id") != "combined":
-        return plan.get("exam_id")
     r = db.q1("SELECT exam_id FROM mock_tests WHERE student_id=? ORDER BY id DESC LIMIT 1", (sid,))
     if r:
         return r["exam_id"]
@@ -40,13 +37,12 @@ def _main_exam(sid):
 def prep_level(s):
     sid = s["id"]
     exam = _main_exam(sid)
-    plan = (prep.current_plan(sid, exam) if exam else None) or prep.current_plan(sid)
     mocks = prep.mock_summary(sid, exam) if exam else {"tests": []}
     diag = db.q1("SELECT score, max_score FROM diagnostics WHERE student_id=? ORDER BY id DESC LIMIT 1", (sid,))
     month_ago = (dt.date.today() - dt.timedelta(days=30)).isoformat()
     recent = sum(1 for t in mocks["tests"] if (t.get("taken_on") or "") >= month_ago)
     parts = []
-    # 1. test performance (45): latest mock, else the 10-minute diagnostic at half weight
+    # 1. test performance (45): latest mock
     if mocks.get("latest_percent") is not None:
         perf = mocks["latest_percent"]
         if mocks.get("trend") == "improving":
@@ -54,15 +50,13 @@ def prep_level(s):
         parts.append(("Test scores", round(45 * perf / 100), 45,
                       f"Latest mock {mocks['latest_percent']}%" + (f", {mocks['trend']}" if mocks.get("trend") else ""),
                       "Work on " + ", ".join(mocks["weak_subjects"]) if mocks.get("weak_subjects") else "Log subject-wise scores to find weak areas", "prep"))
-    elif diag and diag["max_score"]:
-        pct = 100 * diag["score"] / diag["max_score"]
-        parts.append(("Test scores", round(22 * pct / 100), 45, f"10-minute test: {round(pct)}%", "Log a full-length mock for a real reading", "prep"))
     else:
-        parts.append(("Test scores", 0, 45, "No mock logged yet", "Take a full mock (or Kite's 10-minute test) and log it", "prep"))
-    # 2. syllabus covered (30)
-    comp = plan["completion"] if plan else 0
-    parts.append(("Syllabus covered", round(30 * comp), 30, f"{round(comp * 100)}% of your plan's topics done" if plan else "No study plan yet",
-                  "Tick off topics in your study plan as you finish them" if plan else "Make a study plan fitted to the days left", "prep"))
+        parts.append(("Test scores", 0, 45, "No mock logged yet", "Take a full mock and log it", "prep"))
+    # 2. syllabus coverage (30): having a tracked syllabus and reviewing it
+    tracked_syllabus = bool(exam and exam in prep.SYLLABUS)
+    parts.append(("Syllabus available", 30 if tracked_syllabus else 0, 30,
+                  "Exam syllabus is ready" if tracked_syllabus else "No exam syllabus tracked",
+                  "Review syllabus topics before each mock" if tracked_syllabus else "Track an exam to open its syllabus", "prep"))
     # 3. regular practice (15): mocks in the last 30 days (4 = full marks)
     parts.append(("Regular practice", round(15 * min(recent, 4) / 4), 15, f"{recent} mock(s) in the last 30 days",
                   "Aim for one full mock a week" if recent < 4 else "Keep the weekly mock habit", "prep"))
@@ -74,7 +68,7 @@ def prep_level(s):
         parts.append(("Study time", round(10 * min(hours, 5) / 5), 10, f"{hours} h a day logged this week",
                       "Use the study timer every session; 4-5 focused hours a day is a strong pace", "prep"))
     else:
-        hours = (db.jload(s.get("prefs"), {}) or {}).get("study_hours") or (plan or {}).get("hours_per_day") or 0
+        hours = (db.jload(s.get("prefs"), {}) or {}).get("study_hours") or 0
         parts.append(("Study time", round(5 * min(float(hours), 5) / 5), 10, f"{hours} hours a day planned (not logged yet)" if hours else "Not set",
                       "Start the study timer when you study; logged hours count double", "prep"))
     score = sum(p[1] for p in parts)

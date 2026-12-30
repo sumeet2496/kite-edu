@@ -1,11 +1,30 @@
+# environment files (keep the template)
 .env
-.venv/
+.env.*
+!.env.example
+
+# local databases and data
 /data/
-__pycache__/
-*.pyc
-.DS_Store
 *.db
 /deploy/.env
 /deploy/data/
 /deploy/backup.log
 /deploy/kite-pythonanywhere.zip
+
+# python
+.venv/
+.venv-win/
+__pycache__/
+*.pyc
+
+# node / build output
+node_modules/
+dist/
+build/
+.vercel/
+.vercelignore
+
+# OS and stray copies
+.DS_Store
+__MACOSX/
+/Education-Agent/

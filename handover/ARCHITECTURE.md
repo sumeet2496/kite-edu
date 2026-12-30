@@ -20,7 +20,7 @@ kite/app.py  ── FastAPI routes, auth (me / consented), page routes (/home, /
    ├─ readiness.py   prep level + journey readiness scores, activity feed
    ├─ rules.py       eligibility rules, college matching (chance bands from last year's cut-offs)
    ├─ calibre.py     marks → percentile/rank models, the 10-minute diagnostic
-   ├─ prep.py + syllabi.py   syllabus outlines, combined study plan, mock tracking
+   ├─ prep.py + syllabi.py   syllabus outlines, official resources, mock tracking
    ├─ documents.py   encrypted vault, checks, resize, what's mandatory and by when
    ├─ autofill.py    form answers, field-label matching for the extension
    ├─ experts.py     human-in-the-loop checkpoints and counsellor desk (off until KITE_EXPERTS=on)
@@ -28,6 +28,8 @@ kite/app.py  ── FastAPI routes, auth (me / consented), page routes (/home, /
    ├─ catalog.py, after10.py   courses after 12th and options after 10th
    ├─ official_cutoffs.py, real_data.py, seed.py, data_more.py, exams_more.py   data loading
    ├─ accounts.py    login, sessions (s_ tokens, sha256 stored), resets, throttling
+   ├─ supabase.py    optional Supabase Auth and student-profile adapter
+   ├─ payments.py    Cashfree order creation, server-side verification, signed idempotent webhooks
    ├─ db.py          schema + idempotent MIGRATIONS list, query helpers
    └─ reminders.py, whatsapp.py, llm.py, cms.py, institutes.py, features.py, counselling.py, journey.py
 ```
@@ -38,9 +40,11 @@ kite/app.py  ── FastAPI routes, auth (me / consented), page routes (/home, /
   `courses` (goal, route, exam_id, metric = rank / percentile / score / holistic), `cutoffs` (year, round, category, quota
   AI/HS/OS, gender_pool, closing_rank, source_url), `institutes` (NIRF directory), `scholarships`, `notices`,
   `portal_field_maps`, `form_guides`.
-- Per student (every table has `student_id`): `student_exams`, `shortlist` (courses), `saved_colleges`, `study_plans`,
+- Per student (every table has `student_id`): `student_exams`, `shortlist` (courses), `saved_colleges`,
   `mock_tests`, `diagnostics`, `study_sessions`, `documents` (encrypted file on disk), `applications`, `choice_lists`,
   `reminders`, `messages`, `activity`, `score_history`, `expert_tickets` (+ `expert_messages`), `agent_state`.
+- Payment orders live in `payments`; verified Cashfree webhook event keys are stored in
+  `cashfree_webhook_events` so duplicate notifications cannot activate a plan twice.
 - `students.prefs` is a JSON bag for soft state: background answers, branches, flow confirmations
   (`shortlist_confirmed`, `colleges_confirmed`, `flow_skipped`), `removed_colleges`, Autopilot bookkeeping
   (`doc_reminders`, `plan_b_exams`, `autopilot`), form details (`form`).
@@ -63,9 +67,11 @@ are remembered and never re-added; no form submission, payment, or counselling c
 
 `web/app.js` is one file, organised by `// ---------- section ----------` comments. Routing: `ROUTES` / `route()` /
 `openTab(name, push, replace, sub)`; every page and section has an address (`/explore/colleges`, `/exam/jee-main`).
-Pages are split into sections by `SUBS` (built at load by `buildSubs()`). The dashboard is `restructureHome()` + `loadFlow()`
+Pages are split into sections by `SUBS` (built at load by `buildSubs()`); the home page has Today and My lists sections. The dashboard is `restructureHome()` + `loadFlow()`
 + `renderFlow()` / `flowPanel()`. Pages not yet reached are locked by `pageLocked()` / `PAGE_GATE`; menus by `gateMenus()`.
-Bump `CACHE` in `web/sw.js` (currently `kite-v27`) whenever web files change, or students keep the old version.
+Onboarding still collects a student's admissions stage and background, but the dashboard follows the same discovery-first, nine-step roadmap for every Class 11/12 student: interests, careers/courses, colleges, exams, preparation, documents, forms, exam day and results. The dashboard does not display the student's selected admissions stage; recommendations and routes remain personalized to their saved interests, goals and education level. Class 10 students keep age-appropriate stream and board steps. Cut-off and entrance-exam links point to official sources, and the expert link is shown only when the desk is enabled. Course cards show a typical 10-year pathway.
+Mock scores are reviewed wherever the student is in the shared roadmap, using sourced prior-year cut-offs; students choose whether to add any suggested courses.
+Bump `CACHE` in `web/sw.js` whenever web files change, or students keep the old version.
 
 ## Data sources
 

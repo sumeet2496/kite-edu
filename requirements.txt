@@ -4,3 +4,5 @@ pillow
 python-multipart
 cryptography
 a2wsgi
+certifi
+temporalio==1.37.0; python_version >= "3.11"

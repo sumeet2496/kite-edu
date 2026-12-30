@@ -1,9 +1,17 @@
 {
-  "name": "Kite — Class 11 to college",
+  "name": "Kite",
   "short_name": "Kite",
+  "description": "Science opens more doors than JEE or NEET \u2014 explore careers with zero login.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f7fb",
-  "theme_color": "#4f46e5",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "background_color": "#F7F5F0",
+  "theme_color": "#C2410C",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

@@ -58,7 +58,7 @@ STEPS = [
     ("consent_optin", "Welcome to Kite! 🪁 I help you plan exams and college admissions from Class 11 until you join college.\n\nReply YES to get updates and reminders on WhatsApp (you can stop anytime by sending STOP)."),
     ("name", "What's your full name, exactly as on your Class 10 certificate?"),
     ("dob", "Your date of birth? (DD-MM-YYYY)"),
-    ("class_level", "Which class are you in? Reply 9, 10, 11, 12, or 13 if you've finished Class 12."),
+    ("class_level", "Which stage are you at? Reply 9, 10, 11, 12, or PP if you're taking a drop/PP year."),
     ("stream", "Your stream? Reply PCM, PCB, PCMB, Commerce or Humanities."),
     ("board", "Your board? (CBSE, ICSE, Maharashtra State Board, other)"),
     ("category", "Category? Reply GEN, EWS, OBC-NCL, SC or ST."),

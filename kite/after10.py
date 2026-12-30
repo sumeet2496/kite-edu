@@ -9,22 +9,22 @@ from . import catalog, db
 OPTIONS = [
     dict(id="sci-pcm", name="Science with Maths (PCM)", kind="stream", stream="PCM", icon="📐", years="2 years (Class 11–12)",
          subjects=["Physics", "Chemistry", "Maths", "English", "an elective (CS, PE, Economics…)"],
-         suits="You like maths and how things work, and don't mind a heavy, problem-solving workload.",
-         leads=["Engineering (B.Tech)", "Architecture", "BS/BS-MS research", "Statistics and data", "NDA / defence", "Pilot training", "Merchant navy"],
-         exams_after=["jee-main", "jee-advanced", "bitsat", "mht-cet", "nda"], tags=["build", "tech", "numbers", "research"], needs_maths=True,
-         watch="The most competitive route: JEE prep usually starts in Class 11. Maths keeps the most doors open (commerce, economics and data still accept you)."),
+         suits="You like maths, computing, data or how things work, and enjoy problem-solving.",
+         leads=["Computer applications and IT", "Statistics and data", "Pure science and research", "Defence officer routes", "Aviation", "Merchant navy"],
+         exams_after=["bitsat", "mht-cet", "nda", "cuet-ug", "isi", "cmi", "imu-cet"], tags=["build", "tech", "numbers", "research"], needs_maths=True,
+         watch="Maths can open routes into computing, statistics, finance and research. Compare each course's subjects and entry requirements before choosing."),
     dict(id="sci-pcb", name="Science with Biology (PCB)", kind="stream", stream="PCB", icon="🧬", years="2 years (Class 11–12)",
          subjects=["Physics", "Chemistry", "Biology", "English", "an elective (Psychology, PE…)"],
-         suits="You're curious about living things and health, and are ready for a lot of reading and memorising.",
-         leads=["MBBS / BDS / AYUSH", "Nursing", "Pharmacy", "Physiotherapy", "Biotechnology", "Agriculture and veterinary science", "Psychology"],
-         exams_after=["neet-ug", "cuet-ug", "mht-cet"], tags=["heal", "research", "serve"], needs_maths=False,
-         watch="NEET is very competitive (about 1 seat for every 20 candidates in government colleges). Plan a second option such as pharmacy, nursing or biotech."),
+         suits="You're curious about living things, health, food systems or the environment.",
+         leads=["Pharmacy", "Agriculture and food science", "Biotechnology", "Psychology", "Public health and life-science research"],
+         exams_after=["cuet-ug", "mht-cet", "kcet", "wbjee", "iiser-iat"], tags=["heal", "research", "serve"], needs_maths=False,
+         watch="Health and life-science careers have different entry routes. Check each college's subject prerequisites and admission process."),
     dict(id="sci-pcmb", name="Science with Maths and Biology (PCMB)", kind="stream", stream="PCMB", icon="🔬", years="2 years (Class 11–12)",
          subjects=["Physics", "Chemistry", "Maths", "Biology", "English"],
-         suits="You genuinely like both maths and biology and want to keep engineering and medicine open a little longer.",
-         leads=["Everything PCM and PCB lead to", "Biomedical engineering", "Bioinformatics", "Research"],
-         exams_after=["jee-main", "neet-ug", "iiser-iat"], tags=["heal", "build", "research", "numbers"], needs_maths=True,
-         watch="Five demanding subjects. Most students pick one target exam by the middle of Class 11 anyway."),
+         suits="You enjoy both maths and biology and want to compare computing, life-science, data and research routes.",
+         leads=["Statistics and data", "Biotechnology", "Pharmacy", "Agriculture and food science", "Pure science and research"],
+         exams_after=["iiser-iat", "cuet-ug", "mht-cet", "kcet", "isi", "cmi"], tags=["heal", "build", "research", "numbers"], needs_maths=True,
+         watch="Five demanding subjects. Compare the workload with the specific courses you may want to pursue."),
     dict(id="com-maths", name="Commerce with Maths", kind="stream", stream="Commerce", icon="📊", years="2 years (Class 11–12)",
          subjects=["Accountancy", "Business Studies", "Economics", "Maths", "English"],
          suits="You like numbers, money, business and how the economy works.",
@@ -40,9 +40,9 @@ OPTIONS = [
     dict(id="hum", name="Humanities / Arts", kind="stream", stream="Humanities", icon="📚", years="2 years (Class 11–12)",
          subjects=["History", "Political Science", "Economics or Psychology or Sociology", "English", "a language or elective"],
          suits="You enjoy reading, writing, debating, society, people or the arts.",
-         leads=["Law (CLAT, 5-year LLB)", "Design (NID, NIFT, UCEED)", "Psychology", "Journalism and media", "Liberal arts", "Civil services (UPSC) later", "Teaching"],
+         leads=["Law", "Design", "Psychology", "Journalism and media", "Liberal arts", "Civil services (UPSC) later", "Teaching"],
          exams_after=["clat", "cuet-ug", "nid-dat", "nift"], tags=["words", "argue", "create", "serve", "people"], needs_maths=False,
-         watch="A strong choice, not a fallback: law, design and liberal arts colleges take many Humanities students. Pick electives that match your target."),
+         watch="A strong choice, not a fallback: law, design and liberal-arts colleges welcome Humanities students. Pick electives that match your interests."),
     dict(id="diploma", name="Polytechnic diploma in engineering", kind="vocational", stream=None, icon="🛠️", years="3 years",
          subjects=["A branch such as Mechanical, Civil, Electrical, Computer or Electronics"],
          suits="You like hands-on, practical work and want a technical job sooner, with the option of a B.Tech later.",
@@ -58,9 +58,9 @@ OPTIONS = [
     dict(id="nios", name="Open schooling (NIOS / state open school)", kind="other", stream=None, icon="🧭", years="Flexible",
          subjects=["Choose your own subject combination"],
          suits="You're a serious athlete, artist or performer, need to work, or need flexibility for health or family reasons.",
-         leads=["The same Class 12 certificate, so the same college options"],
-         exams_after=["cuet-ug", "neet-ug", "jee-main"], tags=["create", "outdoors"], needs_maths=False,
-         watch="Recognised by most entrance exams and universities, but confirm in each exam's eligibility rules before you choose."),
+         leads=["The same Class 12 certificate, with flexible course and college options"],
+         exams_after=["cuet-ug"], tags=["create", "outdoors"], needs_maths=False,
+         watch="Confirm subject requirements and certificate recognition with each college before you choose."),
 ]
 BY_ID = {o["id"]: o for o in OPTIONS}
 
@@ -109,6 +109,6 @@ def recommend(student):
         if o["kind"] == "stream" and m10 is not None and m10 < 50 and o["id"].startswith("sci"):
             caution = caution or "Science in Class 11 is a big step up from Class 10; plan steady daily study if you choose it."
         out.append({**o, "score": score, "why": why, "caution": caution, "picked": o["id"] in picks,
-                    "paths_after_12": sum(1 for p in catalog.PATHS if o["stream"] and o["stream"] in p["streams"])})
+                    "paths_after_12": sum(1 for p in catalog.DISCOVERY_PATHS if o["stream"] and o["stream"] in p["streams"])})
     out.sort(key=lambda x: (-x["score"], OPTIONS.index(BY_ID[x["id"]])))
     return out

@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS students (
     parent_token TEXT UNIQUE NOT NULL,    -- read-only parent view token
     phone TEXT UNIQUE,                    -- WhatsApp number (E.164, no +)
     name TEXT, dob TEXT, gender TEXT,
-    class_level INTEGER,                  -- 11 or 12 (13 = passed out / dropper)
+    class_level INTEGER,                  -- 9-12 or 13 (13 = drop / PP year)
     board TEXT, stream TEXT,              -- stream: PCM, PCB, PCMB, Commerce, Humanities
     subjects TEXT,                        -- JSON list
     marks_10 REAL, marks_12 REAL,         -- percentage (12 = expected/actual)
@@ -229,11 +229,6 @@ CREATE TABLE IF NOT EXISTS shortlist (         -- paths (from catalog) the stude
     student_id INTEGER, path_id TEXT, added_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (student_id, path_id)
 );
 
-CREATE TABLE IF NOT EXISTS study_plans (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, student_id INTEGER, exam_id TEXT, exam_date TEXT,
-    hours_per_day REAL, plan TEXT, progress TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP
-);
-
 CREATE TABLE IF NOT EXISTS diagnostics (       -- Kite's short placement test (rough calibre signal)
     id INTEGER PRIMARY KEY AUTOINCREMENT, student_id INTEGER, track TEXT, score REAL, max_score REAL,
     answers TEXT, taken_on TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP
@@ -284,6 +279,13 @@ CREATE TABLE IF NOT EXISTS payments (
     order_id TEXT, payment_id TEXT, status TEXT DEFAULT 'created',
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS cashfree_webhook_events (
+    idempotency_key TEXT PRIMARY KEY,
+    order_id TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
 """
 
 
@@ -332,7 +334,31 @@ MIGRATIONS = ["ALTER TABLE students ADD COLUMN interests TEXT", "ALTER TABLE cou
               "ALTER TABLE expert_tickets ADD COLUMN preferred_time TEXT", "ALTER TABLE expert_tickets ADD COLUMN checkpoint TEXT",
               "ALTER TABLE expert_tickets ADD COLUMN context TEXT",
               """CREATE TABLE IF NOT EXISTS expert_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id INTEGER NOT NULL,
-                 sender TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"""]
+                 sender TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)""",
+              "ALTER TABLE students ADD COLUMN supabase_uid TEXT",
+              "CREATE UNIQUE INDEX IF NOT EXISTS students_supabase_uid ON students(supabase_uid)",
+              "DROP TABLE IF EXISTS study_plans",
+              "ALTER TABLE payments ADD COLUMN provider TEXT NOT NULL DEFAULT 'legacy'",
+              "ALTER TABLE payments ADD COLUMN payment_session_id TEXT",
+              "ALTER TABLE payments ADD COLUMN idempotency_key TEXT",
+              "CREATE UNIQUE INDEX IF NOT EXISTS payments_order_id ON payments(order_id)",
+              """CREATE TABLE IF NOT EXISTS explore_leads (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 contact TEXT NOT NULL,
+                 stream TEXT,
+                 status TEXT,
+                 vibes TEXT,
+                 shortlisted_career_ids TEXT,
+                 feature_interest TEXT,
+                 created_at TEXT NOT NULL)""",
+              "ALTER TABLE explore_leads ADD COLUMN handle TEXT",
+              "ALTER TABLE explore_leads ADD COLUMN goal TEXT",
+              "ALTER TABLE explore_leads ADD COLUMN plan TEXT",
+              "ALTER TABLE explore_leads ADD COLUMN plan_source TEXT",
+              "ALTER TABLE explore_leads ADD COLUMN plan_requested INTEGER DEFAULT 0",
+              "ALTER TABLE explore_leads ADD COLUMN pain_point TEXT",
+              "ALTER TABLE explore_leads ADD COLUMN work_style TEXT",
+              "ALTER TABLE explore_leads ADD COLUMN name TEXT"]
 
 
 def init():

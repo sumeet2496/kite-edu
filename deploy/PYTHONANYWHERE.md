@@ -6,7 +6,9 @@
 - **Data:** students' accounts are kept on PythonAnywhere's disk.
 - **Time:** about 20 minutes.
 
-You'll need **`kite-pythonanywhere.zip`**, which is in the project's `deploy` folder.
+You'll need a release zip containing the version of Kite you intend to publish. Do not upload secrets or `.env`
+files. If the project has uncommitted changes, review and save the intended release first; the existing zip may
+not include your latest work.
 
 ## 1. Make the account
 1. Go to **pythonanywhere.com** → **Pricing & signup** → **Create a Beginner account** (free).
@@ -24,6 +26,14 @@ python3.12 -m venv ~/.venvs/kite
 ```
 If `python3.12` isn't found, use the newest version PythonAnywhere lists (for example `python3.13`) in all the steps below.
 
+Before creating or reloading the web app, finish Supabase setup:
+1. In your Supabase project's SQL Editor, run `kite/supabase/migrations/0001_auth_and_student_profiles.sql` from the release.
+2. In the PythonAnywhere **Files** tab, edit `/home/YOURNAME/kite/.env` and set `SUPABASE_URL`,
+   `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY` using values from your Supabase project.
+   The secret key belongs only in this server-side `.env`; never put it in the zip or browser code.
+3. Keep `KITE_AUTH_BACKEND=supabase` and `KITE_PAYMENTS=off`. The production app will not start until the
+   Supabase settings are configured. Use a newly rotated secret key, not one shared in chat or committed files.
+
 ## 3. Create the website
 1. Open the **Web** tab → **Add a new web app** → Next → **Manual configuration** → **Python 3.12** → Next.
 2. Under **Virtualenv**, enter `/home/YOURNAME/.venvs/kite`, with your username in place of YOURNAME.
@@ -37,6 +47,12 @@ from kite.wsgi import application
 4. Back on the **Web** tab, turn on **Force HTTPS**.
 5. Click the green **Reload** button. The first load takes about 20 seconds while Kite builds its college database.
 6. Open **https://YOURNAME.pythonanywhere.com**. Kite is live.
+
+The free PythonAnywhere address works without changing your DNS. If you want your own domain, PythonAnywhere
+requires a paid account: add the custom website in the **Web** tab, then follow the CNAME target shown there
+in your domain provider's DNS settings. PythonAnywhere recommends using `www.yourdomain.com`; a naked
+`yourdomain.com` cannot use a CNAME, so configure it to redirect to `www` at your DNS/registrar provider.
+Enable HTTPS after DNS resolves, then set `KITE_PUBLIC_URL` in `kite/.env` to the final HTTPS domain and reload.
 
 ## 4. Daily reminders and backups
 **Tasks** tab → add a daily task at any time, with this command:
