@@ -21,8 +21,18 @@ For a real deployment with persistent SQLite data, use `deploy/PYTHONANYWHERE.md
 
 ## 2. Deploy
 
+### Current setup (project `kite-edu`)
+
+The Vercel project `kite-edu` uses the standalone Phase 1 build in `kite-phase1/` as its **Root Directory**. Vercel detects FastAPI from `kite-phase1/requirements.txt` and serves `kite-phase1/app.py` with zero configuration, so the root `vercel.json` does not apply.
+
+- Set **Settings -> Build & Deployment -> Root Directory** to `kite-phase1`.
+- Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (or `SUPABASE_ANON_KEY`) to turn on browser sync. These are optional: without them the site falls back to localStorage.
+- Production URL: https://kite-edu-tawny.vercel.app (the `kite-edu` project alias).
+
+### Full app on the repo root (optional)
+
 1. Push this repository to GitHub.
-2. Import the repository in Vercel.
+2. Import the repository in Vercel with an empty Root Directory.
 3. Vercel detects `vercel.json` and builds `api/index.py` with `@vercel/python` (including `web/` and `kite/data/`).
 4. Add these environment variables in the Vercel project settings:
    - `KITE_ADMIN_TOKEN` (a long random secret, 24+ chars)
@@ -51,7 +61,7 @@ Move the SQLite data to a managed Postgres database and update `kite/db.py` to r
 Vercel Web Analytics gives you visitors, page views, top pages, referrers and countries for the Phase 1 site. No extra npm package is needed: the page is plain HTML, so `web/phase1/index.html` already has the HTML script tag from the Vercel quickstart.
 
 1. Open the project in the Vercel dashboard.
-2. In the sidebar, open **Analytics** and click **Enable**.
+2. In the sidebar, open **Analytics** and click **Enable**. With the CLI, run `vercel project web-analytics enable kite-edu`.
 3. Redeploy so Vercel adds the `/_vercel/insights/*` routes.
 4. Visit your deployed `/phase1` page. In the browser Network tab you should see a request to `/_vercel/insights/view`.
 5. Open **Analytics** in the dashboard to see the numbers after the first visits.
