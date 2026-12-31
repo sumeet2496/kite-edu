@@ -22,4 +22,12 @@ const fmt = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", {da
   <div class="card"><h2>Documents</h2><ul class="list">${d.documents.map(x => `<li>${x.uploaded ? (x.issues.length ? "⚠️" : "✅") : "⬜"} ${esc(x.label)} ${x.issues.map(i => `<div class="muted">${esc(i)}</div>`).join("")}</li>`).join("")}</ul></div>
   <div class="card"><h2>Counsellor notes</h2>${d.expert_tickets.length ? d.expert_tickets.map(t => `<p><b>#${t.id}</b> ${esc(t.reason)} — ${esc(t.status)}<br>${esc(t.expert_reply || "")}</p>`).join("") : "<p class='muted'>None.</p>"}</div>`;
 })();
-</script></body></html>
+</script>
+
+<!-- Vercel Speed Insights -->
+<script>
+  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
+
+</body></html>

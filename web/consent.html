@@ -33,4 +33,12 @@ document.getElementById("no").onclick = async () => {
   const r = await fetch(`/consent/${T}/revoke`, {method: "POST"});
   document.getElementById("msg").textContent = r.ok ? "Consent withdrawn." : "Error"; if (r.ok) document.getElementById("st").textContent = "revoked";
 };
-</script></body></html>
+</script>
+
+<!-- Vercel Speed Insights -->
+<script>
+  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
+
+</body></html>
